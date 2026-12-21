@@ -56,6 +56,21 @@ const HOTSPOT_ZONES = [
 ]
 
 const DEFAULT_CAM_POS = new THREE.Vector3(0.45, 0.22, 5.15)
+function getCamDistanceScale() {
+  const aspect = camera
+    ? camera.aspect
+    : window.innerWidth / Math.max(1, window.innerHeight)
+  return aspect < 1.05 ? Math.min(2.95, 1.24 / Math.max(0.42, aspect)) : 1.0
+}
+
+function getResponsiveDefaultCamPos() {
+  const sc = getCamDistanceScale()
+  return new THREE.Vector3(
+    DEFAULT_CAM_POS.x * (sc > 1 ? 0.45 : 1),
+    DEFAULT_CAM_POS.y,
+    DEFAULT_CAM_POS.z * sc
+  )
+}
 const DEFAULT_CAM_TARGET = new THREE.Vector3(0, 0, 0)
 const PAGE_ACTIVE_POS = new THREE.Vector3(-0.12, -0.34, -0.2)
 
@@ -175,7 +190,7 @@ function init() {
   controls.zoomSpeed = 0.85
   controls.panSpeed = 0.7
   controls.minDistance = 1.45
-  controls.maxDistance = 12
+  controls.maxDistance = 20
   controls.target.copy(DEFAULT_CAM_TARGET)
   renderer.domElement.style.touchAction = 'none'
 
@@ -1118,7 +1133,10 @@ function focusZone(index) {
   state.activeZoneIndex = index
   state.cameraAnimating = true
   state.samples = 1.0
-  state.camGoalPos.copy(zone.camOffset)
+  const sc = Math.max(1, getCamDistanceScale() * 0.84)
+  state.camGoalPos
+    .copy(zone.lookOffset)
+    .add(zone.camOffset.clone().sub(zone.lookOffset).multiplyScalar(sc))
   state.camGoalTarget.copy(zone.lookOffset)
 
   showZoneNote(zone.title, zone.description, true)
@@ -1132,7 +1150,7 @@ function resetCameraView() {
   state.activeZoneIndex = -1
   state.cameraAnimating = true
   state.samples = 1.0
-  state.camGoalPos.copy(DEFAULT_CAM_POS)
+  state.camGoalPos.copy(getResponsiveDefaultCamPos())
   state.camGoalTarget.copy(DEFAULT_CAM_TARGET)
 
   showZoneNote('', DEFAULT_NOTE_HTML, true)
@@ -1328,7 +1346,7 @@ function updateFrame(dt, elapsed) {
   const cw = container.clientWidth || window.innerWidth
   const ch = container.clientHeight || window.innerHeight
   let cxv = cw / 2
-  let cyv = ch * 0.54
+  let cyv = cw <= 820 ? ch * 0.44 : ch * 0.54
 
   if (LR && LR.m < 1) {
     const e = LR.m * LR.m * (3 - 2 * LR.m)
@@ -1336,7 +1354,11 @@ function updateFrame(dt, elapsed) {
     const D0 = (PLATE_WIDTH * ch) / (2 * tanH * Math.max(LR.lens.w, 50))
     controls.enabled = false
     state.cameraAnimating = false
-    camera.position.lerpVectors(new THREE.Vector3(0, 0, D0), DEFAULT_CAM_POS, e)
+    camera.position.lerpVectors(
+      new THREE.Vector3(0, 0, D0),
+      getResponsiveDefaultCamPos(),
+      e
+    )
     camera.lookAt(0, 0, 0)
     controls.target.lerpVectors(
       new THREE.Vector3(0, 0, 0),
@@ -1378,6 +1400,9 @@ function onWindowResize() {
     grainCanvas.width = w
     grainCanvas.height = h
     lastGrainFrame = -1
+  }
+  if (camera && state.activeZoneIndex < 0 && !state.cameraAnimating) {
+    camera.position.copy(getResponsiveDefaultCamPos())
   }
   state.samples = 1.0
 }

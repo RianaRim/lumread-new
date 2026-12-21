@@ -3,7 +3,7 @@
 
   const $ = (id) => document.getElementById(id)
 
-  // ===== 1. Масштаб холста 1920×1080 =====
+  // ===== 1. Масштаб холста 1920×1080 (ПК) / 100dvh (телефон) =====
   const stage = $('stage')
   const hud = $('hud')
   const LR = (window.LR = {
@@ -19,40 +19,103 @@
   let Q = 0
   let scale = 1
 
+  const isMob = () => window.innerWidth <= 820
+
   function fit() {
-    scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080)
-    const tf = `translate(${-960 * scale}px, ${-540 * scale}px) scale(${scale})`
-    stage.style.transform = tf
-    hud.style.transform = tf
+    if (isMob()) {
+      scale = 1
+      stage.style.transform = 'none'
+      hud.style.transform = 'none'
+    } else {
+      scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080)
+      const tf = `translate(${-960 * scale}px, ${-540 * scale}px) scale(${scale})`
+      stage.style.transform = tf
+      hud.style.transform = tf
+    }
   }
   window.addEventListener('resize', fit)
   fit()
 
-  // ===== 2. Кастомный светящийся курсор (Пункт 5) =====
+  // ===== 2. Авторский курсор Люмрида (световой конус + рука + песочные часы + пылинки) =====
   const cursorEl = $('light-cursor')
+  const dustCanvas = $('cursor-dust')
   const isTouch = window.matchMedia('(pointer: coarse)').matches
   if (!isTouch && cursorEl) {
     document.body.classList.add('custom-cursor')
-    let cx = -100,
-      cy = -100,
-      tx = -100,
-      ty = -100
+    const dCtx = dustCanvas ? dustCanvas.getContext('2d') : null
+    const motes = []
+
+    function resizeDust() {
+      if (!dustCanvas || !dCtx) return
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      dustCanvas.width = Math.floor(window.innerWidth * dpr)
+      dustCanvas.height = Math.floor(window.innerHeight * dpr)
+      dCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+    resizeDust()
+    window.addEventListener('resize', resizeDust)
+
+    let tx = -100,
+      ty = -100,
+      prevX = -100,
+      prevY = -100
     let visible = false
+    let dustAcc = 0
 
     const INTERACTIVE =
-      'a, button, [role="button"], .paper.side, .hotspot-pin, #scan, .ch2-book-tab, .ch2-bookmark-dock, .ch2-emo-chip, .ch2-arrow-btn, .ch3-sym-btn, .ch3-step-btn, .ch3-stage-cta, .ch3-action-btn, .ch3-subtle-btn, #ch3-panel-touch'
+      'a, button, [role="button"], .paper.side, .hotspot-pin, .ch2-book-tab, .ch2-bookmark-dock, .ch2-emo-chip, .ch2-arrow-btn, .ch3-sym-btn, .ch3-step-btn, .ch3-stage-cta, .ch3-action-btn, .ch3-subtle-btn, .ch4-pack-btn, .ch4-moon-btn, .ch4-order-link, #ch4-stage'
+    const TIME_ZONES = '#lens, #scan, #ch3-panel-touch'
+
+    function spawnMote(x, y, burst = false) {
+      if (motes.length > 42) motes.shift()
+      const ang = burst
+        ? Math.random() * Math.PI * 2
+        : Math.PI * 0.25 + (Math.random() - 0.5) * 1.15
+      const spd = burst ? 18 + Math.random() * 44 : 8 + Math.random() * 20
+      motes.push({
+        x: x + (Math.random() - 0.5) * 6,
+        y: y + (Math.random() - 0.5) * 6,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: burst ? 1.1 + Math.random() * 1.3 : 0.7 + Math.random() * 1.1,
+        life: 1,
+        decay: burst ? 1.9 + Math.random() * 0.8 : 1.5 + Math.random() * 0.9,
+        hue: Math.random() < 0.72 ? '#fae2b4' : '#ddd0ff'
+      })
+    }
 
     window.addEventListener('pointermove', (e) => {
       tx = e.clientX
       ty = e.clientY
       if (!visible) {
-        cx = tx
-        cy = ty
+        prevX = tx
+        prevY = ty
         visible = true
         cursorEl.classList.add('is-visible')
       }
-      const hit = e.target && e.target.closest && e.target.closest(INTERACTIVE)
-      cursorEl.classList.toggle('is-hover', Boolean(hit))
+
+      cursorEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`
+
+      const dist = Math.hypot(tx - prevX, ty - prevY)
+      dustAcc += dist
+      if (dustAcc > 18) {
+        dustAcc = 0
+        spawnMote(tx + 8, ty + 8, false)
+      }
+      prevX = tx
+      prevY = ty
+
+      const t = e.target
+      const inTime =
+        t &&
+        t.closest &&
+        (t.closest(TIME_ZONES) ||
+          (t.closest('#ch2-book') &&
+            document.querySelector('#ch2-loupe.is-active')))
+      const inInteractive = t && t.closest && t.closest(INTERACTIVE)
+
+      cursorEl.classList.toggle('is-time', Boolean(inTime))
+      cursorEl.classList.toggle('is-hover', !inTime && Boolean(inInteractive))
     })
 
     document.addEventListener('pointerleave', () => {
@@ -60,23 +123,50 @@
       cursorEl.classList.remove('is-visible')
     })
 
-    window.addEventListener('pointerdown', () =>
+    window.addEventListener('pointerdown', () => {
       cursorEl.classList.add('is-down')
-    )
+      for (let i = 0; i < 6; i++) spawnMote(tx, ty, true)
+    })
+
     window.addEventListener('pointerup', () =>
       cursorEl.classList.remove('is-down')
     )
 
-    const cursorLoop = () => {
-      cx += (tx - cx) * 0.24
-      cy += (ty - cy) * 0.24
-      cursorEl.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`
-      requestAnimationFrame(cursorLoop)
+    let lastDustT = performance.now()
+    const dustLoop = (now) => {
+      requestAnimationFrame(dustLoop)
+      const dt = Math.min((now - lastDustT) / 1000, 0.05)
+      lastDustT = now
+      if (!dCtx || !motes.length) return
+
+      dCtx.clearRect(0, 0, window.innerWidth, window.innerHeight)
+      for (let i = motes.length - 1; i >= 0; i--) {
+        const m = motes[i]
+        m.life -= dt * m.decay
+        if (m.life <= 0) {
+          motes.splice(i, 1)
+          continue
+        }
+        m.x += m.vx * dt
+        m.y += m.vy * dt
+        m.vx *= 0.96
+        m.vy *= 0.96
+
+        dCtx.save()
+        dCtx.globalAlpha = m.life * 0.72
+        dCtx.fillStyle = m.hue
+        dCtx.shadowColor = m.hue
+        dCtx.shadowBlur = 6
+        dCtx.beginPath()
+        dCtx.arc(m.x, m.y, m.r * (0.4 + 0.6 * m.life), 0, Math.PI * 2)
+        dCtx.fill()
+        dCtx.restore()
+      }
     }
-    requestAnimationFrame(cursorLoop)
+    requestAnimationFrame(dustLoop)
   }
 
-  // ===== 3. Печатная машинка в Главе 0 (Пункт 4) =====
+  // ===== 3. Печатная машинка в Главе 0 =====
   const TW_TEXT =
     'закладка, которая замедляет время, чтобы\nуслада от прочтения длилась дольше'
   const twLive = $('tw-live')
@@ -107,7 +197,7 @@
   }
   startTypewriter()
 
-  // ===== 4. Бумажки, линза-закладка и таймеры Главы 0 =====
+  // ===== 4. Книжные обрезки, линза-закладка и таймеры Главы 0 =====
   const zoomBox = $('zoom')
   const lensEl = $('lens')
   const stickerEl = $('sticker')
@@ -120,15 +210,8 @@
     L: { x: 150, y: 760, k: 0.78, r: -7, b: 1, d: 1.25 },
     R: { x: 1790, y: 748, k: 0.85, r: 6, b: 1, d: 1.25 }
   }
-  function syncSideNotes() {
-    const extraX = Math.max(0, (window.innerWidth / scale - 1920) / 2)
-    SLOT.L.x = 150 - extraX
-    SLOT.R.x = 1790 + extraX
-  }
-  syncSideNotes()
-  window.addEventListener('resize', syncSideNotes)
   const slotOf = ['C', 'R', 'L']
-  // Генерация обрезков книжных страниц вместо тетрадных листков
+
   const BOOK_CLIPPINGS = [
     {
       w: 1216,
@@ -198,7 +281,6 @@
     const pw = w - mX * 2
     const ph = h - mY * 2
 
-    // Аккуратный силуэт обрезка книжной страницы (ровные поля + едва живая линия среза сверху и снизу)
     const traceClipping = () => {
       const steps = 42
       ctx.beginPath()
@@ -219,7 +301,6 @@
       ctx.closePath()
     }
 
-    // Мягкая тень под обрезком
     ctx.save()
     traceClipping()
     ctx.shadowColor = 'rgba(0, 0, 0, 0.48)'
@@ -229,7 +310,6 @@
     ctx.fill()
     ctx.restore()
 
-    // Основное заполнение и фактура книжной бумаги
     ctx.save()
     traceClipping()
     ctx.clip()
@@ -240,7 +320,6 @@
     ctx.fillStyle = bg
     ctx.fillRect(mX, mY, pw, ph)
 
-    // Тень от корешка книги с одной стороны
     const spineW = 105
     const sx0 = clip.spine === 'left' ? mX : mX + pw
     const sx1 = clip.spine === 'left' ? mX + spineW : mX + pw - spineW
@@ -251,14 +330,12 @@
     ctx.fillStyle = spineGrad
     ctx.fillRect(clip.spine === 'left' ? mX : mX + pw - spineW, mY, spineW, ph)
 
-    // Мелкие волокна бумаги
     for (let i = 0; i < 1600; i++) {
       ctx.fillStyle =
         i % 2 === 0 ? 'rgba(118, 96, 68, 0.045)' : 'rgba(255, 252, 244, 0.08)'
       ctx.fillRect(mX + rand() * pw, mY + rand() * ph, 2 + (i % 3), 2)
     }
 
-    // Колонтитул и тонкая типографская линейка
     const padX = clip.spine === 'left' ? 104 : 84
     const rightPad = clip.spine === 'right' ? 104 : 84
     const textW = pw - padX - rightPad
@@ -271,7 +348,6 @@
     ctx.fillStyle = 'rgba(104, 86, 64, 0.3)'
     ctx.fillRect(textX, mY + 82, textW, 1.5)
 
-    // Наборный художественный текст с красной строкой
     ctx.fillStyle = '#211b15'
     ctx.font = `400 ${clip.fontSize}px Georgia, "Times New Roman", serif`
 
@@ -301,7 +377,6 @@
       }
     })
 
-    // Номер страницы снизу по центру
     ctx.save()
     ctx.textAlign = 'center'
     ctx.fillStyle = '#6a5844'
@@ -309,14 +384,12 @@
     ctx.fillText(clip.page, mX + pw / 2, mY + ph - 38)
     ctx.restore()
 
-    // Тонкая кромка бумаги по периметру
     traceClipping()
     ctx.strokeStyle = 'rgba(116, 94, 68, 0.28)'
     ctx.lineWidth = 2
     ctx.stroke()
     ctx.restore()
 
-    // Размытая копия для боковых слотов (с запасом 10% под свечение/блюр)
     const blur = document.createElement('canvas')
     blur.width = Math.round(w * 1.2)
     blur.height = Math.round(h * 1.2)
@@ -362,17 +435,22 @@
     return m
   })
 
-  const PS = papers.map((el, i) =>
-    Object.assign(
+  const PS = papers.map((el, i) => {
+    const s = SLOT[slotOf[i]]
+    return Object.assign(
       {
         el,
         sh: el.querySelector('.sh'),
         bl: el.querySelector('.bl'),
-        z: slotOf[i] === 'C' ? 3 : 1
+        z: slotOf[i] === 'C' ? 3 : 1,
+        from: { ...s },
+        animT: 1,
+        animDur: 0.82,
+        arcDir: 0
       },
-      SLOT[slotOf[i]]
+      s
     )
-  )
+  })
 
   function paperClasses() {
     papers.forEach((el, i) => {
@@ -382,20 +460,187 @@
   }
   paperClasses()
 
-  papers.forEach((el, i) => {
-    el.addEventListener('click', () => {
-      if (slotOf[i] === 'C' || LR.p > 0.04) return
-      const j = slotOf.indexOf('C')
-      const from = slotOf[i]
-      slotOf[j] = from
-      slotOf[i] = 'C'
-      PS.forEach((p) => (p.z = 1))
-      PS[i].z = 3
-      PS[j].z = 2
-      paperClasses()
-      window.SFX && window.SFX.play('turn', 0.55)
+  // Нативный индикатор свайпа страниц для мобильной Главы 0
+  const swipeCueEl = document.createElement('div')
+  swipeCueEl.id = 'hero-swipe-cue'
+  swipeCueEl.innerHTML = `
+    <div class="hsc-dots" role="tablist" aria-label="Выбор страницы">
+      <button type="button" class="hsc-dot is-active" data-clip="0" aria-label="Страница 1"></button>
+      <button type="button" class="hsc-dot" data-clip="1" aria-label="Страница 2"></button>
+      <button type="button" class="hsc-dot" data-clip="2" aria-label="Страница 3"></button>
+    </div>
+    <div class="hsc-label">
+      <span class="hsc-chev is-left">‹</span>
+      <span>проведи, чтобы сменить страницу</span>
+      <span class="hsc-chev">›</span>
+    </div>
+  `
+  stage.appendChild(swipeCueEl)
+  const cueDots = [...swipeCueEl.querySelectorAll('.hsc-dot')]
+
+  function syncCueDots() {
+    const centerIdx = slotOf.indexOf('C')
+    cueDots.forEach((d, idx) =>
+      d.classList.toggle('is-active', idx === centerIdx)
+    )
+  }
+
+  let heroSwipe = null
+  let swipeDragTarget = 0
+  let swipeDragSmooth = 0
+  let suppressLensClick = false
+
+  // Плавный запуск перелёта страниц (easeInOutCubic 0.82 с) из точной текущей точки
+  function beginPaperGlide(incomingIdx, outgoingIdx) {
+    const mob = isMob()
+    if (mob && Math.abs(swipeDragSmooth) > 0.1) {
+      PS.forEach((p, idx) => {
+        const wasCenter = idx === outgoingIdx
+        p.x += wasCenter ? swipeDragSmooth : swipeDragSmooth * 0.48
+        if (wasCenter) p.r += swipeDragSmooth * 0.045
+      })
+      swipeDragSmooth = 0
+      swipeDragTarget = 0
+    }
+
+    PS.forEach((p, idx) => {
+      p.from = { x: p.x, y: p.y, k: p.k, r: p.r, b: p.b, d: p.d }
+      p.animT = 0
+      p.animDur = 0.82
+      p.arcDir = idx === incomingIdx ? -1 : idx === outgoingIdx ? 1 : 0
+    })
+
+    paperClasses()
+    syncCueDots()
+    swipeCueEl.classList.add('is-swiped')
+    window.SFX && window.SFX.play('turn', 0.55)
+  }
+
+  function focusPaper(i) {
+    if (slotOf[i] === 'C' || LR.p > 0.04) return
+    const j = slotOf.indexOf('C')
+    const from = slotOf[i]
+    slotOf[j] = from
+    slotOf[i] = 'C'
+    PS.forEach((p) => (p.z = 1))
+    PS[i].z = 3
+    PS[j].z = 2
+    beginPaperGlide(i, j)
+  }
+
+  function cyclePaper(dir) {
+    if (LR.p > 0.04) return
+    const cIdx = slotOf.indexOf('C')
+    const lIdx = slotOf.indexOf('L')
+    const rIdx = slotOf.indexOf('R')
+    let incomingIdx
+    if (dir > 0) {
+      slotOf[rIdx] = 'C'
+      slotOf[cIdx] = 'L'
+      slotOf[lIdx] = 'R'
+      incomingIdx = rIdx
+    } else {
+      slotOf[lIdx] = 'C'
+      slotOf[cIdx] = 'R'
+      slotOf[rIdx] = 'L'
+      incomingIdx = lIdx
+    }
+    PS.forEach((p) => (p.z = 1))
+    PS[incomingIdx].z = 3
+    PS[cIdx].z = 2
+    beginPaperGlide(incomingIdx, cIdx)
+  }
+
+  cueDots.forEach((dot, i) => {
+    dot.addEventListener('click', (e) => {
+      e.stopPropagation()
+      focusPaper(i)
     })
   })
+
+  papers.forEach((el, i) => {
+    el.addEventListener('click', () => focusPaper(i))
+  })
+
+  function startHeroSwipe(e) {
+    if (!isMob() || LR.p > 0.04) return
+    heroSwipe = {
+      id: e.pointerId,
+      x0: e.clientX,
+      y0: e.clientY,
+      dx: 0,
+      moved: false
+    }
+  }
+
+  $('papers').addEventListener('pointerdown', startHeroSwipe)
+  lensEl.addEventListener('pointerdown', startHeroSwipe)
+
+  window.addEventListener('pointermove', (e) => {
+    if (!heroSwipe || e.pointerId !== heroSwipe.id) return
+    const dx = e.clientX - heroSwipe.x0
+    const dy = e.clientY - heroSwipe.y0
+    heroSwipe.dx = dx
+    if (!heroSwipe.moved && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+      heroSwipe.moved = true
+    }
+    if (heroSwipe.moved) {
+      swipeDragTarget = Math.max(-135, Math.min(135, dx * 0.72))
+    }
+  })
+
+  const endHeroSwipe = (e) => {
+    if (!heroSwipe || e.pointerId !== heroSwipe.id) return
+    const { dx, moved } = heroSwipe
+    heroSwipe = null
+    swipeDragTarget = 0
+    if (moved) {
+      suppressLensClick = true
+      setTimeout(() => {
+        suppressLensClick = false
+      }, 120)
+      if (Math.abs(dx) > 42) {
+        cyclePaper(dx < 0 ? 1 : -1)
+      }
+    }
+  }
+  window.addEventListener('pointerup', endHeroSwipe)
+  window.addEventListener('pointercancel', endHeroSwipe)
+
+  function syncHeroSlots(snap = false) {
+    const mob = isMob()
+    const W = window.innerWidth
+    const H = window.innerHeight
+    const baseW = mob ? Math.min(W * 0.76, 320) : 650
+
+    PA.forEach((a, i) => {
+      WC[i] = Math.round(baseW * Math.sqrt(PA[0] / a))
+      papers[i].style.width = mirrors[i].style.width = WC[i] + 'px'
+    })
+
+    if (mob) {
+      SLOT.C = { x: W * 0.51, y: H * 0.56, k: 1.0, r: 1.4, b: 0, d: 0.2 }
+      SLOT.L = { x: W * 0.04, y: H * 0.575, k: 0.76, r: -8, b: 1, d: 0.45 }
+      SLOT.R = { x: W * 0.96, y: H * 0.568, k: 0.78, r: 7.5, b: 1, d: 0.45 }
+    } else {
+      const extraX = Math.max(0, (W / scale - 1920) / 2)
+      SLOT.C = { x: 1090, y: 742, k: 1.0, r: 1.5, b: 0, d: 0.55 }
+      SLOT.L = { x: 150 - extraX, y: 760, k: 0.78, r: -7, b: 1, d: 1.25 }
+      SLOT.R = { x: 1790 + extraX, y: 748, k: 0.85, r: 6, b: 1, d: 1.25 }
+    }
+
+    if (snap) {
+      PS.forEach((p, i) => {
+        const s = SLOT[slotOf[i]]
+        Object.assign(p, s)
+        p.from = { ...s }
+        p.animT = 1
+      })
+    }
+  }
+  syncHeroSlots(true)
+  syncCueDots()
+  window.addEventListener('resize', () => syncHeroSlots(false))
 
   const LW = 584,
     LH = 284,
@@ -421,9 +666,26 @@
     const r = stage.getBoundingClientRect()
     const x = (e.clientX - r.left) / scale
     const y = (e.clientY - r.top) / scale
-    active = x > HOT.x0 && x < HOT.x1 && y > HOT.y0 && y < HOT.y1
-    mx = (x / 1920 - 0.5) * 2
-    my = (y / 1080 - 0.5) * 2
+    if (isMob()) {
+      const W = window.innerWidth
+      const H = window.innerHeight
+      mx = (x / W - 0.5) * 2
+      my = (y / H - 0.5) * 2
+      if (e.pointerType !== 'touch') {
+        active = y > H * 0.36 && y < H * 0.82
+      }
+    } else {
+      active = x > HOT.x0 && x < HOT.x1 && y > HOT.y0 && y < HOT.y1
+      mx = (x / 1920 - 0.5) * 2
+      my = (y / 1080 - 0.5) * 2
+    }
+  })
+
+  lensEl.addEventListener('click', () => {
+    if (!isMob() || LR.p > 0.04 || suppressLensClick) return
+    active = !active
+    zt = active ? 1.38 : 1.12
+    if (window.SFX) window.SFX.play('click', 0.4)
   })
 
   document.addEventListener('pointerleave', () => {
@@ -447,6 +709,8 @@
   const c2 = $('c2')
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const p2 = (n) => String(n).padStart(2, '0')
+  const easeInOutCubic = (x) =>
+    x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
 
   function formatReal(sec) {
     const h = Math.floor(sec / 3600) % 24
@@ -476,24 +740,45 @@
     px += (mx - px) * k
     py += (my - py) * k
     const drift = still ? 0 : 1
-    const kk = 1 - Math.exp(-dt * 4.2)
+    const kk = 1 - Math.exp(-dt * 4.5)
+    const mob = isMob()
+    const parAmp = mob ? 0.35 : 1
     const par = (d, i) => [
-      -px * d * 40 + Math.sin(t * 0.6 + i * 2) * d * 12 * drift,
-      -py * d * 28 + Math.cos(t * 0.45 + i * 2) * d * 9 * drift
+      (-px * d * 40 + Math.sin(t * 0.6 + i * 2) * d * 12 * drift) * parAmp,
+      (-py * d * 28 + Math.cos(t * 0.45 + i * 2) * d * 9 * drift) * parAmp
     ]
+
+    swipeDragSmooth +=
+      (swipeDragTarget - swipeDragSmooth) * Math.min(1, dt * 14)
 
     PS.forEach((p, i) => {
       const g = SLOT[slotOf[i]]
-      for (const key of ['x', 'y', 'k', 'r', 'b', 'd'])
-        p[key] += (g[key] - p[key]) * kk
-      const moving = Math.abs(g.x - p.x) > 2
-      const arc = moving
-        ? -Math.sin(Math.PI * Math.min(1, Math.abs(g.x - p.x) / 1700)) * 60
-        : 0
+      let arc = 0
+
+      if (p.animT < 1) {
+        p.animT = Math.min(1, p.animT + dt / p.animDur)
+        const e = easeInOutCubic(p.animT)
+        for (const key of ['x', 'y', 'k', 'r', 'b', 'd']) {
+          p[key] = p.from[key] + (g[key] - p.from[key]) * e
+        }
+        const arcAmp = mob ? 34 : 74
+        arc = Math.sin(Math.PI * p.animT) * arcAmp * p.arcDir
+      } else {
+        for (const key of ['x', 'y', 'k', 'r', 'b', 'd']) {
+          p[key] += (g[key] - p[key]) * kk
+        }
+      }
+
       const [ox, oy] = par(p.d, i)
       const w = WC[i],
         h = w * PA[i]
-      const tr = `translate3d(${(p.x + ox - w / 2).toFixed(1)}px,${(p.y + oy + arc - h / 2).toFixed(1)}px,0) rotate(${p.r.toFixed(2)}deg) scale(${p.k.toFixed(4)})`
+      const dragX = mob
+        ? slotOf[i] === 'C'
+          ? swipeDragSmooth
+          : swipeDragSmooth * 0.48
+        : 0
+      const dragRot = mob && slotOf[i] === 'C' ? swipeDragSmooth * 0.045 : 0
+      const tr = `translate3d(${(p.x + ox + dragX - w / 2).toFixed(1)}px,${(p.y + oy + arc - h / 2).toFixed(1)}px,0) rotate(${(p.r + dragRot).toFixed(2)}deg) scale(${p.k.toFixed(4)})`
       p.el.style.transform = tr
       mirrors[i].style.transform = tr
       p.bl.style.opacity = p.b.toFixed(3)
@@ -501,22 +786,31 @@
       p.el.style.opacity = (1 - 0.18 * p.b).toFixed(3)
     })
 
+    const lkNow = mob ? Math.min((window.innerWidth * 0.84) / LW, 0.62) : LK
+    const lcxNow = mob ? window.innerWidth * 0.5 : LCX
+    const lcyNow = mob ? window.innerHeight * 0.51 : LCY
     const [lx0, ly0] = par(0.32, 7)
-    const lx = LCX + lx0,
-      ly = LCY + ly0
-    lensEl.style.transform = `translate3d(${(lx - (LW * LK) / 2).toFixed(1)}px,${(ly - (LH * LK) / 2).toFixed(1)}px,0) scale(${LK})`
+    const lx = lcxNow + lx0,
+      ly = lcyNow + ly0
+    lensEl.style.transform = `translate3d(${(lx - (LW * lkNow) / 2).toFixed(1)}px,${(ly - (LH * lkNow) / 2).toFixed(1)}px,0) scale(${lkNow.toFixed(4)})`
     lensEl.style.opacity = 1 - lensFade
 
     const [sx, sy] = par(0.85, 5)
-    stickerEl.style.transform = `translate3d(${(392 + sx).toFixed(1)}px,${(676 + sy).toFixed(1)}px,0) rotate(-3deg)`
+    if (mob) {
+      const stX = lx - LW * lkNow * 0.44 + sx * 0.15
+      const stY = ly + LH * lkNow * 0.31 + sy * 0.15
+      stickerEl.style.transform = `translate3d(${stX.toFixed(1)}px,${stY.toFixed(1)}px,0) rotate(-4.5deg)`
+    } else {
+      stickerEl.style.transform = `translate3d(${(392 + sx).toFixed(1)}px,${(676 + sy).toFixed(1)}px,0) rotate(-3deg)`
+    }
 
     const sr = stage.getBoundingClientRect()
     LR.lens.cx = sr.left + lx * scale
     LR.lens.cy = sr.top + ly * scale
-    LR.lens.w = 560 * LK * scale
+    LR.lens.w = 560 * lkNow * scale
 
     zoom += (zt - zoom) * Math.min(1, dt * 10)
-    zoomBox.style.transform = `translate(${LW / 2}px,${LH / 2}px) scale(${(zoom / LK).toFixed(4)}) translate(${(-lx).toFixed(1)}px,${(-ly).toFixed(1)}px)`
+    zoomBox.style.transform = `translate(${LW / 2}px,${LH / 2}px) scale(${(zoom / lkNow).toFixed(4)}) translate(${(-lx).toFixed(1)}px,${(-ly).toFixed(1)}px)`
 
     realSec += dt * slow
     if (active) bookSec += dt
@@ -527,7 +821,7 @@
   }
   requestAnimationFrame(frame)
 
-  // ===== 5. Навигация, переходы и блик-меню (Пункт 6) =====
+  // ===== 5. Навигация, переходы и блик-меню =====
   const s2 = $('s2')
   const s3 = $('s3')
   const s4 = $('s4')
@@ -538,7 +832,7 @@
   const menuItems = [...document.querySelectorAll('#chapter-menu .cm-item')]
   const heroParts = [
     ...document.querySelectorAll(
-      '#papers, #ch0, #stage h1, #hero-sub, #hero-cta'
+      '#papers, #ch0, #stage h1, #hero-sub, #hero-cta, #hero-swipe-cue'
     )
   ]
 
@@ -630,18 +924,30 @@
     const o3 = sm(0.4, 1, q) * (1 - sm(1, 1.5, q))
     s3.style.opacity = o3
     s3.style.visibility = o3 > 0.01 ? 'visible' : 'hidden'
-    if (window.CH2 && window.CH2.setActive) window.CH2.setActive(o3 > 0.45)
+    try {
+      if (window.CH2 && window.CH2.setActive) window.CH2.setActive(o3 > 0.45)
+    } catch (e) {
+      console.error(e)
+    }
 
     const o4 = sm(1.4, 2, q) * (1 - sm(2, 2.5, q))
     s4.style.opacity = o4
     s4.style.visibility = o4 > 0.01 ? 'visible' : 'hidden'
-    if (window.CH3 && window.CH3.setActive) window.CH3.setActive(o4 > 0.45)
+    try {
+      if (window.CH3 && window.CH3.setActive) window.CH3.setActive(o4 > 0.45)
+    } catch (e) {
+      console.error(e)
+    }
 
     const o5 = sm(2.4, 3, q)
     s5.style.opacity = o5
     s5.style.visibility = o5 > 0.01 ? 'visible' : 'hidden'
+    try {
+      if (window.CH4 && window.CH4.setActive) window.CH4.setActive(o5 > 0.45)
+    } catch (e) {
+      console.error(e)
+    }
 
-    // При уходе из Главы 1 всегда сбрасываем плашку отпечатка (Пункт 8)
     if (q > 0.25) resetScan()
     updateGlobalMenuState()
   }
@@ -740,7 +1046,7 @@
     if (ch > 0) navigateTo(ch - 1)
   })
 
-  // ===== 6. Сканер отпечатка с полным сбросом (Пункт 8) =====
+  // ===== 6. Сканер отпечатка с полным сбросом =====
   const scanEl = $('scan')
   const scanPrg = $('scan-prg')
   const scanCap = $('scan-cap')
