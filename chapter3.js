@@ -6,11 +6,15 @@ import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 const s4El = document.getElementById('s4')
+const handStageEl = document.getElementById('ch3-hand-stage')
 const canvasHost = document.getElementById('ch3-hand-canvas')
 const parallaxLayer = document.getElementById('ch3-parallax')
 const floatPanelEl = document.getElementById('ch3-float-panel')
 const noteBrText = document.getElementById('ch3-note-br-text')
-const placeHintText = document.getElementById('ch3-place-hint-text')
+const guide1El = document.getElementById('ch3-guide-1')
+const guide2El = document.getElementById('ch3-guide-2')
+const tapTargetEl = document.getElementById('ch3-tap-target')
+const gestureDemoEl = document.getElementById('ch3-gesture-demo')
 
 const nextStepBtn = document.getElementById('ch3-next-step')
 const nextStepLabel = document.getElementById('ch3-next-label')
@@ -25,117 +29,37 @@ const swipeCanvas = document.getElementById('ch3-swipe-canvas')
 const swipeFillEl = document.getElementById('ch3-swipe-fill')
 const swipeCaptionEl = document.getElementById('ch3-swipe-caption')
 const keepBtn = document.getElementById('ch3-keep-btn')
+const eraseBtn = document.getElementById('ch3-erase-btn')
 const restoreBtn = document.getElementById('ch3-restore-btn')
 
 if (s4El && canvasHost) {
   const SYMBOLS = [
-    {
-      id: 'cloud',
-      name: 'Облако',
-      src: './assets/hand/cloud.svg',
-      x: 30,
-      y: 22,
-      size: 155,
-      depth: 0.9,
-      rot: -6
-    },
-    {
-      id: 'ornament',
-      name: 'Орнамент',
-      src: './assets/hand/ornament.svg',
-      x: 56,
-      y: 34,
-      size: 118,
-      depth: 0.55,
-      rot: 8
-    },
-    {
-      id: 'mountain1',
-      name: 'Вершина',
-      src: './assets/hand/mountain1.svg',
-      x: 69,
-      y: 19,
-      size: 132,
-      depth: 0.7,
-      rot: -4
-    },
-    {
-      id: 'mountain2',
-      name: 'Хребет',
-      src: './assets/hand/mountain2.svg',
-      x: 86,
-      y: 27,
-      size: 190,
-      depth: 1.05,
-      rot: 3
-    },
-    {
-      id: 'tree',
-      name: 'Древо',
-      src: './assets/hand/tree.svg',
-      x: 86,
-      y: 46,
-      size: 150,
-      depth: 0.85,
-      rot: -2
-    },
-    {
-      id: 'butterfly',
-      name: 'Бабочка',
-      src: './assets/hand/butterfly.svg',
-      x: 60,
-      y: 71,
-      size: 156,
-      depth: 1.0,
-      rot: 4
-    },
-    {
-      id: 'moon',
-      name: 'Полумесяц',
-      src: './assets/hand/moon.svg',
-      x: 49,
-      y: 70,
-      size: 96,
-      depth: 0.65,
-      rot: -10
-    },
-    {
-      id: 'horse',
-      name: 'Конь',
-      src: './assets/hand/horse.svg',
-      x: 14,
-      y: 69,
-      size: 220,
-      depth: 1.15,
-      rot: 2
-    },
-    {
-      id: 'leaf',
-      name: 'Ветвь',
-      src: './assets/hand/leaf.svg',
-      x: 9,
-      y: 55,
-      size: 86,
-      depth: 0.75,
-      rot: -12
-    }
+    { id: 'cloud', name: 'Облако', src: './assets/hand/cloud.svg', x: 30, y: 22, size: 155, depth: 0.9, rot: -6 },
+    { id: 'ornament', name: 'Орнамент', src: './assets/hand/ornament.svg', x: 56, y: 34, size: 118, depth: 0.55, rot: 8 },
+    { id: 'mountain1', name: 'Вершина', src: './assets/hand/mountain1.svg', x: 69, y: 19, size: 132, depth: 0.7, rot: -4 },
+    { id: 'mountain2', name: 'Хребет', src: './assets/hand/mountain2.svg', x: 86, y: 27, size: 190, depth: 1.05, rot: 3 },
+    { id: 'tree', name: 'Древо', src: './assets/hand/tree.svg', x: 86, y: 46, size: 150, depth: 0.85, rot: -2 },
+    { id: 'butterfly', name: 'Бабочка', src: './assets/hand/butterfly.svg', x: 60, y: 71, size: 156, depth: 1.0, rot: 4 },
+    { id: 'moon', name: 'Полумесяц', src: './assets/hand/moon.svg', x: 49, y: 70, size: 96, depth: 0.65, rot: -10 },
+    { id: 'horse', name: 'Конь', src: './assets/hand/horse.svg', x: 14, y: 69, size: 220, depth: 1.15, rot: 2 },
+    { id: 'leaf', name: 'Ветвь', src: './assets/hand/leaf.svg', x: 9, y: 55, size: 86, depth: 0.75, rot: -12 }
   ]
 
   const STEP_META = [
-    { cta: 'ВО ВРЕМЯ ЧТЕНИЯ', next: 1 },
-    { cta: 'НАНЕСТИ И ПЕРЕЙТИ ДАЛЬШЕ', next: 2 },
-    { cta: 'ПЕРЕЙТИ В ГЛАВУ 4', next: 'ch4' }
+    { cta: 'выбрать символ', next: 1 },
+    { cta: 'закрепить или стереть', next: 2 },
+    { cta: 'перейти в лавку', next: 'ch4' }
   ]
 
   const state = {
     active: false,
     step: 0,
     emotion: {
-      name: 'голубовато-фиолетовая меланхолия',
+      name: 'спокойная меланхолия',
       color: '#8fa4ff',
       filter: 'hue-rotate(0deg) saturate(1.08)'
     },
-    pickedSymbol: SYMBOLS[5], // Бабочка
+    pickedSymbol: SYMBOLS[5],
     tattooMode: 'buffer',
     othersView: false,
     lensInspect: false,
@@ -157,21 +81,20 @@ if (s4El && canvasHost) {
     overRitual: false
   }
 
-  // Добавляем короткий статус на нижнюю грань стекла-закладки
-  let lensTagEl = document.getElementById('ch3-lens-tag')
+  // Тёплый золотистый туман для мягкого растворения края предплечья (никакой чернухи!)
+  const handMistUniforms = {
+    uInvPivot: { value: new THREE.Matrix4() },
+    uMistColor: { value: new THREE.Color('#dec08a') },
+    uStumpStart: { value: 0.75 },
+    uStumpEnd: { value: 1.65 }
+  }
+
   if (floatPanelEl) {
     floatPanelEl.style.left = '0px'
     floatPanelEl.style.top = '0px'
-    if (!lensTagEl) {
-      lensTagEl = document.createElement('span')
-      lensTagEl.id = 'ch3-lens-tag'
-      lensTagEl.className = 'ch3-lens-tag'
-      lensTagEl.textContent = 'наведи на руку'
-      floatPanelEl.appendChild(lensTagEl)
-    }
   }
 
-  // ===== 1. Параллакс-символы на фоне =====
+  // ===== 1. Фоновые символы =====
   const symNodes = SYMBOLS.map((sym) => {
     const btn = document.createElement('button')
     btn.type = 'button'
@@ -197,16 +120,11 @@ if (s4El && canvasHost) {
     state.pickedSymbol = sym
     window.LR = window.LR || {}
     window.LR.tattoo = { id: sym.id, name: sym.name, src: sym.src }
-    state.pickedSymbol = sym
     symNodes.forEach(({ sym: s, el }) => {
       el.classList.toggle('is-picked', s.id === sym.id)
     })
-    placeHintText.textContent = `Символ «${sym.name}» — кликни по любой части руки, чтобы нанести`
-    if (window.SFX) window.SFX.play('click', 0.4)
-
-    if (lastPlacement) {
-      applyTattooFromPlacement(lastPlacement, sym)
-    }
+    if (guide2El) guide2El.textContent = `коснись кисти, чтобы оставить «${sym.name.toLowerCase()}»`
+    if (lastPlacement) applyTattooFromPlacement(lastPlacement, sym)
   }
 
   // ===== 2. Синхронизация эмоции из Главы 2 =====
@@ -221,17 +139,55 @@ if (s4El && canvasHost) {
     }
     s4El.style.setProperty('--ch3-emo', state.emotion.color)
     s4El.style.setProperty('--ch3-emo-filter', state.emotion.filter)
-    noteBrText.textContent = `Наведи стекло закладки на руку — сквозь грань проявится скрытый след эмоции (${state.emotion.name}).`
+    noteBrText.textContent = `проведи стеклом над кистью · ${state.emotion.name}`
 
     if (cursorGlowLight) cursorGlowLight.color.set(state.emotion.color)
     if (tattooUniforms) tattooUniforms.uColor.value.set(state.emotion.color)
-
     if (lastPlacement && state.pickedSymbol) {
       applyTattooFromPlacement(lastPlacement, state.pickedSymbol)
     }
   }
 
-  // ===== 3. Высококонтрастный естественный шейдер голографического тату =====
+  // ===== 3. Шейдеры: растворение края предплечья в золотистый свет-туман + чёткие тату =====
+  function injectGoldenMistDissolve(material) {
+    material.transparent = true
+    material.depthWrite = true
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.uInvPivot = handMistUniforms.uInvPivot
+      shader.uniforms.uMistColor = handMistUniforms.uMistColor
+      shader.uniforms.uStumpStart = handMistUniforms.uStumpStart
+      shader.uniforms.uStumpEnd = handMistUniforms.uStumpEnd
+
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vHandWorldPos;')
+        .replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\nvHandWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;'
+        )
+
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          uniform mat4 uInvPivot;
+          uniform vec3 uMistColor;
+          uniform float uStumpStart;
+          uniform float uStumpEnd;
+          varying vec3 vHandWorldPos;`
+        )
+        .replace(
+          '#include <dithering_fragment>',
+          `vec3 handLocal = (uInvPivot * vec4(vHandWorldPos, 1.0)).xyz;
+          float stumpFade = smoothstep(uStumpStart, uStumpEnd, handLocal.x);
+          // Край предплечья не чернеет, а мягко светлеет и растворяется в золотистом тумане
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, uMistColor, stumpFade * 0.62);
+          gl_FragColor.a *= (1.0 - stumpFade);
+          if (gl_FragColor.a < 0.012) discard;
+          #include <dithering_fragment>`
+        )
+    }
+  }
+
   const TATTOO_VERT = /* glsl */ `
     varying vec2 vUv;
     varying vec3 vWorldNormal;
@@ -239,7 +195,6 @@ if (s4El && canvasHost) {
 
     void main() {
       vUv = uv;
-      // Микроподъём на 0.2 мм вдоль нормали полностью исключает проваливание декали в кожу
       vec3 lifted = position + normalize(normal) * 0.0028;
       vec4 worldPos = modelMatrix * vec4(lifted, 1.0);
       vWorldNormal = normalize(mat3(modelMatrix) * normal);
@@ -270,12 +225,9 @@ if (s4El && canvasHost) {
 
     void main() {
       if (uOpacity <= 0.002) discard;
-
-      // Берём чистую детализированную маску рисунка без искусственного размытого пятна
       float ink = texture2D(uMap, vUv).r;
       if (ink < 0.015) discard;
 
-      // Совпадение с точным контуром panelEmotion.svg в координатах экрана
       vec2 rel = gl_FragCoord.xy - uLensCenter;
       float ca = cos(uLensAngle);
       float sa = sin(uLensAngle);
@@ -288,12 +240,11 @@ if (s4El && canvasHost) {
       vec3 N = normalize(vWorldNormal);
       vec3 V = normalize(vViewDir);
       vec3 keyDir = normalize(vec3(-0.35, 0.72, 0.65));
-      float diffuse = clamp(dot(N, keyDir) * 0.36 + 0.68, 0.52, 1.04);
+      float diffuse = clamp(dot(N, keyDir) * 0.32 + 0.74, 0.58, 1.08);
       float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.2);
 
-      // Естественный чернильный оттенок эмоции + тонкий голографический перламутр на штрихах
       float shimmer = 0.5 + 0.5 * sin(vUv.x * 11.0 - vUv.y * 8.0 + uTime * 2.0);
-      vec3 pigment = mix(uColor * 0.48, vec3(0.11, 0.08, 0.16), 0.34);
+      vec3 pigment = mix(uColor * 0.46, vec3(0.11, 0.08, 0.16), 0.34);
       vec3 holoHighlight = mix(uColor, vec3(1.0, 0.96, 0.90), 0.52 + 0.20 * shimmer);
 
       float detail = smoothstep(0.02, 0.94, ink);
@@ -302,16 +253,15 @@ if (s4El && canvasHost) {
       vec3 col = mix(pigment, holoHighlight, 0.18 + 0.32 * fresnel + 0.24 * pow(detail, 2.2)) * diffuse;
       col += holoHighlight * (rimScan * 0.55 * detail);
 
-      // Вне закладки на шаге 1 — еле уловимый шёпот; внутри стекла — чёткий рисунок
-      float reveal = mix(1.0, mix(0.03, 1.0, insideMask), uLensActive);
-      float alpha = detail * 0.88 * uOpacity * reveal;
+      float reveal = mix(1.0, mix(0.04, 1.0, insideMask), uLensActive);
+      float alpha = detail * 0.9 * uOpacity * reveal;
 
       if (alpha < 0.008) discard;
       gl_FragColor = vec4(col, alpha);
     }
   `
 
-  // ===== 4. Мягкая, спокойная бархатистая текстура кожи (без «жирного» блеска и пересвета) =====
+  // ===== 4. Светлая тёплая бархатистая текстура кожи =====
   function createSkinTextures() {
     const size = 512
     const heights = new Float32Array(size * size)
@@ -342,45 +292,34 @@ if (s4El && canvasHost) {
 
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        const idx = y * size + x
-        const cVal = sampleCoarse(x, y)
-        const pore = (rand() - 0.5) * 0.22
-        heights[idx] = cVal * 0.72 + pore * 0.28
+        heights[y * size + x] = sampleCoarse(x, y) * 0.72 + (rand() - 0.5) * 0.05
       }
     }
 
     const nCanvas = document.createElement('canvas')
-    nCanvas.width = size
-    nCanvas.height = size
-    const nCtx = nCanvas.getContext('2d')
-    const nImg = nCtx.createImageData(size, size)
-
     const aCanvas = document.createElement('canvas')
-    aCanvas.width = size
-    aCanvas.height = size
+    nCanvas.width = nCanvas.height = aCanvas.width = aCanvas.height = size
+    const nCtx = nCanvas.getContext('2d')
     const aCtx = aCanvas.getContext('2d')
+    const nImg = nCtx.createImageData(size, size)
     const aImg = aCtx.createImageData(size, size)
-
-    const hAt = (x, y) =>
-      heights[((y + size) % size) * size + ((x + size) % size)]
+    const hAt = (x, y) => heights[((y + size) % size) * size + ((x + size) % size)]
 
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
         const p = (y * size + x) * 4
-        // Очень мягкий микрорельеф, чтобы кожа не «рябила» на бликах
-        const dx = (hAt(x + 1, y) - hAt(x - 1, y)) * 0.55
-        const dy = (hAt(x, y + 1) - hAt(x, y - 1)) * 0.55
+        const dx = (hAt(x + 1, y) - hAt(x - 1, y)) * 0.5
+        const dy = (hAt(x, y + 1) - hAt(x, y - 1)) * 0.5
         const inv = 1 / Math.hypot(dx, dy, 1)
-
         nImg.data[p] = Math.round((-dx * inv * 0.5 + 0.5) * 255)
         nImg.data[p + 1] = Math.round((-dy * inv * 0.5 + 0.5) * 255)
         nImg.data[p + 2] = Math.round((inv * 0.5 + 0.5) * 255)
         nImg.data[p + 3] = 255
 
         const cVal = sampleCoarse(x, y)
-        aImg.data[p] = Math.round(212 + (cVal - 0.5) * 10)
-        aImg.data[p + 1] = Math.round(166 + (cVal - 0.5) * 8)
-        aImg.data[p + 2] = Math.round(145 + (cVal - 0.5) * 7)
+        aImg.data[p] = Math.round(224 + (cVal - 0.5) * 10)
+        aImg.data[p + 1] = Math.round(182 + (cVal - 0.5) * 8)
+        aImg.data[p + 2] = Math.round(160 + (cVal - 0.5) * 7)
         aImg.data[p + 3] = 255
       }
     }
@@ -396,14 +335,10 @@ if (s4El && canvasHost) {
       tex.anisotropy = 4
       return tex
     }
-
-    return {
-      normalMap: prep(nCanvas, 6, false),
-      albedoMap: prep(aCanvas, 2, true)
-    }
+    return { normalMap: prep(nCanvas, 6, false), albedoMap: prep(aCanvas, 2, true) }
   }
 
-  // ===== 5. Three.js сцена 3D-руки (ровный мягкий студийный свет) =====
+  // ===== 5. Three.js сцена 3D-руки (стабильный крупный масштаб + светлое золотистое освещение) =====
   let renderer, scene, camera, controls, handPivot, cursorGlowLight
   let handMeshes = []
   let tattooMesh = null
@@ -415,17 +350,35 @@ if (s4El && canvasHost) {
   const tmpWorldPt = new THREE.Vector3()
   const tmpProjPt = new THREE.Vector3()
 
+  // Стабильная, комфортная дистанция (рука крупная, хорошо кликается и не уезжает!)
+  function getHandCamDist() {
+    const aspect = camera
+      ? camera.aspect
+      : window.innerWidth / Math.max(1, window.innerHeight)
+    return aspect < 1.05
+      ? 4.15 * Math.min(2.25, 1.12 / Math.max(0.44, aspect))
+      : 4.15
+  }
+
+  function syncCameraDistance() {
+    if (!camera || !controls) return
+    const dist = getHandCamDist()
+    controls.minDistance = dist
+    controls.maxDistance = dist
+    const dir = camera.position.clone().sub(controls.target)
+    if (dir.lengthSq() < 0.0001) dir.set(0, 0.06, 1)
+    dir.normalize().multiplyScalar(dist)
+    camera.position.copy(controls.target).add(dir)
+  }
+
   function initThree() {
     scene = new THREE.Scene()
 
-    camera = new THREE.PerspectiveCamera(
-      34,
-      Math.max(1, canvasHost.clientWidth) /
-        Math.max(1, canvasHost.clientHeight),
-      0.05,
-      50
-    )
-    camera.position.set(0, 0.28, getHandCamZ())
+    const w = Math.max(1, canvasHost.clientWidth || window.innerWidth)
+    const h = Math.max(1, canvasHost.clientHeight || window.innerHeight)
+    camera = new THREE.PerspectiveCamera(34, w / h, 0.05, 50)
+    const initDist = getHandCamDist()
+    camera.position.set(0, 0.24, initDist)
 
     renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -433,59 +386,46 @@ if (s4El && canvasHost) {
       powerPreference: 'high-performance'
     })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-    renderer.setSize(
-      Math.max(1, canvasHost.clientWidth),
-      Math.max(1, canvasHost.clientHeight)
-    )
+    renderer.setSize(w, h)
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.0
+    renderer.toneMappingExposure = 1.18
     renderer.outputColorSpace = THREE.SRGBColorSpace
     canvasHost.appendChild(renderer.domElement)
 
     const pmrem = new THREE.PMREMGenerator(renderer)
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.06).texture
-    scene.environmentIntensity = 0.24
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.05).texture
+    scene.environmentIntensity = 0.34
     pmrem.dispose()
 
-    // Спокойный мягкий рисующий свет — объём без жёсткого белого пересвета
-    const keyLight = new THREE.DirectionalLight('#ffe6d2', 1.55)
-    keyLight.position.set(-1.6, 3.0, 3.4)
+    // Светлый, тёплый солнечный свет (без мрачных чёрных теней)
+    const keyLight = new THREE.DirectionalLight('#fff1dc', 2.15)
+    keyLight.position.set(-1.6, 3.2, 3.8)
     scene.add(keyLight)
 
-    // Мягкое заполнение теней
-    const fillLight = new THREE.DirectionalLight('#b9c6e8', 0.65)
-    fillLight.position.set(2.8, 0.6, 2.6)
+    const fillLight = new THREE.DirectionalLight('#f3dfc4', 1.08)
+    fillLight.position.set(3.0, 0.8, 2.8)
     scene.add(fillLight)
 
-    // Деликатный тёплый контровой свет по силуэту пальцев
-    const warmRim = new THREE.DirectionalLight('#ffab73', 0.92)
-    warmRim.position.set(-2.4, 1.2, -3.0)
+    const warmRim = new THREE.DirectionalLight('#ffe09e', 1.2)
+    warmRim.position.set(-2.2, 1.4, -2.8)
     scene.add(warmRim)
 
-    // Лёгкий цветной отблеск от закладки (не перебивает татуировку)
-    cursorGlowLight = new THREE.PointLight(state.emotion.color, 0.55, 3.8, 2.0)
-    cursorGlowLight.position.set(0, 0.2, 1.55)
+    cursorGlowLight = new THREE.PointLight(state.emotion.color, 0.52, 4.2, 1.8)
+    cursorGlowLight.position.set(0, 0.2, 1.6)
     scene.add(cursorGlowLight)
 
-    const hemi = new THREE.HemisphereLight('#f0dcc8', '#221c18', 0.62)
+    const hemi = new THREE.HemisphereLight('#f8ecd8', '#524232', 1.02)
     scene.add(hemi)
 
     controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = true
     controls.dampingFactor = 0.065
+    controls.enableZoom = false
     controls.enablePan = false
-    controls.minDistance = 2.6
-    controls.maxDistance = 18
-    controls.rotateSpeed = 0.72
-
-    function getHandCamZ() {
-      const aspect = camera
-        ? camera.aspect
-        : window.innerWidth / Math.max(1, window.innerHeight)
-      return aspect < 1.05
-        ? 5.15 * Math.min(2.65, 1.16 / Math.max(0.42, aspect))
-        : 5.15
-    }
+    controls.rotateSpeed = 0.68
+    controls.minDistance = initDist
+    controls.maxDistance = initDist
+    renderer.domElement.style.touchAction = 'pan-y'
 
     controls.addEventListener('start', () => {
       state.isDraggingHand = true
@@ -505,9 +445,7 @@ if (s4El && canvasHost) {
   function loadHandModel() {
     const loader = new GLTFLoader()
     const draco = new DRACOLoader()
-    draco.setDecoderPath(
-      'https://www.gstatic.com/draco/versioned/decoders/1.5.7/'
-    )
+    draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/')
     loader.setDRACOLoader(draco)
 
     const skinMaps = createSkinTextures()
@@ -522,45 +460,46 @@ if (s4El && canvasHost) {
           if (!obj.isMesh) return
           handMeshes.push(obj)
 
-          const mats = Array.isArray(obj.material)
-            ? obj.material
-            : [obj.material]
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material]
           const upgraded = mats.map((m) => {
             const name = ((m && m.name) || obj.name || '').toLowerCase()
             const hasTex = Boolean(m && m.map)
 
             if (hasTex) {
               m.normalMap = m.normalMap || skinMaps.normalMap
-              m.normalScale = new THREE.Vector2(0.06, 0.06)
+              m.normalScale = new THREE.Vector2(0.05, 0.05)
               m.roughness = Math.max(0.74, m.roughness ?? 0.78)
               m.metalness = 0.0
+              injectGoldenMistDissolve(m)
               m.needsUpdate = true
               return m
             }
 
-            const isNail = name.includes('nail') || name.includes('keratin')
-            if (isNail) {
-              return new THREE.MeshPhysicalMaterial({
-                color: new THREE.Color('#d8ada0'),
-                roughness: 0.36,
+            if (name.includes('nail') || name.includes('keratin')) {
+              const nailMat = new THREE.MeshPhysicalMaterial({
+                color: new THREE.Color('#e3bdb0'),
+                roughness: 0.34,
                 metalness: 0.0,
-                clearcoat: 0.25,
+                clearcoat: 0.22,
                 clearcoatRoughness: 0.24
               })
+              injectGoldenMistDissolve(nailMat)
+              return nailMat
             }
 
-            // Матовая бархатистая кожа: никакого жирного блеска, татуировка читается идеально
-            return new THREE.MeshPhysicalMaterial({
+            const skinMat = new THREE.MeshPhysicalMaterial({
               map: skinMaps.albedoMap,
               normalMap: skinMaps.normalMap,
-              normalScale: new THREE.Vector2(0.07, 0.07),
+              normalScale: new THREE.Vector2(0.06, 0.06),
               roughness: 0.82,
               metalness: 0.0,
-              sheen: 0.22,
-              sheenRoughness: 0.78,
-              sheenColor: new THREE.Color('#ffd9c4'),
+              sheen: 0.24,
+              sheenRoughness: 0.76,
+              sheenColor: new THREE.Color('#ffe2c8'),
               clearcoat: 0.0
             })
+            injectGoldenMistDissolve(skinMat)
+            return skinMat
           })
 
           obj.material = Array.isArray(obj.material) ? upgraded : upgraded[0]
@@ -574,21 +513,22 @@ if (s4El && canvasHost) {
         const wrapper = new THREE.Group()
         wrapper.add(root)
 
-        if (size.z > size.x && size.z >= size.y) {
-          wrapper.rotation.y = Math.PI / 2
-        } else if (size.y > size.x && size.y > size.z) {
-          wrapper.rotation.z = Math.PI / 2
-        }
+        if (size.z > size.x && size.z >= size.y) wrapper.rotation.y = Math.PI / 2
+        else if (size.y > size.x && size.y > size.z) wrapper.rotation.z = Math.PI / 2
 
-        wrapper.rotation.x = 0.28
-        wrapper.rotation.z += 0.14
+        wrapper.rotation.x = 0.26
+        wrapper.rotation.z += 0.12
 
         const maxDim = Math.max(size.x, size.y, size.z) || 1
-        const s = 3.55 / maxDim
-        wrapper.scale.setScalar(s)
+        wrapper.scale.setScalar(3.6 / maxDim)
 
         handPivot.add(wrapper)
         handPivot.updateMatrixWorld(true)
+
+        // Точно измеряем правый срез предплечья, чтобы растворить его в золотистый туман
+        const wBox = new THREE.Box3().setFromObject(wrapper)
+        handMistUniforms.uStumpStart.value = wBox.max.x - 1.05
+        handMistUniforms.uStumpEnd.value = wBox.max.x - 0.04
 
         placeDefaultTattoo()
       },
@@ -604,7 +544,6 @@ if (s4El && canvasHost) {
     camera.updateMatrixWorld(true)
     handPivot.updateMatrixWorld(true)
 
-    // Ставим стартовое тату ровно на тыльную сторону запястья/предплечья
     const probes = [
       new THREE.Vector2(0.05, 0.03),
       new THREE.Vector2(0.0, 0.02),
@@ -626,7 +565,6 @@ if (s4El && canvasHost) {
     }
   }
 
-  // Нативная векторная растеризация SVG в 1024×1024 с сохранением пропорций
   function loadCrispSvgImage(src) {
     if (svgCache.has(src)) return svgCache.get(src)
     const p = (async () => {
@@ -651,14 +589,8 @@ if (s4El && canvasHost) {
         const url = URL.createObjectURL(blob)
         return await new Promise((resolve) => {
           const img = new Image()
-          img.onload = () => {
-            URL.revokeObjectURL(url)
-            resolve(img)
-          }
-          img.onerror = () => {
-            URL.revokeObjectURL(url)
-            resolve(null)
-          }
+          img.onload = () => { URL.revokeObjectURL(url); resolve(img) }
+          img.onerror = () => { URL.revokeObjectURL(url); resolve(null) }
           img.src = url
         })
       } catch (_) {
@@ -674,15 +606,13 @@ if (s4El && canvasHost) {
     return p
   }
 
-  // Строим двухканальную маску высокого разрешения (R = чёткий усиленный силуэт, G = мягкий ореол)
   async function buildTattooTexture(src) {
     const img = await loadCrispSvgImage(src)
     if (!img) return null
 
     const size = 1024
     const c = document.createElement('canvas')
-    c.width = size
-    c.height = size
+    c.width = c.height = size
     const ctx = c.getContext('2d', { willReadFrequently: true })
     ctx.imageSmoothingEnabled = true
     ctx.imageSmoothingQuality = 'high'
@@ -690,8 +620,7 @@ if (s4El && canvasHost) {
     const nw = img.naturalWidth || 1024
     const nh = img.naturalHeight || 1024
     const pad = 128
-    const maxS = size - pad * 2
-    const sc = Math.min(maxS / nw, maxS / nh)
+    const sc = Math.min((size - pad * 2) / nw, (size - pad * 2) / nh)
     const dw = nw * sc
     const dh = nh * sc
     ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh)
@@ -700,9 +629,7 @@ if (s4El && canvasHost) {
     const d = imgData.data
     const total = size * size
 
-    // Определяем, светлый ли рисунок в SVG (как butterfly/tree/horse) или тёмный
-    let lumSum = 0
-    let lumCnt = 0
+    let lumSum = 0, lumCnt = 0
     for (let i = 0; i < d.length; i += 4) {
       if (d[i + 3] > 90) {
         lumSum += (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255
@@ -711,11 +638,9 @@ if (s4El && canvasHost) {
     }
     const isLightArt = lumCnt === 0 || lumSum / lumCnt > 0.35
 
-    // Вычисляем чистую интенсивность штриха (яркость × прозрачность) и строим гистограмму
     const raw = new Float32Array(total)
     const hist = new Uint32Array(256)
     let nonZero = 0
-
     for (let p = 0, i = 0; p < total; p++, i += 4) {
       const a = d[i + 3] / 255
       if (a <= 0.01) continue
@@ -723,27 +648,18 @@ if (s4El && canvasHost) {
       const sig = isLightArt ? a * (0.15 + 0.85 * lum) : a
       raw[p] = sig
       const bin = Math.min(255, Math.floor(sig * 255))
-      if (bin > 2) {
-        hist[bin]++
-        nonZero++
-      }
+      if (bin > 2) { hist[bin]++; nonZero++ }
     }
-
     if (nonZero < 16) return null
 
-    // Берём 99-й перцентиль как пик штриха и мягко отрезаем слабый фоновый ореол SVG
-    let acc = 0
-    let hiBin = 255
+    let acc = 0, hiBin = 255
     const target99 = nonZero * 0.99
     for (let b = 3; b < 256; b++) {
       acc += hist[b]
-      if (acc >= target99) {
-        hiBin = b
-        break
-      }
+      if (acc >= target99) { hiBin = b; break }
     }
     const hi = Math.max(0.18, hiBin / 255)
-    const floor = 0.28 // Отсекает полупрозрачный glow вокруг SVG, оставляя сам рисунок чётким
+    const floor = 0.28
 
     const outImg = ctx.createImageData(size, size)
     const o = outImg.data
@@ -764,9 +680,7 @@ if (s4El && canvasHost) {
         }
         const byte = Math.round(Math.min(1, v) * 255)
         const idx = p * 4
-        o[idx] = byte
-        o[idx + 1] = byte
-        o[idx + 2] = byte
+        o[idx] = o[idx + 1] = o[idx + 2] = byte
         o[idx + 3] = 255
       }
     }
@@ -787,9 +701,7 @@ if (s4El && canvasHost) {
     if (tattooMesh.parent) tattooMesh.parent.remove(tattooMesh)
     if (tattooMesh.geometry) tattooMesh.geometry.dispose()
     if (tattooMesh.material) {
-      if (tattooUniforms && tattooUniforms.uMap.value) {
-        tattooUniforms.uMap.value.dispose()
-      }
+      if (tattooUniforms && tattooUniforms.uMap.value) tattooUniforms.uMap.value.dispose()
       tattooMesh.material.dispose()
     }
     tattooMesh = null
@@ -804,33 +716,19 @@ if (s4El && canvasHost) {
     handPivot.updateMatrixWorld(true)
     placement.mesh.updateMatrixWorld(true)
 
-    const pointWorld = placement.localPoint
-      .clone()
-      .applyMatrix4(placement.mesh.matrixWorld)
-    const normalWorld = placement.localNormal
-      .clone()
-      .transformDirection(placement.mesh.matrixWorld)
-      .normalize()
+    const pointWorld = placement.localPoint.clone().applyMatrix4(placement.mesh.matrixWorld)
+    const normalWorld = placement.localNormal.clone().transformDirection(placement.mesh.matrixWorld).normalize()
 
     const dummy = new THREE.Object3D()
     dummy.position.copy(pointWorld)
     dummy.lookAt(pointWorld.clone().add(normalWorld))
-    const size = new THREE.Vector3(0.54, 0.54, 0.28)
+    const size = new THREE.Vector3(0.56, 0.56, 0.28)
 
     let geo = null
     try {
-      const projected = new DecalGeometry(
-        placement.mesh,
-        pointWorld,
-        dummy.rotation,
-        size
-      )
-      if (
-        projected.attributes.position &&
-        projected.attributes.position.count > 0
-      ) {
-        const invPivot = handPivot.matrixWorld.clone().invert()
-        projected.applyMatrix4(invPivot)
+      const projected = new DecalGeometry(placement.mesh, pointWorld, dummy.rotation, size)
+      if (projected.attributes.position && projected.attributes.position.count > 0) {
+        projected.applyMatrix4(handPivot.matrixWorld.clone().invert())
         geo = projected
       } else {
         projected.dispose()
@@ -868,19 +766,10 @@ if (s4El && canvasHost) {
       tattooMesh = new THREE.Mesh(geo, mat)
       handPivot.add(tattooMesh)
     } else {
-      const fallbackGeo = new THREE.PlaneGeometry(0.42, 0.42)
-      tattooMesh = new THREE.Mesh(fallbackGeo, mat)
+      tattooMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), mat)
       const invPivot = handPivot.matrixWorld.clone().invert()
-      const localPos = pointWorld
-        .clone()
-        .addScaledVector(normalWorld, 0.014)
-        .applyMatrix4(invPivot)
-      const localLook = pointWorld
-        .clone()
-        .addScaledVector(normalWorld, 0.2)
-        .applyMatrix4(invPivot)
-      tattooMesh.position.copy(localPos)
-      tattooMesh.lookAt(localLook)
+      tattooMesh.position.copy(pointWorld.clone().addScaledVector(normalWorld, 0.014).applyMatrix4(invPivot))
+      tattooMesh.lookAt(pointWorld.clone().addScaledVector(normalWorld, 0.2).applyMatrix4(invPivot))
       handPivot.add(tattooMesh)
     }
 
@@ -888,7 +777,7 @@ if (s4El && canvasHost) {
     tattooMesh.visible = true
   }
 
-  // ===== 6. Клик по 3D-руке для нанесения тату (шаг 2) =====
+  // ===== 6. Клик по 3D-руке (шаг 2) =====
   let downPos = null
   canvasHost.addEventListener('pointerdown', (e) => {
     downPos = { x: e.clientX, y: e.clientY }
@@ -919,11 +808,11 @@ if (s4El && canvasHost) {
     if (swipeFillEl) swipeFillEl.style.width = '0%'
 
     applyTattooFromPlacement(lastPlacement, state.pickedSymbol)
-    placeHintText.textContent = `«${state.pickedSymbol.name}» на коже — покрути руку или перейди к шагу 3`
-    if (window.SFX) window.SFX.play('scan', 0.45)
+    s4El.classList.add('has-stamped')
+    if (guide2El) guide2El.textContent = `«${state.pickedSymbol.name.toLowerCase()}» на коже`
   })
 
-  // ===== 7. Одиночное голографическое касание (шаг 3) =====
+  // ===== 7. Касание и стирание следа (шаг 3) =====
   const sCtx = swipeCanvas ? swipeCanvas.getContext('2d') : null
   let activePointerId = null
   let lastSwipePt = null
@@ -944,35 +833,32 @@ if (s4El && canvasHost) {
     if (mode === 'buffer') {
       state.swipeProgress = 0
       state.bufferSec = 180
-      swipeFillEl.style.width = '0%'
-      swipeCaptionEl.textContent = 'проведи по закладке, чтобы стереть след'
-      keepBtn.hidden = false
-      restoreBtn.hidden = true
+      if (swipeFillEl) swipeFillEl.style.width = '0%'
+      if (keepBtn) keepBtn.hidden = false
+      if (eraseBtn) eraseBtn.hidden = false
+      if (restoreBtn) restoreBtn.hidden = true
     } else if (mode === 'erased') {
-      swipeFillEl.style.width = '100%'
-      swipeCaptionEl.textContent = 'заряд снят — след стёрт с кожи'
-      keepBtn.hidden = true
-      restoreBtn.hidden = false
-      bufferTimerEl.textContent = 'стёрт'
+      state.swipeProgress = 1
+      if (swipeFillEl) swipeFillEl.style.width = '100%'
+      if (keepBtn) keepBtn.hidden = true
+      if (eraseBtn) eraseBtn.hidden = true
+      if (restoreBtn) restoreBtn.hidden = false
+      if (bufferTimerEl) bufferTimerEl.textContent = 'стёрт'
     } else if (mode === 'anchored') {
-      swipeFillEl.style.width = '0%'
+      state.swipeProgress = 0
       state.touchFlash = 1
-      swipeCaptionEl.textContent =
-        'след закреплён — коснись закладки, чтобы проявить'
-      keepBtn.hidden = true
-      restoreBtn.hidden = false
-      bufferTimerEl.textContent = 'закреплён'
+      if (swipeFillEl) swipeFillEl.style.width = '0%'
+      if (keepBtn) keepBtn.hidden = true
+      if (eraseBtn) eraseBtn.hidden = false
+      if (restoreBtn) restoreBtn.hidden = true
+      if (bufferTimerEl) bufferTimerEl.textContent = 'закреплён'
     }
     syncLensOpenClass()
   }
 
   if (ritualEl) {
-    ritualEl.addEventListener('pointerenter', () => {
-      state.overRitual = true
-    })
-    ritualEl.addEventListener('pointerleave', () => {
-      state.overRitual = false
-    })
+    ritualEl.addEventListener('pointerenter', () => { state.overRitual = true })
+    ritualEl.addEventListener('pointerleave', () => { state.overRitual = false })
   }
 
   if (panelTouchEl) {
@@ -980,9 +866,7 @@ if (s4El && canvasHost) {
       if (state.step !== 2 || activePointerId !== null) return
       e.preventDefault()
       activePointerId = e.pointerId
-      try {
-        panelTouchEl.setPointerCapture(e.pointerId)
-      } catch (_) {}
+      try { panelTouchEl.setPointerCapture(e.pointerId) } catch (_) {}
       resizeSwipeCanvas()
 
       const r = panelTouchEl.getBoundingClientRect()
@@ -990,11 +874,11 @@ if (s4El && canvasHost) {
       const y = e.clientY - r.top
       lastSwipePt = { x, y }
       trailPoints = [{ x, y, life: 1 }]
+      if (gestureDemoEl) gestureDemoEl.classList.add('is-hidden')
 
       if (state.tattooMode === 'anchored') {
         state.touchFlash = 1
         pulseRings = [{ x, y, r: 8, alpha: 0.95 }]
-        if (window.SFX) window.SFX.play('click', 0.5)
       }
     })
 
@@ -1003,9 +887,7 @@ if (s4El && canvasHost) {
       const r = panelTouchEl.getBoundingClientRect()
       const x = Math.max(0, Math.min(r.width, e.clientX - r.left))
       const y = Math.max(0, Math.min(r.height, e.clientY - r.top))
-      const dx = x - lastSwipePt.x
-      const dy = y - lastSwipePt.y
-      const stepDist = Math.hypot(dx, dy)
+      const stepDist = Math.hypot(x - lastSwipePt.x, y - lastSwipePt.y)
       if (stepDist < 2) return
 
       lastSwipePt = { x, y }
@@ -1013,14 +895,10 @@ if (s4El && canvasHost) {
       if (trailPoints.length > 20) trailPoints.shift()
 
       if (state.tattooMode === 'buffer') {
-        state.swipeProgress = Math.min(
-          1,
-          state.swipeProgress + stepDist / (r.width * 1.25)
-        )
+        state.swipeProgress = Math.min(1, state.swipeProgress + stepDist / (r.width * 1.25))
         swipeFillEl.style.width = `${Math.round(state.swipeProgress * 100)}%`
         if (state.swipeProgress >= 1) {
           setTattooMode('erased')
-          if (window.SFX) window.SFX.play('hover', 0.6, 0.72)
         }
       }
     })
@@ -1049,7 +927,6 @@ if (s4El && canvasHost) {
       sCtx.save()
       sCtx.lineCap = 'round'
       sCtx.lineJoin = 'round'
-
       sCtx.beginPath()
       sCtx.moveTo(trailPoints[0].x, trailPoints[0].y)
       for (let i = 1; i < trailPoints.length - 1; i++) {
@@ -1062,16 +939,16 @@ if (s4El && canvasHost) {
 
       const tailAlpha = Math.max(0, last.life)
       sCtx.strokeStyle = state.emotion.color
-      sCtx.globalAlpha = tailAlpha * 0.55
+      sCtx.globalAlpha = tailAlpha * 0.5
       sCtx.shadowColor = state.emotion.color
-      sCtx.shadowBlur = 14
-      sCtx.lineWidth = 9
+      sCtx.shadowBlur = 12
+      sCtx.lineWidth = 8
       sCtx.stroke()
 
       sCtx.strokeStyle = '#fff9ee'
-      sCtx.globalAlpha = tailAlpha * 0.92
-      sCtx.shadowBlur = 5
-      sCtx.lineWidth = 2.2
+      sCtx.globalAlpha = tailAlpha * 0.9
+      sCtx.shadowBlur = 4
+      sCtx.lineWidth = 2
       sCtx.stroke()
       sCtx.restore()
     }
@@ -1080,32 +957,22 @@ if (s4El && canvasHost) {
       const ring = pulseRings[i]
       ring.r += dt * 110
       ring.alpha -= dt * 1.45
-      if (ring.alpha <= 0) {
-        pulseRings.splice(i, 1)
-        continue
-      }
+      if (ring.alpha <= 0) { pulseRings.splice(i, 1); continue }
       sCtx.save()
       sCtx.beginPath()
       sCtx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2)
       sCtx.strokeStyle = state.emotion.color
       sCtx.globalAlpha = ring.alpha * 0.8
-      sCtx.lineWidth = 1.8
-      sCtx.shadowColor = state.emotion.color
-      sCtx.shadowBlur = 10
+      sCtx.lineWidth = 1.6
       sCtx.stroke()
       sCtx.restore()
     }
   }
 
-  // ===== 8. Состояние окна проявления и шаги =====
+  // ===== 8. Шаги главы =====
   function isLensWindowEnabled() {
     if (state.step === 0) return true
-    if (
-      state.step === 2 &&
-      state.lensInspect &&
-      !state.othersView &&
-      state.tattooMode !== 'erased'
-    ) {
+    if (state.step === 2 && state.lensInspect && !state.othersView && state.tattooMode !== 'erased') {
       return !state.overRitual
     }
     return false
@@ -1123,10 +990,7 @@ if (s4El && canvasHost) {
     stepBtns.forEach((b) => {
       b.classList.toggle('active', Number(b.dataset.ch3Step) === state.step)
     })
-
-    if (ritualEl) {
-      ritualEl.setAttribute('aria-hidden', String(state.step !== 2))
-    }
+    if (ritualEl) ritualEl.setAttribute('aria-hidden', String(state.step !== 2))
 
     if (state.step === 1) {
       selectSymbol(state.pickedSymbol)
@@ -1137,7 +1001,6 @@ if (s4El && canvasHost) {
       resizeSwipeCanvas()
     }
     syncLensOpenClass()
-    if (window.SFX) window.SFX.play('hover', 0.35)
   }
 
   nextStepBtn.addEventListener('click', () => {
@@ -1149,16 +1012,12 @@ if (s4El && canvasHost) {
     }
   })
 
-  stepBtns.forEach((b) => {
-    b.addEventListener('click', () => setStep(Number(b.dataset.ch3Step)))
-  })
+  stepBtns.forEach((b) => b.addEventListener('click', () => setStep(Number(b.dataset.ch3Step))))
 
   viewToggleBtn.addEventListener('click', () => {
     state.othersView = !state.othersView
     viewToggleBtn.classList.toggle('is-on', state.othersView)
-    viewToggleBtn.textContent = state.othersView
-      ? 'мой взгляд'
-      : 'взгляд других'
+    const sp = viewToggleBtn.querySelector('.wavy-word') || viewToggleBtn; sp.textContent = state.othersView ? 'мой взгляд' : 'глазами других'
     syncLensOpenClass()
   })
 
@@ -1169,24 +1028,20 @@ if (s4El && canvasHost) {
       if (state.lensInspect && state.othersView) {
         state.othersView = false
         viewToggleBtn.classList.remove('is-on')
-        viewToggleBtn.textContent = 'взгляд других'
+        const sp = viewToggleBtn.querySelector('.wavy-word') || viewToggleBtn; sp.textContent = 'глазами других'
       }
       syncLensOpenClass()
-      if (window.SFX) window.SFX.play('click', 0.4)
     })
   }
 
-  keepBtn.addEventListener('click', () => {
-    setTattooMode('anchored')
-    if (window.SFX) window.SFX.play('click', 0.65)
-  })
+  if (keepBtn) keepBtn.addEventListener('click', () => setTattooMode('anchored'))
+  if (eraseBtn) eraseBtn.addEventListener('click', () => setTattooMode('erased'))
 
   restoreBtn.addEventListener('click', () => {
     setTattooMode('buffer')
-    if (window.SFX) window.SFX.play('scan', 0.45)
   })
 
-  // ===== 9. Курсор и главный цикл =====
+  // ===== 9. Главный цикл =====
   window.addEventListener('pointermove', (e) => {
     if (!state.active) return
     const firstMove = !state.hasPointer
@@ -1201,6 +1056,7 @@ if (s4El && canvasHost) {
     state.my = (e.clientY / window.innerHeight - 0.5) * 2
     if (state.step === 0) s4El.classList.add('is-sweeping')
   })
+
   window.addEventListener('pointerdown', (e) => {
     if (!state.active || e.pointerType !== 'touch' || state.step !== 0) return
     state.hasPointer = true
@@ -1218,17 +1074,12 @@ if (s4El && canvasHost) {
 
   function handleResize() {
     if (!renderer || !camera) return
-    const w = Math.max(1, canvasHost.clientWidth)
-    const h = Math.max(1, canvasHost.clientHeight)
+    const w = Math.max(1, canvasHost.clientWidth || window.innerWidth)
+    const h = Math.max(1, canvasHost.clientHeight || window.innerHeight)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
     renderer.setSize(w, h)
-    if (!state.isDraggingHand) {
-      camera.position.z =
-        camera.aspect < 1.05
-          ? 5.15 * Math.min(2.65, 1.16 / Math.max(0.42, camera.aspect))
-          : 5.15
-    }
+    syncCameraDistance()
     if (state.step === 2) resizeSwipeCanvas()
   }
   window.addEventListener('resize', handleResize)
@@ -1251,68 +1102,51 @@ if (s4El && canvasHost) {
     const proximity = Math.max(0, 1 - Math.hypot(state.px, state.py) * 0.92)
 
     symNodes.forEach(({ sym, el }, i) => {
-      const ox = -state.px * sym.depth * 26 + Math.sin(elapsed * 0.55 + i) * 6
-      const oy =
-        -state.py * sym.depth * 18 + Math.cos(elapsed * 0.45 + i * 1.3) * 5
+      const ox = -state.px * sym.depth * 24 + Math.sin(elapsed * 0.55 + i) * 5
+      const oy = -state.py * sym.depth * 16 + Math.cos(elapsed * 0.45 + i * 1.3) * 4
       el.style.setProperty('--px', `${ox.toFixed(1)}px`)
       el.style.setProperty('--py', `${oy.toFixed(1)}px`)
     })
 
-    const stepOffsetY = state.step === 2 ? 0.34 : 0.0
+    const stepOffsetY = 0.0
 
     if (handPivot) {
       const react = state.isDraggingHand ? 0.25 : 1.0
-      const targetRotY = state.px * 0.2 * react
-      const targetRotX = -state.py * 0.12 * react
-      const targetRotZ =
-        -state.px * 0.05 * react + Math.sin(elapsed * 0.72) * 0.014
-      const targetPosX = state.px * 0.1 * react
-      const targetPosY =
-        stepOffsetY - state.py * 0.07 * react + Math.sin(elapsed * 0.9) * 0.024
-      const targetPosZ = proximity * 0.18 * react
-
       const k = Math.min(1, dt * 5.0)
-      handPivot.rotation.y += (targetRotY - handPivot.rotation.y) * k
-      handPivot.rotation.x += (targetRotX - handPivot.rotation.x) * k
-      handPivot.rotation.z += (targetRotZ - handPivot.rotation.z) * k
-      handPivot.position.x += (targetPosX - handPivot.position.x) * k
-      handPivot.position.y += (targetPosY - handPivot.position.y) * k
-      handPivot.position.z += (targetPosZ - handPivot.position.z) * k
+      handPivot.rotation.y += (state.px * 0.16 * react - handPivot.rotation.y) * k
+      handPivot.rotation.x += (-state.py * 0.1 * react - handPivot.rotation.x) * k
+      handPivot.rotation.z += ((-state.px * 0.04 * react + Math.sin(elapsed * 0.72) * 0.012) - handPivot.rotation.z) * k
+      handPivot.position.x += (state.px * 0.08 * react - handPivot.position.x) * k
+      handPivot.position.y += ((stepOffsetY - state.py * 0.05 * react + Math.sin(elapsed * 0.9) * 0.018) - handPivot.position.y) * k
+      handPivot.position.z += (proximity * 0.12 * react - handPivot.position.z) * k
+
+      handPivot.updateMatrixWorld()
+      handMistUniforms.uInvPivot.value.copy(handPivot.matrixWorld).invert()
     }
 
     if (cursorGlowLight) {
-      const lx = state.px * 2.1
-      const ly = stepOffsetY - state.py * 1.2 + 0.15
-      const lz = 1.65
       cursorGlowLight.position.lerp(
-        new THREE.Vector3(lx, ly, lz),
+        new THREE.Vector3(state.px * 2.0, stepOffsetY - state.py * 1.1 + 0.15, 1.75),
         Math.min(1, dt * 8)
       )
-      cursorGlowLight.intensity = 0.42 + proximity * 0.35
+      cursorGlowLight.intensity = 0.42 + proximity * 0.32
     }
 
-    // Движение стекла-закладки строго за курсором
     const lensEnabled = isLensWindowEnabled()
-    state.lensActiveBlend +=
-      ((lensEnabled ? 1 : 0) - state.lensActiveBlend) * Math.min(1, dt * 7)
+    state.lensActiveBlend += ((lensEnabled ? 1 : 0) - state.lensActiveBlend) * Math.min(1, dt * 7)
 
     const canvasRect = renderer.domElement.getBoundingClientRect()
-    // По умолчанию до первого движения мыши стекло держится прямо над татуировкой, сразу показывая эффект
-    let restX = canvasRect.left + canvasRect.width * 0.52
+    let restX = canvasRect.left + canvasRect.width * 0.48
     let restY = canvasRect.top + canvasRect.height * 0.48
-
     let tattooScreenX = restX
     let tattooScreenY = restY
+
     if (lastPlacement && lastPlacement.mesh) {
       lastPlacement.mesh.updateMatrixWorld(true)
-      tmpWorldPt
-        .copy(lastPlacement.localPoint)
-        .applyMatrix4(lastPlacement.mesh.matrixWorld)
+      tmpWorldPt.copy(lastPlacement.localPoint).applyMatrix4(lastPlacement.mesh.matrixWorld)
       tmpProjPt.copy(tmpWorldPt).project(camera)
-      tattooScreenX =
-        canvasRect.left + (tmpProjPt.x * 0.5 + 0.5) * canvasRect.width
-      tattooScreenY =
-        canvasRect.top + (-tmpProjPt.y * 0.5 + 0.5) * canvasRect.height
+      tattooScreenX = canvasRect.left + (tmpProjPt.x * 0.5 + 0.5) * canvasRect.width
+      tattooScreenY = canvasRect.top + (-tmpProjPt.y * 0.5 + 0.5) * canvasRect.height
       restX = tattooScreenX
       restY = tattooScreenY + Math.sin(elapsed * 1.1) * 4
     }
@@ -1332,7 +1166,6 @@ if (s4El && canvasHost) {
 
       floatPanelEl.style.transform = `translate3d(${state.lensX.toFixed(1)}px, ${state.lensY.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${state.lensTilt.toFixed(2)}deg)`
 
-      // Подсвечиваем рамку стекла и меняем подпись, когда закладка накрывает татуировку
       const pw = floatPanelEl.offsetWidth || 260
       const ph = floatPanelEl.offsetHeight || 130
       const isOverTattoo =
@@ -1340,11 +1173,20 @@ if (s4El && canvasHost) {
         Math.abs(state.lensX - tattooScreenX) < pw * 0.52 &&
         Math.abs(state.lensY - tattooScreenY) < ph * 0.62
       floatPanelEl.classList.toggle('is-found', isOverTattoo)
-      if (lensTagEl) {
-        lensTagEl.textContent = isOverTattoo
-          ? 'след проявлен'
-          : 'наведи на руку'
-      }
+    }
+
+    if (tapTargetEl && state.step === 1 && !s4El.classList.contains('has-stamped')) {
+      tapTargetEl.style.left = `${(tattooScreenX - canvasRect.left).toFixed(1)}px`
+      tapTargetEl.style.top = `${(tattooScreenY - canvasRect.top).toFixed(1)}px`
+    }
+
+    if (handStageEl && canvasRect.width > 0 && canvasRect.height > 0) {
+      const fx = lensEnabled ? state.lensX : tattooScreenX
+      const fy = lensEnabled ? state.lensY : tattooScreenY
+      const mxPct = Math.max(15, Math.min(85, ((fx - canvasRect.left) / canvasRect.width) * 100))
+      const myPct = Math.max(20, Math.min(80, ((fy - canvasRect.top) / canvasRect.height) * 100))
+      handStageEl.style.setProperty('--mist-x', `${mxPct.toFixed(1)}%`)
+      handStageEl.style.setProperty('--mist-y', `${myPct.toFixed(1)}%`)
     }
 
     if (state.step === 2 && state.tattooMode === 'buffer') {
@@ -1355,36 +1197,28 @@ if (s4El && canvasHost) {
       if (state.bufferSec <= 0) setTattooMode('anchored')
     }
 
-    if (state.touchFlash > 0) {
-      state.touchFlash = Math.max(0, state.touchFlash - dt * 0.24)
-    }
+    if (state.touchFlash > 0) state.touchFlash = Math.max(0, state.touchFlash - dt * 0.24)
 
     if (tattooUniforms && floatPanelEl) {
       let targetOp = 0
-      if (state.step === 0) {
-        targetOp = 1.0
-      } else if (state.step === 1) {
+      if (state.step === 0 || state.step === 1) {
         targetOp = 1.0
       } else if (!state.othersView) {
         if (state.tattooMode === 'buffer') {
           const pulse = 0.94 + Math.sin(elapsed * 2.2) * 0.05
           targetOp = pulse * (1 - state.swipeProgress * 0.96)
         } else if (state.tattooMode === 'anchored') {
-          targetOp = state.lensInspect ? 1.0 : 0.16 + state.touchFlash * 0.84
-        } else {
-          targetOp = 0
+          targetOp = 0.85 + state.touchFlash * 0.15
         }
       }
 
-      tattooUniforms.uOpacity.value +=
-        (targetOp - tattooUniforms.uOpacity.value) * Math.min(1, dt * 8)
+      tattooUniforms.uOpacity.value += (targetOp - tattooUniforms.uOpacity.value) * Math.min(1, dt * 8)
       tattooUniforms.uLensActive.value = state.lensActiveBlend
       tattooUniforms.uTime.value = elapsed
 
       const dpr = renderer.getPixelRatio()
       const pw = floatPanelEl.offsetWidth || 260
       const ph = floatPanelEl.offsetHeight || 130
-
       tattooUniforms.uLensCenter.value.set(
         (state.lensX - canvasRect.left) * dpr,
         (canvasRect.bottom - state.lensY) * dpr
@@ -1394,9 +1228,7 @@ if (s4El && canvasHost) {
       tattooUniforms.uLensAngle.value = ((5 - state.lensTilt) * Math.PI) / 180
     }
 
-    if (state.step === 2) {
-      renderTouchTrail(dt)
-    }
+    if (state.step === 2) renderTouchTrail(dt)
 
     controls.update()
     renderer.render(scene, camera)

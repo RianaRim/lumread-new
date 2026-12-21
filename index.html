@@ -8,6 +8,12 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <link rel="icon" type="image/png" href="./assets/ui/icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+      rel="stylesheet"
+    />
     <script type="importmap">
       {
         "imports": {
@@ -20,257 +26,217 @@
     <link rel="stylesheet" href="./mobile.css" />
   </head>
   <body>
-    <!-- Кастомный светящийся курсор -->
-    <canvas id="cursor-dust" aria-hidden="true"></canvas>
-    <div id="light-cursor" aria-hidden="true">
-      <span class="lc-aura"></span>
-
-      <!-- 1. Световой конус-стрелка (обычное состояние) -->
-      <svg class="lc-glyph lc-beam" viewBox="0 0 56 56" fill="none">
-        <defs>
-          <radialGradient
-            id="lcConeGrad"
-            cx="6"
-            cy="6"
-            r="46"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0%" stop-color="#fffdf8" stop-opacity="0.96" />
-            <stop offset="22%" stop-color="#f7dfb0" stop-opacity="0.58" />
-            <stop offset="58%" stop-color="#d5c0f0" stop-opacity="0.18" />
-            <stop offset="100%" stop-color="#d5c0f0" stop-opacity="0" />
-          </radialGradient>
-          <linearGradient
-            id="lcSpineGrad"
-            x1="4"
-            y1="4"
-            x2="36"
-            y2="36"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
-            <stop offset="45%" stop-color="#f8e1b4" stop-opacity="0.45" />
-            <stop offset="100%" stop-color="#f8e1b4" stop-opacity="0" />
-          </linearGradient>
-          <filter id="lcSoft" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="2.2" />
-          </filter>
-        </defs>
-        <!-- Мягкий световой веер-конус -->
-        <path
-          d="M4 4 L48 21 Q30 30 21 48 Z"
-          fill="url(#lcConeGrad)"
-          filter="url(#lcSoft)"
-        />
-        <!-- Тонкий центральный луч -->
-        <line
-          x1="4"
-          y1="4"
-          x2="34"
-          y2="34"
-          stroke="url(#lcSpineGrad)"
-          stroke-width="1.15"
-          stroke-linecap="round"
-        />
-        <!-- Едва заметный острый контур носика -->
-        <path
-          d="M4 4 L20 10.5 M4 4 L10.5 20"
-          stroke="#fff9ec"
-          stroke-opacity="0.72"
-          stroke-width="1.05"
-          stroke-linecap="round"
-        />
-        <!-- Яркое ядро в самой точке клика -->
-        <circle cx="4" cy="4" r="2.1" fill="#ffffff" />
-        <!-- Микро-звёздочки в конусе -->
-        <circle cx="24" cy="14" r="0.85" fill="#fff7e2" fill-opacity="0.7" />
-        <circle cx="16" cy="25" r="0.7" fill="#f3d8a2" fill-opacity="0.55" />
-        <circle cx="31" cy="28" r="0.65" fill="#e5d7ff" fill-opacity="0.55" />
-      </svg>
-
-      <!-- 2. Изящная рука-указатель (при наведении на интерактив) -->
-      <svg class="lc-glyph lc-hand" viewBox="0 0 32 36" fill="none">
-        <path
-          d="M11.2 4.2 C11.2 2.9 12.1 2 13.2 2 C14.3 2 15.2 2.9 15.2 4.2 L15.2 14.2
-             C15.9 13.4 17 13.1 18 13.5 C18.8 13.8 19.3 14.5 19.4 15.3
-             C20.2 14.7 21.3 14.7 22.1 15.2 C22.8 15.6 23.2 16.3 23.2 17.1
-             C24 16.8 25 17 25.6 17.7 C26.2 18.4 26.3 19.3 26.2 20.4
-             L25.6 25.2 C25.2 28.6 22.8 31.6 19.3 32.3 L14.4 32.3
-             C11.4 31.9 9.2 29.7 7.6 26.6 L4.6 21.2
-             C3.9 19.9 4.3 18.4 5.5 17.8 C6.6 17.2 7.9 17.7 8.7 18.8 L11.2 21.8 Z"
-          fill="rgba(22, 18, 15, 0.72)"
-          stroke="#fbf2e0"
-          stroke-width="1.35"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-        <!-- Деликатные линии пальцев -->
-        <path
-          d="M15.2 14.2 V18.5 M19.4 15.3 V19.4 M23.2 17.1 V20.4"
-          stroke="#f2d7a4"
-          stroke-opacity="0.72"
-          stroke-width="1.05"
-          stroke-linecap="round"
-        />
-        <!-- Световой блик на кончике указательного пальца -->
-        <circle cx="13.2" cy="3.6" r="1.4" fill="#fffdf7" />
-      </svg>
-
-      <!-- 3. Песочные часы (в зонах замедления времени и сканирования) -->
-      <svg class="lc-glyph lc-time" viewBox="0 0 28 32" fill="none">
-        <path
-          d="M6 3 H22 M6 29 H22"
-          stroke="#f7dfb0"
-          stroke-width="1.5"
-          stroke-linecap="round"
-        />
-        <path
-          d="M8.5 3.5 C8.5 10 12.6 13.6 14 16 C15.4 13.6 19.5 10 19.5 3.5
-             M8.5 28.5 C8.5 22 12.6 18.4 14 16 C15.4 18.4 19.5 22 19.5 28.5"
-          fill="rgba(20, 16, 13, 0.56)"
-          stroke="#fbf2e0"
-          stroke-width="1.3"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-        <!-- Верхний и нижний светящийся песок -->
-        <path d="M11 8.5 H17 L14 13.8 Z" fill="#f5d598" fill-opacity="0.78" />
-        <path
-          d="M14 22.8 L17.6 27.6 H10.4 Z"
-          fill="#f5d598"
-          fill-opacity="0.88"
-        />
-        <circle
-          class="lc-sand-drop"
-          cx="14"
-          cy="18.5"
-          r="1.05"
-          fill="#fffdf6"
-        />
-      </svg>
-    </div>
-
-    <!-- Постоянные элементы поверх всех глав: блик-меню и звук -->
-    <div id="global-controls">
-      <button
-        id="menu-orb"
-        type="button"
-        aria-label="Меню глав"
-        aria-expanded="false"
-        aria-controls="chapter-menu"
-      >
-        <img src="./assets/ui/menuElipse.svg" alt="" />
-      </button>
-      <button id="snd" type="button" aria-label="Включить или выключить звук">
-        <svg viewBox="0 0 38 38" aria-hidden="true">
-          <defs>
-            <clipPath id="cs"><rect width="23" height="38" /></clipPath>
-            <clipPath id="cx"><rect x="23" width="15" height="38" /></clipPath>
-            <path
-              id="ip"
-              d="M37.298 13.8599L35.4845 11.981L30.8673 16.7649L26.2501 11.981L24.4366 13.8599L29.0538 18.6439L24.4366 23.4278L26.2501 25.3068L30.8673 20.5228L35.4845 25.3068L37.298 23.4278L32.6807 18.6439L37.298 13.8599ZM20.5782 37.3C20.408 37.2993 20.2397 37.2636 20.0829 37.1949C19.9262 37.1263 19.7842 37.0261 19.665 36.9002L9.86467 26.6394H1.28614C0.945032 26.6394 0.617898 26.499 0.376701 26.249C0.135503 25.9991 0 25.6602 0 25.3068V11.981C0 11.6275 0.135503 11.2886 0.376701 11.0387C0.617898 10.7888 0.945032 10.6484 1.28614 10.6484H9.86467L19.665 0.387505C19.906 0.13931 20.232 0 20.5718 0C20.9115 0 21.2375 0.13931 21.4785 0.387505C21.7208 0.63354 21.8595 0.968818 21.8643 1.32031V35.9674C21.8643 36.3208 21.7288 36.6598 21.4876 36.9097C21.2464 37.1596 20.9193 37.3 20.5782 37.3Z"
-            />
-          </defs>
-          <use href="#ip" clip-path="url(#cs)" fill="#f6efe4" />
-          <use class="x" href="#ip" clip-path="url(#cx)" fill="#f6efe4" />
-          <g
-            class="waves"
-            fill="none"
-            stroke="#f6efe4"
-            stroke-width="2.4"
-            stroke-linecap="round"
-          >
-            <path d="M26 14Q30.5 19 26 24" />
-            <path d="M29.5 9.5Q37 19 29.5 28.5" />
-          </g>
-        </svg>
-      </button>
-
-      <!-- Выпадающее меню перехода по главам -->
-      <div id="chapter-menu" role="menu" aria-hidden="true">
-        <div class="cm-head">главы</div>
-        <button type="button" class="cm-item" data-go="0">
-          <span>00</span> вступление
+    <!-- Нативная навигация в духе Non-Objective: логотип-песочные часы + плавное раскрытие глав -->
+    <header id="site-nav" aria-label="Навигация">
+      <div class="sn-inner">
+        <button type="button" class="sn-brand" data-go="0" aria-label="В начало">
+          <img src="./assets/ui/icon.png" alt="" class="sn-logo-ico" draggable="false" />
+          <span class="sn-brand-name display-font">Люмрид</span>
         </button>
-        <button type="button" class="cm-item" data-go="1">
-          <span>01</span> закладка
+
+        <span class="sn-tagline">оптика замедленного чтения</span>
+
+        <nav class="sn-menu" aria-label="Разделы">
+          <button type="button" class="sn-link" data-go="1">
+            <span class="wavy-word">закладка</span>
+          </button>
+
+          <div class="sn-expand" id="sn-expand">
+            <button type="button" class="sn-link sn-expand-trigger" data-go="2">
+              <span class="wavy-word">история</span>
+            </button>
+            <div class="sn-expand-drawer">
+              <div class="sn-expand-inner">
+                <button type="button" class="sn-link sn-sub" data-go="2">
+                  <span class="wavy-word">чтение</span>
+                </button>
+                <button type="button" class="sn-link sn-sub" data-go="3">
+                  <span class="wavy-word">след на коже</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="sn-link" data-go="4">
+            <span class="wavy-word">лавка</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sn-actions">
+        <button
+          id="menu-orb"
+          type="button"
+          aria-label="Оглавление"
+          aria-expanded="false"
+          aria-controls="chapter-menu"
+        >
+          <img src="./assets/ui/menuElipse.svg" alt="" draggable="false" />
         </button>
-        <button type="button" class="cm-item" data-go="2">
-          <span>02</span> история
-        </button>
-        <button type="button" class="cm-item" data-go="3">
-          <span>03</span> след
-        </button>
-        <button type="button" class="cm-item" data-go="4">
-          <span>04</span> лавка
-        </button>
+      </div>
+    </header>
+
+    <!-- Полноэкранное редакционное меню-занавес с живым превью глав -->
+    <div id="chapter-menu" role="dialog" aria-modal="true" aria-label="Оглавление" aria-hidden="true" data-preview="0">
+      <div class="cm-ambient" aria-hidden="true"></div>
+      <div class="cm-shell">
+        <div class="cm-top">
+          <div class="cm-brand-mark">
+            <img src="./assets/ui/icon.png" alt="" draggable="false" />
+            <span class="display-font">Люмрид</span>
+          </div>
+          <button type="button" id="cm-close" class="cm-close display-font" aria-label="Закрыть оглавление">
+            <span class="wavy-word">закрыть</span>
+          </button>
+        </div>
+
+        <div class="cm-grid">
+          <nav class="cm-nav" aria-label="Главы">
+            <button type="button" class="cm-item" data-go="0" data-cm-idx="0" style="--d: 0.08s">
+              <span class="cm-line"><span class="wavy-word display-font">Вступление</span></span>
+              <span class="cm-note editorial-italic">первый взгляд на оптику</span>
+            </button>
+            <button type="button" class="cm-item" data-go="1" data-cm-idx="1" style="--d: 0.14s">
+              <span class="cm-line"><span class="wavy-word editorial-italic">Закладка</span></span>
+              <span class="cm-note editorial-italic">устройство, линза и отпечаток</span>
+            </button>
+            <button type="button" class="cm-item" data-go="2" data-cm-idx="2" style="--d: 0.20s">
+              <span class="cm-line"><span class="wavy-word display-font">История</span></span>
+              <span class="cm-note editorial-italic">чтение в замедленном времени</span>
+            </button>
+            <button type="button" class="cm-item" data-go="3" data-cm-idx="3" style="--d: 0.26s">
+              <span class="cm-line"><span class="wavy-word editorial-italic">След</span></span>
+              <span class="cm-note editorial-italic">эмоция и символ на коже</span>
+            </button>
+            <button type="button" class="cm-item" data-go="4" data-cm-idx="4" style="--d: 0.32s">
+              <span class="cm-line"><span class="wavy-word display-font">Лавка</span></span>
+              <span class="cm-note editorial-italic">экземпляр и билет в безвременье</span>
+            </button>
+          </nav>
+
+          <div class="cm-visual" aria-hidden="true">
+            <div class="cm-stage-3d" id="cm-stage-3d">
+              <div class="cm-stage-glow"></div>
+
+              <!-- 0 · Вступление: вращающийся 360° книжный лист -->
+              <div class="cm-scene is-on" data-cm-scene="0">
+                <div class="cm-spin-3d">
+                  <div class="cm-sheet-card">
+                    <img src="./assets/old/note1.webp" alt="" id="cm-art-page0" class="cm-sheet-front" draggable="false" />
+                    <div class="cm-sheet-back"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 1 · Закладка: вращающаяся 360° компактная закладка -->
+              <div class="cm-scene" data-cm-scene="1">
+                <div class="cm-spin-3d">
+                  <div class="cm-bm-card">
+                    <img src="./assets/ui/panelEmotion.svg" alt="" class="cm-bm-face is-front" draggable="false" />
+                    <img src="./assets/ui/panelEmotion.svg" alt="" class="cm-bm-face is-back" draggable="false" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2 · История: два разворота книги рядышком в 3D, вращаются на 360° -->
+              <div class="cm-scene" data-cm-scene="2">
+                <div class="cm-spin-3d">
+                  <div class="cm-spread-pair">
+                    <div class="cm-spread-leaf is-l">
+                      <img src="./assets/old/note1.webp" alt="" id="cm-art-spread-l" draggable="false" />
+                    </div>
+                    <div class="cm-spread-leaf is-r">
+                      <img src="./assets/old/note2.webp" alt="" id="cm-art-spread-r" draggable="false" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3 · След: 3D-композиция татуировок, вращаются на 360° -->
+              <div class="cm-scene" data-cm-scene="3">
+                <div class="cm-spin-3d">
+                  <div class="cm-tattoo-cluster">
+                    <img src="./assets/hand/butterfly.svg" alt="" id="cm-tattoo-art" class="cm-tat-main" draggable="false" />
+                    <img src="./assets/hand/moon.svg" alt="" class="cm-tat-sub is-a" draggable="false" />
+                    <img src="./assets/hand/cloud.svg" alt="" class="cm-tat-sub is-b" draggable="false" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4 · Лавка: двусторонний 3D-билет, вращается на 360° -->
+              <div class="cm-scene" data-cm-scene="4">
+                <div class="cm-spin-3d">
+                  <div class="cm-mini-ticket">
+                    <div class="cmt-face is-front">
+                      <div class="cmt-main">
+                        <span class="cmt-kicker">ЛАВКА ЛЮМРИД</span>
+                        <strong class="cmt-title display-font">Билет в лавку</strong>
+                        <span class="cmt-sub editorial-italic">получение закладки</span>
+                        <img src="./assets/hand/butterfly.svg" alt="" id="cm-ticket-sym" class="cmt-sym" draggable="false" />
+                      </div>
+                      <div class="cmt-stub">
+                        <img src="./assets/ui/icon.png" alt="" draggable="false" />
+                        <span>ЛАВКА</span>
+                      </div>
+                    </div>
+                    <div class="cmt-face is-back">
+                      <img src="./assets/ui/icon.png" alt="" class="cmt-back-ico" draggable="false" />
+                      <span class="cmt-back-name display-font">Люмрид</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="cm-foot">
+          <span class="editorial-italic">секунда для мира · часы для истории</span>
+          <span class="cm-foot-hint">esc — закрыть</span>
+        </footer>
       </div>
     </div>
 
-    <!-- Верхняя шапка Главы 0 -->
-    <div id="hud">
-      <a class="abs logo display-font" href="#ch0" data-go="0">люмрид</a>
-      <nav class="display-font" aria-label="Навигация по главам">
-        <a href="#ch1" data-go="1" class="nav-link is-featured">о закладке</a>
-        <a href="#ch2" data-go="2" class="nav-link">механика</a>
-        <a href="#ch3" data-go="3" class="nav-link">архив следов</a>
-      </nav>
-    </div>
+    <!-- Тонкая линия прогресса скролла -->
+    <aside id="scroll-rail" aria-hidden="true">
+      <div class="sr-track"><span id="sr-fill"></span></div>
+    </aside>
 
     <div id="story">
       <div id="pin">
+        <div id="chapter-wash" aria-hidden="true"></div>
+
         <!-- ============ ГЛАВА 0: ВСТУПЛЕНИЕ ============ -->
         <div id="stage">
           <div id="papers">
             <div class="paper" data-i="0">
               <img class="sh" alt="Разворот 1" src="./assets/old/note1.webp" />
-              <img
-                class="bl"
-                alt=""
-                src="./assets/old/note1-blur.webp"
-                style="left: -3.95%; top: -6.49%; width: 107.9%"
-              />
+              <img class="bl" alt="" src="./assets/old/note1-blur.webp" style="left: -3.95%; top: -6.49%; width: 107.9%" />
             </div>
             <div class="paper" data-i="1">
               <img class="sh" alt="Разворот 2" src="./assets/old/note2.webp" />
-              <img
-                class="bl"
-                alt=""
-                src="./assets/old/note2-blur.webp"
-                style="left: -5.88%; top: -8%; width: 111.76%"
-              />
+              <img class="bl" alt="" src="./assets/old/note2-blur.webp" style="left: -5.88%; top: -8%; width: 111.76%" />
             </div>
             <div class="paper" data-i="2">
               <img class="sh" alt="Разворот 3" src="./assets/old/note3.webp" />
-              <img
-                class="bl"
-                alt=""
-                src="./assets/old/note3-blur.webp"
-                style="left: -6.38%; top: -8.57%; width: 112.77%"
-              />
+              <img class="bl" alt="" src="./assets/old/note3-blur.webp" style="left: -6.38%; top: -8.57%; width: 112.77%" />
             </div>
           </div>
 
-          <div id="ch0" class="abs ch-label">[Глава 0]</div>
+          <img id="hero-mark" class="abs" src="./assets/ui/icon.png" alt="" draggable="false" />
           <h1 class="abs display-font">
-            СЕКУНДА ДЛЯ МИРА.<br />ЧАСЫ ДЛЯ ИСТОРИИ.
+            Секунда для мира.<br /><em class="editorial-italic">Часы для истории.</em>
           </h1>
 
-          <!-- Пояснительный текст с анимацией печатной машинки -->
           <p
             id="hero-sub"
             class="abs"
-            aria-label="закладка, которая замедляет время, чтобы услада от прочтения длилась дольше"
+            aria-label="закладка, которая замедляет время во время чтения"
           >
-            <span class="tw-ghost" aria-hidden="true"
-              >закладка, которая замедляет время, чтобы<br />услада от прочтения
-              длилась дольше</span
-            >
-            <span class="tw-live" id="tw-live"></span
-            ><span class="tw-caret" id="tw-caret" aria-hidden="true"></span>
+            <span class="tw-ghost" aria-hidden="true">закладка, которая замедляет время во время чтения</span>
+            <span class="tw-live" id="tw-live"></span><span class="tw-caret" id="tw-caret" aria-hidden="true"></span>
           </p>
 
-          <!-- Стеклянная закладка-линза -->
           <div id="lens" class="bmk">
             <div class="clip">
               <div id="zoom"></div>
@@ -292,211 +258,121 @@
 
           <img id="sticker" alt="Original!" src="./assets/ui/original.png" />
 
-          <a
-            class="abs glow-btn hero-cta display-font"
-            href="#ch1"
-            id="hero-cta"
-          >
+          <a class="abs glow-btn hero-cta display-font" href="#ch1" id="hero-cta">
             <span class="arr-ico down" aria-hidden="true"></span>
             <span class="btn-text">как работает закладка</span>
             <span class="arr-ico down" aria-hidden="true"></span>
           </a>
         </div>
 
-        <!-- ============ ГЛАВА 1: 3D-МОДЕЛЬ ЗАКЛАДКИ ============ -->
+        <!-- ============ ГЛАВА 1: 3D-ЗАКЛАДКА ============ -->
         <div id="s2">
           <div id="chapter">
-            <div class="ch-label">[Глава 1]</div>
-            <div class="ch-title display-font">ЗАКЛАДКА</div>
+            <h2 class="ch-title display-font">Закладка</h2>
+            <p class="ch-sub-cue">потяни лист под стекло или покрути ползунок справа</p>
           </div>
 
-          <button
-            id="back-btn"
-            type="button"
-            class="glow-btn s2-back display-font"
-          >
-            <span class="arr-ico left" aria-hidden="true"></span>
-            <span class="btn-text">к закладке</span>
-          </button>
-
-          <!-- WebGL Viewport -->
           <div id="canvas-container"></div>
           <div class="viewport-vignette"></div>
           <canvas id="cycles-grain-canvas"></canvas>
 
-          <!-- 3D-пины осмотра (01, 02, 03) -->
           <div id="hotspots-layer"></div>
 
-          <!-- Интерактивный сканер отпечатка на самой 3D-модели -->
           <div
             id="scan"
             role="button"
             tabindex="0"
-            aria-label="Биометрический сенсор: удерживай, чтобы зафиксировать личность"
+            aria-label="Сенсор: удерживай, чтобы сохранить отпечаток"
           >
             <svg viewBox="0 0 100 100">
               <circle class="trk" cx="50" cy="50" r="46" />
-              <circle
-                class="prg"
-                id="scan-prg"
-                cx="50"
-                cy="50"
-                r="46"
-                pathLength="1"
-              />
+              <circle class="prg" id="scan-prg" cx="50" cy="50" r="46" pathLength="1" />
             </svg>
-            <span id="scan-cap">УДЕРЖИВАЙ</span>
+            <span id="scan-cap">удерживай</span>
           </div>
 
-          <!-- Безрамочная «освещаемая» плашка текста слева внизу (по макету Экрана 2) -->
+          <!-- Светящаяся подпись с мягкой тёмной дымкой — всегда читаема поверх светлого листа -->
           <aside id="s2-info" class="is-lit" aria-live="polite">
             <div class="info-light" aria-hidden="true"></div>
-            <div id="info-kicker" class="info-kicker"></div>
+            <div id="info-kicker" class="info-kicker editorial-italic"></div>
             <p id="info-body" class="info-body">
-              закладка, которая запускает<br />второй отсчёт. Для историй,<br />что
-              оставят след в твоей.
+              Замедляет время и увеличивает строки под стеклом.
             </p>
-            <div id="info-foot" class="info-foot">
-              <button
-                id="card-next-btn"
-                type="button"
-                class="info-next display-font"
-              >
-                следующее свойство →
-              </button>
-            </div>
           </aside>
 
-          <!-- Короткая плашка после сканирования отпечатка -->
-          <div
-            id="scan-result"
-            role="dialog"
-            aria-live="polite"
-            aria-hidden="true"
-          >
-            <h3 class="display-font">личность зафиксирована</h3>
-            <p>
-              Отпечаток сохранён. Теперь закладка отзывается только на тебя.
-            </p>
-            <button id="to-ch2" type="button" class="glow-btn display-font">
-              <span class="btn-text">перейти в главу 2</span>
-              <span class="arr-ico right" aria-hidden="true"></span>
-            </button>
+          <div id="scan-result" role="dialog" aria-live="polite" aria-hidden="true">
+            <div class="sr-aura" aria-hidden="true"></div>
+            <div class="sr-card">
+              <div class="sr-seal" aria-hidden="true">
+                <svg class="sr-seal-svg" viewBox="0 0 80 80">
+                  <circle class="sr-ring r1" cx="40" cy="40" r="34" />
+                  <circle class="sr-ring r2" cx="40" cy="40" r="24" />
+                  <circle class="sr-ring r3" cx="40" cy="40" r="14" />
+                </svg>
+                <img class="sr-seal-ico" src="./assets/ui/icon.png" alt="" draggable="false" />
+              </div>
+              <h3 class="display-font">Закладка <em class="editorial-italic">узнала тебя</em></h3>
+              <div class="sr-wave" aria-hidden="true"></div>
+              <button id="to-ch2" type="button" class="glow-btn sr-cta display-font">
+                <span class="btn-text">перейти к чтению</span>
+                <span class="arr-ico right" aria-hidden="true"></span>
+              </button>
+            </div>
           </div>
 
-          <!-- Чистая нижняя навигация по зонам (по макету Экрана 2) -->
           <footer id="s2-dock">
-            <button
-              id="reset-cam-btn"
-              type="button"
-              class="dock-link active display-font"
-            >
-              <span class="dock-reset-ico" aria-hidden="true">↺</span>общий вид
+            <button id="reset-cam-btn" type="button" class="dock-link active display-font">
+              <span class="wavy-word">общий вид</span>
             </button>
             <button data-zone="0" type="button" class="dock-link display-font">
-              таймеры
+              <span class="wavy-word">таймеры</span>
             </button>
             <button data-zone="1" type="button" class="dock-link display-font">
-              матрица
+              <span class="wavy-word">оптика</span>
             </button>
             <button data-zone="2" type="button" class="dock-link display-font">
-              фаска
+              <span class="wavy-word">фаска</span>
             </button>
             <button data-zone="3" type="button" class="dock-link display-font">
-              сенсор
+              <span class="wavy-word">сенсор</span>
             </button>
           </footer>
         </div>
 
-        <!-- ============ ЗАГЛУШКИ ДЛЯ ЭТАПОВ 2–4 (чтобы уже работали переходы) ============ -->
-        <!-- ============ ГЛАВА 2: ИСТОРИЯ (ЧТЕНИЕ И ЭМОЦИЯ) ============ -->
+        <!-- ============ ГЛАВА 2: ИСТОРИЯ ============ -->
         <div id="s3" class="ch2-screen">
           <div id="ch2-head">
-            <div class="ch-label">[Глава 2]</div>
-            <h2 class="ch-title display-font">ИСТОРИЯ</h2>
             <div class="ch2-books" role="tablist" aria-label="Выбор книги">
-              <button
-                type="button"
-                class="ch2-book-tab active display-font"
-                data-book="poetry"
-                role="tab"
-                aria-selected="true"
-              >
-                Истории о жизни
+              <button type="button" class="ch2-book-tab active editorial-italic" data-book="poetry" role="tab" aria-selected="true">
+                <span class="wavy-word">Истории о жизни</span>
               </button>
-              <button
-                type="button"
-                class="ch2-book-tab display-font"
-                data-book="wolf"
-                role="tab"
-                aria-selected="false"
-              >
-                Легенда о мальчике-волке
+              <button type="button" class="ch2-book-tab editorial-italic" data-book="wolf" role="tab" aria-selected="false">
+                <span class="wavy-word">Легенда о мальчике-волке</span>
               </button>
             </div>
           </div>
 
-          <button
-            id="ch2-back-btn"
-            type="button"
-            class="glow-btn s2-back display-font"
-            data-go="1"
-          >
-            <span class="arr-ico left" aria-hidden="true"></span>
-            <span class="btn-text">к главе 1</span>
-          </button>
-
-          <!-- Основная сцена чтения: таймеры | книга | закладка -->
           <div class="ch2-layout">
             <aside class="ch2-timers" aria-live="off">
               <div class="ch2-timer-block">
-                <div class="ch2-timer-label">
-                  реальное время <span id="ch2-rate-real">x1.00</span>
-                </div>
-                <output id="ch2-t-real" class="ch2-timer-val"
-                  >14:59:00:00</output
-                >
+                <div class="ch2-timer-label">мир <span id="ch2-rate-real">x1.00</span></div>
+                <output id="ch2-t-real" class="ch2-timer-val">14:59:00:00</output>
               </div>
               <div class="ch2-timer-block is-book" id="ch2-book-timer-box">
-                <div class="ch2-timer-label">
-                  время в книге <span id="ch2-rate-book">(не идёт)</span>
-                </div>
+                <div class="ch2-timer-label">книга <span id="ch2-rate-book">пауза</span></div>
                 <output id="ch2-t-book" class="ch2-timer-val">00:00:00</output>
               </div>
             </aside>
 
             <div class="ch2-book-stage">
               <div id="ch2-book" class="ch2-book" aria-label="Разворот книги">
-                <img
-                  id="ch2-spread-img"
-                  class="ch2-spread-img"
-                  alt="Разворот книги"
-                  draggable="false"
-                />
+                <img id="ch2-spread-img" class="ch2-spread-img" alt="Разворот книги" draggable="false" />
                 <div class="ch2-spine-shadow" aria-hidden="true"></div>
+                <div id="ch2-flip-layer" class="ch2-flip-layer" aria-hidden="true"></div>
 
-                <!-- Слой 3D-перелистывания -->
-                <div
-                  id="ch2-flip-layer"
-                  class="ch2-flip-layer"
-                  aria-hidden="true"
-                ></div>
+                <button type="button" id="ch2-zone-prev" class="ch2-edge-zone left" aria-label="Предыдущий разворот"></button>
+                <button type="button" id="ch2-zone-next" class="ch2-edge-zone right" aria-label="Следующий разворот"></button>
 
-                <!-- Невидимые зоны клика по краям книги -->
-                <button
-                  type="button"
-                  id="ch2-zone-prev"
-                  class="ch2-edge-zone left"
-                  aria-label="Предыдущий разворот"
-                ></button>
-                <button
-                  type="button"
-                  id="ch2-zone-next"
-                  class="ch2-edge-zone right"
-                  aria-label="Следующий разворот"
-                ></button>
-
-                <!-- Стеклянная закладка-лупа (точная форма оригинальной закладки) -->
                 <div id="ch2-loupe" class="ch2-loupe" aria-hidden="true">
                   <div class="ch2-loupe-clip">
                     <div class="ch2-loupe-lens">
@@ -505,12 +381,7 @@
                     <div class="ch2-loupe-sheen"></div>
                     <div class="ch2-loupe-mist"></div>
                   </div>
-                  <img
-                    class="ch2-loupe-frame"
-                    src="./assets/old/frame.png"
-                    alt=""
-                    draggable="false"
-                  />
+                  <img class="ch2-loupe-frame" src="./assets/old/frame.png" alt="" draggable="false" />
                   <div class="ch2-loupe-hud">
                     <span>мир <b>X0.10</b></span>
                     <span id="ch2-loupe-zoom">1.5×</span>
@@ -520,569 +391,322 @@
               </div>
             </div>
 
-            <!-- Правая вертикальная закладка (panelRead.svg) -->
             <div class="ch2-right-col">
-              <button
-                type="button"
-                id="ch2-bookmark-btn"
-                class="ch2-bookmark-dock"
-                aria-pressed="false"
-                aria-label="Приложить закладку к книге"
-              >
-                <img
-                  src="./assets/ui/panelRead.svg"
-                  alt=""
-                  class="ch2-panel-svg"
-                  draggable="false"
-                />
-                <span class="ch2-bm-hint" id="ch2-bm-hint">взять закладку</span>
+              <button type="button" id="ch2-bookmark-btn" class="ch2-bookmark-dock" aria-pressed="false" aria-label="Взять закладку">
+                <img src="./assets/ui/panelRead.svg" alt="" class="ch2-panel-svg" draggable="false" />
+                <span class="ch2-bm-hint wavy-word" id="ch2-bm-hint">взять закладку</span>
               </button>
 
-              <button
-                type="button"
-                id="ch2-scan-emo-btn"
-                class="glow-btn ch2-emo-trigger display-font"
-              >
+              <button type="button" id="ch2-scan-emo-btn" class="glow-btn ch2-emo-trigger display-font">
                 <span class="btn-text">считать эмоцию</span>
               </button>
             </div>
           </div>
 
-          <!-- Нижняя навигация по разворотам -->
-          <footer class="ch2-pager">
-            <button
-              type="button"
-              id="ch2-prev"
-              class="ch2-arrow-btn"
-              aria-label="Предыдущий разворот"
-            >
-              <span class="arr-ico left" aria-hidden="true"></span>
-            </button>
-            <span id="ch2-counter" class="ch2-counter">Разворот 1 из 16</span>
-            <button
-              type="button"
-              id="ch2-next"
-              class="ch2-arrow-btn"
-              aria-label="Следующий разворот"
-            >
-              <span class="arr-ico right" aria-hidden="true"></span>
-            </button>
-          </footer>
-
-          <!-- Модальное окно «Внимание: Необходимо сесть!» -->
-          <div
-            id="ch2-sit-modal"
-            class="ch2-modal show"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="ch2-sit-title"
-          >
-            <div class="ch2-sit-card">
-              <h3 id="ch2-sit-title" class="display-font">
-                Внимание: Необходимо сесть!
-              </h3>
-              <div class="ch2-video-frame">
-                <video
-                  id="ch2-sit-video"
-                  autoplay
-                  loop
-                  muted
-                  playsinline
-                  preload="metadata"
-                ></video>
-              </div>
-              <p class="ch2-sit-text">
-                стул, диван, пол, ступени — неважно где. Главное сохранить это
-                положение до конца чтения.
-              </p>
-              <button
-                type="button"
-                id="ch2-sit-ok"
-                class="glow-btn ch2-sit-btn display-font"
-              >
-                <span class="btn-text">Я сел</span>
-              </button>
+          <div id="ch2-held-bm" aria-hidden="true">
+            <div class="ch2-loupe-clip">
+              <div class="ch2-held-glass"></div>
+              <div class="ch2-loupe-sheen"></div>
+              <div class="ch2-loupe-mist"></div>
+            </div>
+            <img class="ch2-loupe-frame" src="./assets/old/frame.png" alt="" draggable="false" />
+            <div class="ch2-loupe-hud">
+              <span>мир <b>X0.10</b></span>
+              <span>наведи на строки</span>
+              <span>книга <b>X1.00</b></span>
             </div>
           </div>
 
-          <!-- Финал главы: сканирование эмоции и смена цвета закладки -->
-          <!-- Финал главы: 4 окна-портала эмоций и окрашивание закладки -->
-          <div
-            id="ch2-emo-modal"
-            class="ch2-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-hidden="true"
-            aria-labelledby="ch2-emo-title"
-          >
+          <footer class="ch2-pager">
+            <div class="ch2-pager-group">
+              <button type="button" id="ch2-prev" class="ch2-arrow-btn" aria-label="Предыдущий разворот">
+                <span class="arr-ico left" aria-hidden="true"></span>
+              </button>
+              <span id="ch2-counter" class="ch2-counter">Разворот 1 из 16</span>
+              <button type="button" id="ch2-next" class="ch2-arrow-btn" aria-label="Следующий разворот">
+                <span class="arr-ico right" aria-hidden="true"></span>
+              </button>
+            </div>
+
+
+          </footer>
+
+          <!-- Редакционный ритуал перед чтением (арочное кино-окно + встроенный знак в заголовке) -->
+          <div id="ch2-sit-modal" class="ch2-modal show" role="dialog" aria-modal="true" aria-labelledby="ch2-sit-title">
+            <div class="ch2-sit-ritual">
+              <div class="ch2-sit-arch-wrap">
+                <div class="ch2-sit-halo" aria-hidden="true"></div>
+                <div class="ch2-sit-arch">
+                  <video id="ch2-sit-video" autoplay loop muted playsinline preload="metadata"></video>
+                  <div class="ch2-sit-film-vig" aria-hidden="true"></div>
+                </div>
+              </div>
+
+              <div class="ch2-sit-editorial">
+                <h3 id="ch2-sit-title" class="display-font">
+                  <em class="editorial-italic">Присядь</em><br />перед чтением
+                </h3>
+                <div class="ch2-sit-wave" aria-hidden="true"></div>
+                <p class="ch2-sit-text">
+                  Стул, диван, пол или ступени — найди опору и сохрани её до последней страницы.
+                </p>
+                <button type="button" id="ch2-sit-ok" class="glow-btn ch2-sit-btn display-font">
+                  <span class="btn-text">я сел</span>
+                  <span class="arr-ico right" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Финал Главы 2: голографическое окрашивание закладки светом эмоции -->
+          <div id="ch2-emo-modal" class="ch2-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="ch2-emo-title">
             <div class="ch2-emo-card ch2-emo-stage">
               <header class="ch2-emo-head">
-                <div class="ch2-emo-kicker" id="ch2-emo-book-name">
-                  Истории о жизни
-                </div>
+                <div class="ch2-emo-kicker" id="ch2-emo-book-name" hidden>Истории о жизни</div>
                 <h3 id="ch2-emo-title" class="display-font">
-                  Какой след оставила история?
+                  Какой <em class="editorial-italic">свет</em> оставила история?
                 </h3>
-                <p class="ch2-emo-sub" id="ch2-emo-summary">
-                  Открой окно, которое ближе к твоему ощущению — закладка
-                  запомнит этот свет.
-                </p>
+                <p class="ch2-emo-sub" id="ch2-emo-summary" aria-hidden="true"></p>
               </header>
 
-              <!-- 4 веерных окна со створками и слепком эмоции внутри -->
+              <!-- Главная героиня: парящая закладка, мягко меняющая оттенок и свечение -->
+              <div class="ch2-emo-hero" id="ch2-emo-hero">
+                <div class="ch2-emo-halo" id="ch2-emo-halo"></div>
+                <div class="ch2-emo-bm-shell" id="ch2-emo-bm-shell">
+                  <img id="ch2-emo-svg" src="./assets/ui/panelEmotion.svg" alt="Окрашенная закладка" class="ch2-emo-svg" draggable="false" />
+                </div>
+                <p id="ch2-emo-desc" class="ch2-emo-desc editorial-italic"></p>
+              </div>
+
+              <!-- 4 живые световые сферы эмоций (без тёмных квадратных коробок) -->
               <div id="ch2-emo-options" class="ch2-emo-options"></div>
 
-              <!-- Живая закладка, поэтическое описание и кнопки без рамок -->
-              <div class="ch2-emo-bottom">
-                <div class="ch2-emo-preview-wrap">
-                  <div class="ch2-emo-halo" id="ch2-emo-halo"></div>
-                  <img
-                    id="ch2-emo-svg"
-                    src="./assets/ui/panelEmotion.svg"
-                    alt="Окрашенная закладка"
-                    class="ch2-emo-svg"
-                    draggable="false"
-                  />
-                </div>
-
-                <div class="ch2-emo-meta">
-                  <p id="ch2-emo-desc" class="ch2-emo-desc"></p>
-                  <div class="ch2-emo-actions">
-                    <button
-                      type="button"
-                      id="ch2-emo-back"
-                      class="ch2-text-link display-font"
-                    >
-                      вернуться к книге
-                    </button>
-                    <button
-                      type="button"
-                      id="ch2-to-ch3"
-                      class="glow-btn display-font"
-                    >
-                      <span class="btn-text">перейти в главу 3</span>
-                      <span class="arr-ico right" aria-hidden="true"></span>
-                    </button>
-                  </div>
-                </div>
+              <div class="ch2-emo-actions">
+                <button type="button" id="ch2-emo-back" class="ch2-text-link display-font">
+                  <span class="wavy-word">к книге</span>
+                </button>
+                <button type="button" id="ch2-to-ch3" class="glow-btn display-font">
+                  <span class="btn-text">далее к следу</span>
+                  <span class="arr-ico right" aria-hidden="true"></span>
+                </button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- ============ ГЛАВА 3: СЛЕД (3D-РУКА И ГОЛОГРАФИЧЕСКИЕ ТАТУ) ============ -->
+        <!-- ============ ГЛАВА 3: СЛЕД ============ -->
         <div id="s4" class="ch3-screen" data-step="0">
           <div id="ch3-head">
-            <div class="ch-label">[Глава 3]</div>
-            <h2 class="ch-title display-font">СЛЕД</h2>
+            <h2 class="ch-title display-font">След</h2>
+            <p class="ch3-quiet-cue" id="ch3-note-br-text">води стеклом над кистью</p>
+
+            <p id="ch3-place-hint" class="ch3-place-hint editorial-italic" aria-live="polite">
+              <span id="ch3-guide-2">выбери узор вокруг и коснись кисти</span>
+            </p>
           </div>
 
-          <button
-            id="ch3-back-btn"
-            type="button"
-            class="glow-btn s2-back display-font"
-            data-go="2"
-          >
-            <span class="arr-ico left" aria-hidden="true"></span>
-            <span class="btn-text">к главе 2</span>
-          </button>
+          <div id="ch3-parallax" class="ch3-parallax" aria-label="Символы-татуировки"></div>
 
-          <!-- Фоновые голографические татуировки с параллаксом -->
-          <div
-            id="ch3-parallax"
-            class="ch3-parallax"
-            aria-label="Символы-татуировки"
-          ></div>
-
-          <!-- WebGL-сцена 3D-руки -->
           <div id="ch3-hand-stage" class="ch3-hand-stage">
             <div id="ch3-hand-canvas" class="ch3-hand-canvas"></div>
+            <!-- Нативный пульсирующий прицел на коже на шаге 2 — сразу понятно, куда нажимать -->
+            <div id="ch3-tap-target" class="ch3-tap-target" aria-hidden="true">
+              <span class="tt-ring"></span>
+              <span class="tt-dot"></span>
+              <span class="tt-cap editorial-italic">нажми сюда</span>
+            </div>
           </div>
 
-          <!-- Парящая окрашенная закладка — оптическое окно проявления -->
           <div id="ch3-float-panel" class="ch3-float-panel" aria-hidden="true">
             <img src="./assets/ui/panelEmotion.svg" alt="" draggable="false" />
             <div class="ch3-lens-sheen"></div>
           </div>
 
-          <!-- Две короткие пояснительные карточки шага 1 (по макету Экран 4) -->
-          <aside class="ch3-note ch3-note-tl" id="ch3-note-tl">
-            <p id="ch3-note-tl-text">
-              Во время чтения панель считывает пульс и окрашивает свою грань в
-              оттенок пережитой эмоции.
-            </p>
-            <svg
-              class="ch3-arrow ch3-arrow-tl"
-              viewBox="0 0 140 62"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M4 34 C 34 38, 58 28, 52 15 C 47 5, 36 16, 46 25 C 62 38, 96 22, 130 42"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-              />
-              <path
-                d="M121 31 L132 43 L117 47"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </aside>
-
-          <aside class="ch3-note ch3-note-br" id="ch3-note-br">
-            <svg
-              class="ch3-arrow ch3-arrow-br"
-              viewBox="0 0 190 190"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M142 184 C 148 118, 128 32, 76 16 C 36 4, 16 42, 14 88"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-              />
-              <path
-                d="M6 76 L14 91 L25 78"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            <p id="ch3-note-br-text">
-              Оттенок эмоции — тихая нежность — станет цветом символа. Проведи
-              стеклом над рукой.
-            </p>
-          </aside>
-
-          <!-- Короткая безрамочная подсказка для шага 2 -->
-          <div id="ch3-place-hint" class="ch3-place-hint" aria-live="polite">
-            <span id="ch3-place-hint-text"
-              >Выбери символ на фоне и кликни по руке · перетаскивание вращает
-              кисть</span
-            >
-          </div>
-
-          <!-- Шаг 3: безрамочная закладка-панелька прямо под рукой -->
+          <!-- Шаг 3: чистые кликабельные действия с 3D-следом на коже (без лишней 2D-закладки) -->
           <div id="ch3-ritual" class="ch3-ritual" aria-hidden="true">
-            <div
-              id="ch3-panel-touch"
-              class="ch3-panel-touch"
-              role="application"
-              aria-label="Проведи по закладке, чтобы стереть татуировку, или коснись её после закрепления"
-            >
-              <img
-                id="ch3-ritual-svg"
-                src="./assets/ui/panelEmotion.svg"
-                alt=""
-                class="ch3-ritual-svg"
-                draggable="false"
-              />
-              <canvas id="ch3-swipe-canvas" class="ch3-swipe-canvas"></canvas>
-            </div>
-
-            <div class="ch3-swipe-bar" aria-hidden="true">
-              <span id="ch3-swipe-fill"></span>
-            </div>
-
-            <div class="ch3-swipe-caption" id="ch3-swipe-caption">
-              проведи по закладке, чтобы стереть след
-            </div>
-
             <div class="ch3-ritual-links">
               <span class="ch3-buffer-pill" id="ch3-buffer-timer">03:00</span>
               <span class="ch3-sep" aria-hidden="true">·</span>
-              <button
-                type="button"
-                id="ch3-keep-btn"
-                class="ch3-link-btn display-font"
-              >
-                оставить след
+              <button type="button" id="ch3-keep-btn" class="ch3-link-btn display-font">
+                <span class="wavy-word">оставить след</span>
               </button>
-              <button
-                type="button"
-                id="ch3-restore-btn"
-                class="ch3-link-btn display-font"
-                hidden
-              >
-                вернуть тату
+              <button type="button" id="ch3-erase-btn" class="ch3-link-btn display-font">
+                <span class="wavy-word">стереть</span>
+              </button>
+              <button type="button" id="ch3-restore-btn" class="ch3-link-btn display-font" hidden>
+                <span class="wavy-word">вернуть след</span>
               </button>
               <span class="ch3-sep" aria-hidden="true">·</span>
-              <button
-                type="button"
-                id="ch3-view-toggle"
-                class="ch3-link-btn display-font"
-              >
-                взгляд других
-              </button>
-              <span class="ch3-sep" aria-hidden="true">·</span>
-              <button
-                type="button"
-                id="ch3-lens-toggle"
-                class="ch3-link-btn display-font"
-              >
-                стекло
+              <button type="button" id="ch3-view-toggle" class="ch3-link-btn display-font">
+                <span class="wavy-word">глазами других</span>
               </button>
             </div>
           </div>
 
-          <!-- Нижняя навигация шагов (без рамок и пилюль) -->
           <footer class="ch3-footer">
-            <button
-              type="button"
-              id="ch3-next-step"
-              class="ch3-stage-cta display-font"
-            >
-              <span id="ch3-next-label">ВО ВРЕМЯ ЧТЕНИЯ</span>
+            <button type="button" id="ch3-next-step" class="ch3-stage-cta glow-btn display-font">
+              <span id="ch3-next-label" class="btn-text">выбрать символ</span>
               <span class="arr-ico right" aria-hidden="true"></span>
             </button>
 
-            <div
-              class="ch3-steps-dots"
-              role="tablist"
-              aria-label="Этапы главы 3"
-            >
-              <button
-                type="button"
-                class="ch3-step-btn active"
-                data-ch3-step="0"
-              >
-                01 эмоция
+            <div class="ch3-steps-dots" role="tablist" aria-label="Этапы">
+              <button type="button" class="ch3-step-btn active" data-ch3-step="0">
+                <span class="wavy-word">эмоция</span>
               </button>
               <button type="button" class="ch3-step-btn" data-ch3-step="1">
-                02 татуировка
+                <span class="wavy-word">символ</span>
               </button>
               <button type="button" class="ch3-step-btn" data-ch3-step="2">
-                03 закрепить или стереть
+                <span class="wavy-word">закрепить</span>
               </button>
             </div>
           </footer>
         </div>
 
-        <!-- ============ ГЛАВА 4: ЛАВКА (3D-СТУДИЯ THREE.JS) ============ -->
+        <!-- ============ ГЛАВА 4: ЛАВКА (ЧИСТОЕ АТЕЛЬЕ БЕЗ НАЛОЖЕНИЙ + АВТОРСКИЕ РИСОВАШКИ) ============ -->
         <div id="s5" class="ch4-screen" data-pack="envelope" data-tone="amber">
-          <div id="ch4-head">
-            <div class="ch-label">[Глава 4]</div>
-            <h2 class="ch-title display-font">ЛАВКА</h2>
+          <!-- Выделенный подиум для 3D-модели: текст НИКОГДА не налезает на объект -->
+          <div class="ch4-stage-wrap">
+            <div class="ch4-bg-word editorial-italic" id="ch4-bg-word" aria-hidden="true">конверт</div>
+
+            <div class="ch4-vf" aria-hidden="true">
+              <span class="vf-c tl"></span>
+              <span class="vf-c tr"></span>
+              <span class="vf-c bl"></span>
+              <span class="vf-c br"></span>
+              <span class="vf-meta vf-tl" id="ch4-vf-clock">14:59:12</span>
+              <span class="vf-meta vf-tr">140 × 67 мм</span>
+            </div>
+
+            <div
+              id="ch4-canvas-stage"
+              class="ch4-canvas-stage"
+              aria-label="Трёхмерный осмотр закладки и упаковки"
+            ></div>
+
+            <button type="button" id="ch4-inspect-btn" class="ch4-inspect-btn display-font">
+              <span class="wavy-word">достать закладку</span>
+            </button>
           </div>
 
-          <button
-            id="ch4-back-btn"
-            type="button"
-            class="glow-btn s2-back display-font"
-            data-go="3"
-          >
-            <span class="arr-ico left" aria-hidden="true"></span>
-            <span class="btn-text">к главе 3</span>
-          </button>
-
-          <!-- Полноэкранный WebGL2-вьюпорт упаковки и 3D-закладки -->
-          <div
-            id="ch4-canvas-stage"
-            class="ch4-canvas-stage"
-            aria-label="3D-осмотр упаковки и закладки"
-          ></div>
-
-          <!-- Левая колонка: выбор подачи упаковки -->
-          <aside class="ch4-left" aria-label="Выбор упаковки">
-            <h3 class="ch4-question display-font">
-              ВО ЧТО ЗАВЕРНУТЬ<br />ЗАКЛАДКУ?
-            </h3>
-            <div
-              class="ch4-pack-list"
-              role="radiogroup"
-              aria-label="Формат упаковки"
-            >
-              <button
-                type="button"
-                class="ch4-pack-btn display-font"
-                data-pack="bare"
-                role="radio"
-                aria-checked="false"
-              >
-                <span class="ch4-idx">01</span>
-                <span>без упаковки</span>
+          <!-- Спокойная нижняя дека выбора: твои волнистые линии, 3 луны и светящаяся кнопка -->
+          <footer class="ch4-deck" aria-label="Параметры издания">
+            <div class="ch4-pack-list" role="radiogroup" aria-label="Формат издания">
+              <button type="button" class="ch4-pack-btn" data-pack="bare" role="radio" aria-checked="false">
+                <span class="wavy-word display-font">Пластина</span>
               </button>
-              <button
-                type="button"
-                class="ch4-pack-btn active display-font"
-                data-pack="envelope"
-                role="radio"
-                aria-checked="true"
-              >
-                <span class="ch4-idx">02</span>
-                <span>конверт</span>
+              <span class="ch4-deck-sep" aria-hidden="true">/</span>
+              <button type="button" class="ch4-pack-btn active" data-pack="envelope" role="radio" aria-checked="true">
+                <span class="wavy-word display-font">Конверт</span>
               </button>
-              <button
-                type="button"
-                class="ch4-pack-btn display-font"
-                data-pack="box"
-                role="radio"
-                aria-checked="false"
-              >
-                <span class="ch4-idx">03</span>
-                <span>коробка</span>
+              <span class="ch4-deck-sep" aria-hidden="true">/</span>
+              <button type="button" class="ch4-pack-btn" data-pack="box" role="radio" aria-checked="false">
+                <span class="wavy-word display-font">Шкатулка</span>
               </button>
             </div>
-          </aside>
 
-          <!-- Правая колонка: редакционное описание, спецификация и кнопка заказа -->
-          <aside class="ch4-right">
-            <h3 class="ch4-prod-title display-font">закладка «люмрид»</h3>
-            <p id="ch4-prod-desc" class="ch4-prod-desc">
-              Оптическая пластина из мета-кристалла с двумя таймерами и
-              биометрией в плотном льняном конверте со слепой строчкой и
-              шёлковой кистью.
-            </p>
-
-            <dl class="ch4-spec-list">
-              <div class="ch4-spec-row">
-                <dt>01 / размер</dt>
-                <dd>160 × 48 × 3 мм</dd>
-              </div>
-              <div class="ch4-spec-row">
-                <dt>02 / подача</dt>
-                <dd id="ch4-spec-pack">тактильный конверт</dd>
-              </div>
-              <div class="ch4-spec-row">
-                <dt>03 / оттенок</dt>
-                <dd id="ch4-spec-tone">янтарный вечер</dd>
-              </div>
-              <div class="ch4-spec-row" id="ch4-spec-emo-row" hidden>
-                <dt>04 / след</dt>
-                <dd id="ch4-spec-emo">—</dd>
-              </div>
-            </dl>
-
-            <div class="ch4-price-block" aria-live="polite">
-              <span id="ch4-price-val" class="ch4-price-val display-font"
-                >13 900 ₽</span
-              >
-              <span id="ch4-price-note" class="ch4-price-note"
-                >включая конверт и кисть</span
-              >
-            </div>
-
-            <button
-              type="button"
-              id="ch4-order-btn"
-              class="glow-btn ch4-order-btn display-font"
-            >
-              <span class="btn-text">заказать</span>
-            </button>
-          </aside>
-
-          <!-- Низ по центру: действие с упаковкой + 3 родные луны оттенков -->
-          <footer class="ch4-bottom">
-            <div class="ch4-stage-bar">
-              <button
-                type="button"
-                id="ch4-inspect-btn"
-                class="ch4-inspect-btn display-font"
-              >
-                достать закладку
-              </button>
-              <span class="ch4-bar-sep" aria-hidden="true">·</span>
-              <span class="ch4-drag-cue">потяни, чтобы вращать 360°</span>
-            </div>
-
-            <div
-              class="ch4-moons"
-              role="radiogroup"
-              aria-label="Оттенок исполнения"
-            >
-              <button
-                type="button"
-                class="ch4-moon-btn active"
-                data-tone="amber"
-                role="radio"
-                aria-checked="true"
-                aria-label="Янтарный вечер"
-              >
-                <img
-                  src="./assets/ui/menuElipse.svg"
-                  alt=""
-                  class="ch4-moon-svg"
-                  draggable="false"
-                />
+            <div class="ch4-moons" role="radiogroup" aria-label="Оттенок">
+              <button type="button" class="ch4-moon-btn active" data-tone="amber" role="radio" aria-checked="true" aria-label="Янтарь">
+                <img src="./assets/ui/menuElipse.svg" alt="" class="ch4-moon-svg" draggable="false" />
                 <span class="ch4-moon-lbl">янтарь</span>
               </button>
-              <button
-                type="button"
-                class="ch4-moon-btn"
-                data-tone="rose"
-                role="radio"
-                aria-checked="false"
-                aria-label="Пыльная роза"
-              >
-                <img
-                  src="./assets/ui/menuElipse.svg"
-                  alt=""
-                  class="ch4-moon-svg"
-                  draggable="false"
-                />
-                <span class="ch4-moon-lbl">пыльная роза</span>
+              <button type="button" class="ch4-moon-btn" data-tone="rose" role="radio" aria-checked="false" aria-label="Пыльная роза">
+                <img src="./assets/ui/menuElipse.svg" alt="" class="ch4-moon-svg" draggable="false" />
+                <span class="ch4-moon-lbl">роза</span>
               </button>
-              <button
-                type="button"
-                class="ch4-moon-btn"
-                data-tone="twilight"
-                role="radio"
-                aria-checked="false"
-                aria-label="Лунные сумерки"
-              >
-                <img
-                  src="./assets/ui/menuElipse.svg"
-                  alt=""
-                  class="ch4-moon-svg"
-                  draggable="false"
-                />
+              <button type="button" class="ch4-moon-btn" data-tone="twilight" role="radio" aria-checked="false" aria-label="Сумерки">
+                <img src="./assets/ui/menuElipse.svg" alt="" class="ch4-moon-svg" draggable="false" />
                 <span class="ch4-moon-lbl">сумерки</span>
+              </button>
+            </div>
+
+            <div class="ch4-checkout">
+              <span id="ch4-price-val" class="ch4-price-val display-font">13 900 ₽</span>
+              <button type="button" id="ch4-order-btn" class="glow-btn ch4-order-btn display-font">
+                <span class="btn-text">заказать</span>
+                <span class="arr-ico right" aria-hidden="true"></span>
               </button>
             </div>
           </footer>
 
-          <!-- Атмосферная плашка «Заказ оформлен» со штампом icon.png -->
-          <div
-            id="ch4-done-modal"
-            class="ch4-done-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-hidden="true"
-            aria-labelledby="ch4-done-title"
-          >
-            <div class="ch4-done-inner">
-              <div class="ch4-done-seal">
-                <img src="./assets/ui/icon.png" alt="" draggable="false" />
-              </div>
-              <div class="ch4-done-kicker" id="ch4-done-num">
-                экземпляр № 0418
-              </div>
-              <h3 id="ch4-done-title" class="display-font">Заказ оформлен</h3>
-              <p id="ch4-done-summary" class="ch4-done-summary"></p>
-              <p class="ch4-done-quote">
-                Панель проснётся от первого прикосновения. Береги мгновение.
-              </p>
+          <!-- КОЛЛЕКЦИОННЫЙ ПОСТЕР-БИЛЕТ: ГИГАНТСКИЙ СИМВОЛ НА ПОЛБИЛЕТА + СВЕТЛЫЙ ШРИФТ + КРЕМОВЫЙ КОРЕШОК -->
+          <div id="ch4-done-modal" class="ch4-done-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="ch4-done-title">
+            <div class="ch4-ticket-wrap">
+              <article class="ch4-ticket" id="ch4-ticket">
+                <!-- Основное тёмное галерейное поле с гигантским символом навылет -->
+                <div class="tk-main">
+                  <div class="tk-art-glow" aria-hidden="true"></div>
+                  <div class="tk-orbit-ring" aria-hidden="true"></div>
+                  <img id="ch4-tk-symbol" class="tk-symbol-bleed" alt="Символ следа" draggable="false" />
+                  <div class="tk-foil-sheen" aria-hidden="true"></div>
+
+                  <div class="tk-copy">
+                    <div class="tk-eyebrow">ЛАВКА ЛЮМРИД · ПОЛУЧЕНИЕ ЗАКЛАДКИ</div>
+
+                    <h3 id="ch4-done-title" class="tk-date display-font">Ваш билет в лавку</h3>
+                    <p class="tk-explain">
+                      Экземпляр забронирован онлайн. Покажите этот билет в лавке Люмрид, чтобы забрать вашу закладку.
+                    </p>
+
+                    <div class="tk-flourish" aria-hidden="true"></div>
+
+                    <dl class="tk-rows">
+                      <div class="tk-row">
+                        <dt>выдача</dt>
+                        <dd id="ch4-tk-pickup">ежедневно · 11:00–21:00</dd>
+                      </div>
+                      <div class="tk-row">
+                        <dt>заказ</dt>
+                        <dd id="ch4-tk-order">конверт · янтарный вечер</dd>
+                      </div>
+                      <div class="tk-row">
+                        <dt>узор</dt>
+                        <dd id="ch4-tk-caption" class="editorial-italic">бабочка</dd>
+                      </div>
+                      <div class="tk-row is-price">
+                        <dt>оплачено</dt>
+                        <dd id="ch4-tk-price" class="display-font">13 900 ₽</dd>
+                      </div>
+                    </dl>
+                  </div>
+                </div>
+
+                <!-- Контрастный кремовый отрывной корешок с перфорацией и штрих-кодом -->
+                <div class="tk-stub">
+                  <img class="tk-stub-ico" src="./assets/ui/icon.png" alt="" draggable="false" />
+                  <div class="tk-stub-mid">
+                    <span class="tk-ctrl">ВХОД В ЛАВКУ</span>
+                    <span class="tk-serial" id="ch4-done-num">№ 0418</span>
+                  </div>
+                  <svg class="tk-barcode" viewBox="0 0 42 150" preserveAspectRatio="none" aria-hidden="true">
+                    <rect x="0" y="0" width="42" height="3" /><rect x="0" y="5" width="42" height="1.5" />
+                    <rect x="0" y="9" width="42" height="4.5" /><rect x="0" y="16" width="42" height="1.5" />
+                    <rect x="0" y="19" width="42" height="2" /><rect x="0" y="24" width="42" height="5" />
+                    <rect x="0" y="31" width="42" height="1.5" /><rect x="0" y="35" width="42" height="3" />
+                    <rect x="0" y="40" width="42" height="1.5" /><rect x="0" y="44" width="42" height="4" />
+                    <rect x="0" y="51" width="42" height="2" /><rect x="0" y="55" width="42" height="1.5" />
+                    <rect x="0" y="59" width="42" height="5" /><rect x="0" y="66" width="42" height="2" />
+                    <rect x="0" y="71" width="42" height="1.5" /><rect x="0" y="75" width="42" height="3.5" />
+                    <rect x="0" y="81" width="42" height="2" /><rect x="0" y="85" width="42" height="5" />
+                    <rect x="0" y="92" width="42" height="1.5" /><rect x="0" y="96" width="42" height="3" />
+                    <rect x="0" y="102" width="42" height="1.5" /><rect x="0" y="106" width="42" height="4.5" />
+                    <rect x="0" y="113" width="42" height="2" /><rect x="0" y="118" width="42" height="1.5" />
+                    <rect x="0" y="122" width="42" height="4" /><rect x="0" y="128" width="42" height="2" />
+                    <rect x="0" y="133" width="42" height="5" /><rect x="0" y="140" width="42" height="1.5" />
+                    <rect x="0" y="144" width="42" height="3.5" />
+                  </svg>
+                </div>
+              </article>
+
               <div class="ch4-done-actions">
-                <button
-                  type="button"
-                  id="ch4-done-close"
-                  class="ch4-order-link display-font"
-                >
-                  вернуться в лавку
+                <button type="button" id="ch4-save-card" class="ch4-order-link display-font">
+                  <span class="wavy-word">сохранить билет</span>
                 </button>
-                <button
-                  type="button"
-                  id="ch4-done-restart"
-                  class="glow-btn display-font"
-                  data-go="0"
-                >
-                  <span class="btn-text">в начало истории</span>
+                <button type="button" id="ch4-done-close" class="ch4-order-link display-font">
+                  <span class="wavy-word">в лавку</span>
+                </button>
+                <button type="button" id="ch4-done-restart" class="glow-btn display-font" data-go="0">
+                  <span class="btn-text">в начало</span>
                 </button>
               </div>
             </div>

@@ -1,0 +1,1214 @@
+/* =====================================================================
+   EDITORIAL ART-ZINE REDESIGN — плёночная архивная эстетика + авторская графика Люмрида
+   ===================================================================== */
+:root {
+  --bg: #11100e;
+  --bg-warm: #171512;
+  --ink: #efe8dc;
+  --ink-muted: rgba(235, 226, 210, 0.62);
+  --ink-faint: rgba(226, 214, 194, 0.36);
+  --line: rgba(236, 220, 192, 0.14);
+  --line-strong: rgba(236, 220, 192, 0.28);
+  --gold: #dfc088;
+  --gold-soft: rgba(223, 192, 136, 0.22);
+}
+
+/* 1. Плавный смысловой скролл + живое 35mm плёночное зерно (как в референсах ARTIDOTE / archive) */
+html {
+  height: auto !important;
+  overflow-x: clip !important;
+  overflow-y: auto !important;
+  background: var(--bg) !important;
+  scroll-behavior: auto;
+}
+
+body {
+  height: auto !important;
+  min-height: 100dvh;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  cursor: auto !important;
+}
+
+/* Тонкое аналоговое зерно плёнки поверх всего сайта */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  opacity: 0.042;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='1'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+#story {
+  position: relative !important;
+  width: 100% !important;
+  height: 920vh !important;
+  margin: 0 !important;
+  overflow: visible !important;
+}
+
+#pin {
+  position: sticky !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+  background: radial-gradient(
+    ellipse 85% 75% at 50% 42%,
+    #1c1915 0%,
+    #13110f 58%,
+    #0e0d0b 100%
+  );
+}
+
+/* 2. Галерейная шапка: волнистые линии crossedLine.svg + родной кружок-меню menuElipse.svg */
+#site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 68px;
+  padding: 0 clamp(22px, 3.8vw, 52px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 60;
+  background: linear-gradient(
+    to bottom,
+    rgba(17, 16, 14, 0.84) 0%,
+    rgba(17, 16, 14, 0.25) 70%,
+    rgba(17, 16, 14, 0) 100%
+  );
+  pointer-events: none;
+}
+
+#site-nav > * {
+  pointer-events: auto;
+}
+
+.sn-left {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.sn-brand {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  color: var(--ink);
+  transition: color 0.28s ease, text-shadow 0.28s ease;
+}
+
+.sn-brand:hover {
+  color: #fffdf7;
+  text-shadow: 0 0 18px rgba(236, 206, 150, 0.36);
+}
+
+.sn-edition {
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+}
+
+/* Волнистые линии (var(--wavy) = crossedLine.svg) на пунктах навигации! */
+.sn-chapters {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2.8vw, 44px);
+}
+
+.sn-link {
+  position: relative;
+  border: 0;
+  background: none;
+  padding: 6px 2px 13px;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  letter-spacing: 0.01em;
+  color: rgba(235, 226, 210, 0.56);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+.sn-link span {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: rgba(223, 192, 136, 0.45);
+  transition: color 0.3s ease;
+}
+
+.sn-link::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 1px;
+  height: 10px;
+  background: var(--wavy) center / 100% 100% no-repeat;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    100deg,
+    #000 0%,
+    #000 46%,
+    transparent 54%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    100deg,
+    #000 0%,
+    #000 46%,
+    transparent 54%,
+    transparent 100%
+  );
+  -webkit-mask-size: 220% 100%;
+  mask-size: 220% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  transition:
+    -webkit-mask-position 0.48s steps(16),
+    mask-position 0.48s steps(16);
+}
+
+.sn-link:hover,
+.sn-link.is-current {
+  color: #fffbf2;
+  text-shadow: 0 0 18px rgba(235, 206, 154, 0.32);
+}
+
+.sn-link:hover span,
+.sn-link.is-current span {
+  color: var(--gold);
+}
+
+.sn-link:hover::after,
+.sn-link.is-current::after {
+  -webkit-mask-position: 0% 0;
+  mask-position: 0% 0;
+}
+
+/* Правый угол: светящийся кружок-луна меню (#menu-orb) + звук (#snd) */
+.sn-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+#site-nav #menu-orb {
+  position: relative !important;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.92 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: scale(1) !important;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  animation: orbBreath 4.2s ease-in-out infinite;
+}
+
+#site-nav #menu-orb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 0 12px rgba(242, 212, 152, 0.42));
+}
+
+#site-nav #menu-orb:hover,
+#site-nav #menu-orb[aria-expanded='true'] {
+  transform: scale(1.1) !important;
+  filter: brightness(1.2) drop-shadow(0 0 18px rgba(245, 216, 158, 0.65));
+}
+
+@keyframes orbBreath {
+  0%, 100% {
+    filter: drop-shadow(0 0 8px rgba(242, 212, 152, 0.28));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgba(245, 218, 164, 0.56));
+  }
+}
+
+#site-nav #snd {
+  position: static !important;
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  opacity: 0.78;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+#site-nav #snd:hover {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+#site-nav #snd svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Выпадающее меню из кружка — без рамок и без нейро-капсул, с волнистыми линиями */
+#chapter-menu {
+  position: fixed !important;
+  top: 72px !important;
+  right: clamp(20px, 3.6vw, 48px) !important;
+  min-width: 230px;
+  padding: 20px 26px 24px !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  background: radial-gradient(
+    130% 115% at 76% 0%,
+    rgba(42, 35, 28, 0.9) 0%,
+    rgba(19, 17, 15, 0.94) 55%,
+    rgba(15, 14, 12, 0.92) 100%
+  ) !important;
+  backdrop-filter: blur(22px) !important;
+  -webkit-backdrop-filter: blur(22px) !important;
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(242, 218, 172, 0.18) !important;
+  z-index: 65;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.28s;
+}
+
+#chapter-menu.open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+
+/* Правый тонкий архивный индикатор скролла */
+#scroll-rail {
+  position: fixed;
+  right: clamp(14px, 1.8vw, 26px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+#sr-count {
+  writing-mode: vertical-rl;
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-track {
+  position: relative;
+  width: 1px;
+  height: 106px;
+  background: var(--line-strong);
+  overflow: hidden;
+}
+
+#sr-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: top center;
+  transform: scaleY(0);
+}
+
+/* 3. СКВОЗНАЯ ПЕРЕЛЕТАЮЩАЯ ЗАКЛАДКА МЕЖДУ ГЛАВАМИ (#travel-bookmark) */
+#travel-bookmark {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: clamp(230px, 21vw, 320px);
+  aspect-ratio: 584 / 284;
+  z-index: 28;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.45));
+}
+
+#travel-bookmark .tb-glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: var(--m);
+  mask-image: var(--m);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  background: linear-gradient(
+    145deg,
+    rgba(248, 238, 218, 0.16) 0%,
+    rgba(232, 216, 188, 0.06) 55%,
+    rgba(218, 198, 166, 0.12) 100%
+  );
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+#travel-bookmark .tb-mist {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: -8%;
+  height: 40%;
+  transform: rotate(-4.72deg);
+  background: linear-gradient(
+    to bottom,
+    rgba(245, 236, 220, 0.86) 0%,
+    rgba(245, 236, 220, 0.52) 56%,
+    rgba(245, 236, 220, 0) 100%
+  );
+}
+
+#travel-bookmark .tb-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0) 26%,
+    rgba(255, 248, 234, 0.24) 46%,
+    rgba(255, 255, 255, 0) 64%
+  );
+}
+
+#travel-bookmark .tb-hud {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-4.72deg);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 7% 9% 0;
+  font-family: var(--font-serif);
+  font-size: 10.5px;
+  color: #6b4e26;
+}
+
+#travel-bookmark .tb-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 4. АВТОРСКАЯ ТИПОГРАФИКА И КНОПКИ (НИКАКИХ КАПСУЛ-ПИЛЮЛЬ!) */
+.ch-label {
+  font-family: var(--font-body) !important;
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: none !important;
+  color: rgba(223, 192, 136, 0.68) !important;
+}
+
+.ch-title,
+#stage h1 {
+  text-transform: none !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.005em !important;
+  color: var(--ink) !important;
+}
+
+/* Возвращаем фирменные кнопки Люмрида со световой дугой glowingButton.svg (0 рамок, 0 пилюль) */
+.glow-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 26px 15px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #efe7da !important;
+  font-family: var(--font-serif) !important;
+  font-size: 21px !important;
+  line-height: 1.15;
+  letter-spacing: 0.012em;
+  isolation: isolate;
+  transition: color 0.38s ease, text-shadow 0.38s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.glow-btn::after {
+  content: '';
+  display: block !important;
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -10px;
+  height: 30px;
+  background: var(--glow-arc) center bottom / 100% 100% no-repeat;
+  opacity: 0.88;
+  z-index: -1;
+  pointer-events: none;
+  transform-origin: center bottom;
+  transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+}
+
+.glow-btn::before {
+  content: '';
+  display: block !important;
+  position: absolute;
+  inset: -20px -38px;
+  background: radial-gradient(
+    ellipse 62% 48% at 50% 62%,
+    rgba(240, 208, 148, 0.36) 0%,
+    rgba(222, 186, 152, 0.16) 44%,
+    rgba(17, 16, 14, 0) 76%
+  );
+  filter: blur(14px);
+  opacity: 0;
+  z-index: -2;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.76, 0.38);
+  transition: opacity 0.5s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glow-btn:hover,
+.glow-btn:focus-visible,
+.glow-btn.is-active {
+  background: transparent !important;
+  color: #fffdf7 !important;
+  text-shadow:
+    0 1px 12px rgba(14, 12, 9, 0.88),
+    0 0 22px rgba(244, 218, 166, 0.45) !important;
+  transform: translateY(-1px) !important;
+  outline: none;
+}
+
+.glow-btn:hover::after,
+.glow-btn:focus-visible::after {
+  opacity: 1;
+  transform: translateY(-4px) scale(1.12, 2.15);
+  filter: blur(4px) brightness(1.24);
+}
+
+.glow-btn:hover::before,
+.glow-btn:focus-visible::before {
+  opacity: 1;
+  transform: translateY(0) scale(1.04, 1.04);
+}
+
+.glow-btn:hover .arr-ico {
+  filter: brightness(1.32) !important;
+}
+
+/* Выравниваем заголовки глав под галерейной шапкой */
+#chapter,
+#ch3-head {
+  top: 70px !important;
+}
+
+#chapter .ch-title,
+#ch3-head .ch-title {
+  font-size: clamp(32px, 3.3vw, 48px) !important;
+  margin-top: 2px !important;
+}
+
+#s3.ch2-screen {
+  padding-top: 68px !important;
+}
+
+#ch2-head .ch-title {
+  font-size: clamp(30px, 3.1vw, 44px) !important;
+}
+
+/* 5. ГЛАВА 1: АСИММЕТРИЧНАЯ АРХИВНАЯ ЗАМЕТКА (как на референсах archive by dila) */
+#s2-info {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  max-width: 245px !important;
+}
+
+#s2-info .info-light {
+  display: none !important;
+}
+
+#s2-info .info-kicker {
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+#s2-info .info-body {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.56;
+  text-align: justify;
+  color: var(--ink-muted);
+}
+
+/* 6. ГЛАВА 2: МГНОВЕННАЯ ЗАКЛАДКА ПОД КУРСОРОМ + ЧИСТЫЙ ФОН ОКНА ЭМОЦИЙ */
+#ch2-held-bm {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: clamp(270px, 25vw, 380px);
+  aspect-ratio: 584 / 284;
+  z-index: 26;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.52));
+  will-change: transform, opacity;
+  transition: opacity 0.18s ease, visibility 0s 0.18s;
+}
+
+#ch2-held-bm.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.16s ease, visibility 0s;
+}
+
+#ch2-held-bm .ch2-held-glass {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    145deg,
+    rgba(248, 240, 224, 0.16) 0%,
+    rgba(235, 222, 198, 0.06) 60%,
+    rgba(245, 232, 206, 0.14) 100%
+  );
+  backdrop-filter: blur(2.5px);
+  -webkit-backdrop-filter: blur(2.5px);
+}
+
+/* Убираем просвечивание слова «История» позади окна выбора эмоций */
+#ch2-emo-modal {
+  background: radial-gradient(
+    ellipse 70% 66% at 50% 48%,
+    color-mix(in srgb, var(--emo-color, #8fa4ff) 14%, rgba(16, 14, 12, 0.97)) 0%,
+    rgba(13, 12, 10, 0.985) 78%
+  ) !important;
+}
+
+/* 7. ГЛАВА 3: СВЕТЛАЯ 3D-РУКА В ТЁПЛОМ ЗОЛОТИСТОМ ТУМАНЕ (0 чернухи!) */
+#ch3-hand-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* Тёплое золотистое свечение-дымка за кистью и предплечьем */
+  background: radial-gradient(
+    ellipse 52% 48% at 52% 50%,
+    rgba(222, 186, 124, 0.16) 0%,
+    rgba(186, 146, 90, 0.07) 44%,
+    rgba(17, 16, 14, 0) 76%
+  );
+}
+
+/* Лёгкая фактура кальки / травленого стекла */
+#ch3-hand-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  mix-blend-mode: screen;
+}
+
+/* Воздушная золотисто-матовая дымка только по краям кадра; рука и тату чёткие и светлые */
+#ch3-hand-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  backdrop-filter: blur(4px) brightness(1.04);
+  -webkit-backdrop-filter: blur(4px) brightness(1.04);
+  background: radial-gradient(
+    ellipse 62% 56% at var(--mist-x, 50%) var(--mist-y, 50%),
+    rgba(242, 214, 162, 0.01) 0%,
+    rgba(224, 192, 138, 0.06) 54%,
+    rgba(26, 22, 17, 0.24) 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 44% 40% at var(--mist-x, 48%) var(--mist-y, 50%),
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.45) 60%,
+    rgba(0, 0, 0, 0.92) 96%
+  );
+  mask-image: radial-gradient(
+    ellipse 44% 40% at var(--mist-x, 48%) var(--mist-y, 50%),
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.45) 60%,
+    rgba(0, 0, 0, 0.92) 96%
+  );
+  transition: opacity 0.45s ease;
+}
+
+#s4[data-step='1'] #ch3-hand-stage::after {
+  backdrop-filter: blur(2.5px) brightness(1.03);
+  -webkit-backdrop-filter: blur(2.5px) brightness(1.03);
+}
+
+/* Архивные поэтические заметки (1) и (2) в духе референса archive by dila */
+#s4 .ch3-note {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+  max-width: 225px !important;
+}
+
+#s4 .ch3-note .note-num {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+#s4 .ch3-note p {
+  font-family: var(--font-body) !important;
+  font-size: 13px !important;
+  line-height: 1.56 !important;
+  text-align: justify;
+  color: var(--ink-muted) !important;
+}
+
+#s4 .ch3-place-hint {
+  top: 134px !important;
+  font-size: 13px !important;
+  color: var(--ink-muted) !important;
+}
+
+#s4 .ch3-stage-cta {
+  font-size: 20px !important;
+}
+
+/* 8. ГЛАВА 4: АВТОРСКАЯ ГАЛЕРЕЙНАЯ ЛАВКА (0 SaaS-коробок, 0 белых кнопок) */
+#s5.ch4-screen {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 6;
+  padding: 68px 0 0 0 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.48fr) minmax(350px, 470px) !important;
+  align-items: stretch !important;
+  background: transparent !important;
+}
+
+#s5::before {
+  display: none !important;
+}
+
+.ch4-stage-col {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(
+    ellipse 64% 58% at 50% 48%,
+    rgba(216, 182, 130, 0.08) 0%,
+    rgba(24, 21, 18, 0.15) 56%,
+    rgba(17, 16, 14, 0) 100%
+  );
+}
+
+#s5 .ch4-canvas-stage {
+  position: relative !important;
+  inset: auto !important;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  z-index: 2;
+}
+
+.ch4-stage-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 28px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  pointer-events: none;
+}
+
+/* Волнистая линия под «достать закладку» вместо пилюли */
+#s5 .ch4-inspect-btn {
+  pointer-events: auto;
+  position: relative;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 4px 2px 11px !important;
+  font-family: var(--font-serif) !important;
+  font-size: 17px !important;
+  color: var(--ink) !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+  transition: color 0.25s ease;
+}
+
+#s5 .ch4-inspect-btn::after {
+  content: '';
+  display: block !important;
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  bottom: 0;
+  height: 9px;
+  background: var(--wavy) center / 100% 100% no-repeat;
+  opacity: 0.72;
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+#s5 .ch4-inspect-btn:hover {
+  color: #fffdf7 !important;
+}
+
+#s5 .ch4-inspect-btn:hover::after {
+  opacity: 1;
+  filter: brightness(1.25);
+}
+
+#s5 .ch4-bar-sep,
+#s5 .ch4-drag-cue {
+  font-size: 12px !important;
+  color: var(--ink-faint) !important;
+}
+
+/* Правая редакционная колонка — открытое пространство + тонкая вертикальная линия 1px */
+.ch4-sidebar {
+  position: relative;
+  z-index: 8;
+  background: transparent !important;
+  border-left: 1px solid var(--line);
+  padding: clamp(22px, 3.8vh, 44px) clamp(28px, 3.4vw, 52px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(18px, 2.5vh, 26px);
+  overflow-y: auto;
+}
+
+.ch4-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ch4-head .ch-title {
+  margin: 0 !important;
+  font-size: clamp(28px, 2.5vw, 38px) !important;
+  line-height: 1.08;
+}
+
+#s5 .ch4-prod-desc {
+  margin: 2px 0 0 !important;
+  font-family: var(--font-body);
+  font-size: 13.5px !important;
+  line-height: 1.56 !important;
+  text-align: justify;
+  color: var(--ink-muted) !important;
+  max-width: 340px;
+}
+
+.ch4-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ch4-group-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: rgba(223, 192, 136, 0.72);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.ch4-group-val {
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+}
+
+/* Подача упаковки — без карточек-боксов, с волнистой линией crossedLine.svg */
+#s5 .ch4-pack-list {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 4px !important;
+}
+
+#s5 .ch4-pack-btn {
+  position: relative;
+  width: 100%;
+  padding: 7px 0 12px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  font-family: var(--font-serif) !important;
+  font-size: 18px !important;
+  color: var(--ink-muted) !important;
+  transition: color 0.28s ease !important;
+}
+
+#s5 .ch4-pack-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+#s5 .ch4-idx {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+#s5 .ch4-pack-btn::after {
+  content: '';
+  display: block !important;
+  position: absolute;
+  left: 22px;
+  right: 84px;
+  bottom: 1px;
+  height: 9px;
+  background: var(--wavy) left center / 100% 100% no-repeat;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(100deg, #000 0%, #000 46%, transparent 54%, transparent 100%);
+  mask-image: linear-gradient(100deg, #000 0%, #000 46%, transparent 54%, transparent 100%);
+  -webkit-mask-size: 220% 100%;
+  mask-size: 220% 100%;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  transition: -webkit-mask-position 0.45s steps(14), mask-position 0.45s steps(14);
+}
+
+#s5 .ch4-pack-btn:hover,
+#s5 .ch4-pack-btn.active {
+  color: #fffdf7 !important;
+}
+
+#s5 .ch4-pack-btn.active .ch4-idx {
+  color: var(--gold);
+}
+
+#s5 .ch4-pack-btn:hover::after,
+#s5 .ch4-pack-btn.active::after {
+  -webkit-mask-position: 0% 0;
+  mask-position: 0% 0;
+}
+
+.ch4-pack-delta {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+#s5 .ch4-pack-btn.active .ch4-pack-delta {
+  color: var(--gold);
+}
+
+/* Возвращаем 3 родные луны menuElipse.svg для выбора оттенка */
+#s5 .ch4-moons {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 26px !important;
+  padding-top: 2px;
+}
+
+#s5 .ch4-moon-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 2px;
+  color: var(--ink-muted);
+  transition: color 0.25s ease, transform 0.28s ease;
+}
+
+#s5 .ch4-moon-svg {
+  display: block !important;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  opacity: 0.62;
+  transition: opacity 0.3s ease, transform 0.3s ease, filter 0.3s ease;
+}
+
+#s5 .ch4-moon-btn[data-tone='amber'] .ch4-moon-svg {
+  filter: saturate(1.1) drop-shadow(0 0 8px rgba(236, 196, 128, 0.35));
+}
+
+#s5 .ch4-moon-btn[data-tone='rose'] .ch4-moon-svg {
+  filter: hue-rotate(-36deg) saturate(1.15) drop-shadow(0 0 8px rgba(232, 152, 168, 0.35));
+}
+
+#s5 .ch4-moon-btn[data-tone='twilight'] .ch4-moon-svg {
+  filter: hue-rotate(175deg) saturate(1.25) drop-shadow(0 0 8px rgba(154, 174, 246, 0.35));
+}
+
+#s5 .ch4-moon-btn:hover .ch4-moon-svg,
+#s5 .ch4-moon-btn.active .ch4-moon-svg {
+  opacity: 1;
+  transform: scale(1.14);
+}
+
+#s5 .ch4-moon-btn.active {
+  color: #fffdf7;
+}
+
+#s5 .ch4-moon-lbl {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+}
+
+/* Тонкие архивные строки спецификации */
+#s5 .ch4-spec-list {
+  margin: 0 !important;
+}
+
+#s5 .ch4-spec-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 7px 0 !important;
+  border-top: 1px solid var(--line) !important;
+  font-size: 12.5px !important;
+}
+
+#s5 .ch4-spec-row:last-child {
+  border-bottom: 1px solid var(--line) !important;
+}
+
+#s5 .ch4-spec-row dt {
+  color: var(--ink-faint) !important;
+  font-family: var(--font-body);
+}
+
+#s5 .ch4-spec-row dd {
+  margin: 0;
+  color: var(--ink) !important;
+  font-family: var(--font-body);
+}
+
+/* Нижняя строка: антиква-цена + фирменная светящаяся кнопка «оформить заказ» */
+.ch4-order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 6px;
+}
+
+#s5 .ch4-price-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#s5 .ch4-price-val {
+  font-family: var(--font-serif) !important;
+  font-size: 28px !important;
+  line-height: 1.05;
+  color: #fffaf0 !important;
+}
+
+#s5 .ch4-price-note {
+  font-size: 11.5px !important;
+  color: var(--ink-faint) !important;
+}
+
+#s5 .ch4-order-btn {
+  font-size: 21px !important;
+  padding: 10px 22px 15px !important;
+  white-space: nowrap;
+}
+
+#s5 .ch4-done-modal {
+  background: rgba(14, 12, 10, 0.9) !important;
+  backdrop-filter: blur(18px) !important;
+}
+
+#s5 .ch4-done-inner {
+  padding: 36px 34px;
+  border: 1px solid var(--line);
+  background: rgba(20, 18, 15, 0.94);
+}
+
+/* 9. МОБИЛЬНАЯ АДАПТАЦИЯ (<= 820px) */
+@media (max-width: 820px) {
+  .sn-chapters,
+  .sn-edition,
+  #scroll-rail {
+    display: none !important;
+  }
+
+  #stage {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100dvh !important;
+  }
+
+  #ch0 {
+    top: 76px !important;
+  }
+
+  #stage h1 {
+    top: 100px !important;
+    font-size: clamp(26px, 7.2vw, 36px) !important;
+  }
+
+  #hero-sub {
+    top: 174px !important;
+  }
+
+  #hero-cta {
+    bottom: max(22px, env(safe-area-inset-bottom)) !important;
+    font-size: 18px !important;
+  }
+
+  #s2-info {
+    max-width: none !important;
+  }
+
+  #s2-info .info-body {
+    text-align: center;
+  }
+
+  #s4 .ch3-note {
+    max-width: none !important;
+  }
+
+  #s4 .ch3-note p {
+    text-align: left;
+  }
+
+  #s5.ch4-screen {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 44% 56% !important;
+    padding-top: 64px !important;
+  }
+
+  .ch4-stage-footer {
+    bottom: 8px;
+  }
+
+  #s5 .ch4-drag-cue,
+  #s5 .ch4-bar-sep {
+    display: none;
+  }
+
+  .ch4-sidebar {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 14px 16px max(16px, env(safe-area-inset-bottom));
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .ch4-head .ch-title {
+    font-size: 22px !important;
+  }
+
+  #s5 .ch4-prod-desc,
+  #s5 .ch4-spec-list {
+    display: none !important;
+  }
+
+  #s5 .ch4-pack-list {
+    flex-direction: row !important;
+    gap: 10px !important;
+  }
+
+  #s5 .ch4-pack-btn {
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center !important;
+    font-size: 13.5px !important;
+    padding: 4px 2px 10px !important;
+  }
+
+  #s5 .ch4-pack-btn::after {
+    left: 4px;
+    right: 4px;
+  }
+
+  #s5 .ch4-idx {
+    display: none;
+  }
+
+  #s5 .ch4-moons {
+    justify-content: center !important;
+    gap: 22px !important;
+  }
+
+  #s5 .ch4-moon-svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  #s5 .ch4-price-val {
+    font-size: 22px !important;
+  }
+
+  #s5 .ch4-order-btn {
+    font-size: 18px !important;
+    padding: 8px 16px 13px !important;
+  }
+}

@@ -24,6 +24,16 @@ const doneNumEl = $('ch4-done-num')
 const doneSummaryEl = $('ch4-done-summary')
 const doneCloseBtn = $('ch4-done-close')
 const doneRestartBtn = $('ch4-done-restart')
+const bgWordEl = $('ch4-bg-word')
+const vfClockEl = $('ch4-vf-clock')
+const tkSymbolEl = $('ch4-tk-symbol')
+const tkTimeEl = $('ch4-tk-time')
+const tkOrderEl = $('ch4-tk-order')
+const tkPickupEl = $('ch4-tk-pickup')
+const tkCaptionEl = $('ch4-tk-caption')
+const doneTitleEl = $('ch4-done-title')
+const tkPriceEl = $('ch4-tk-price')
+const saveCardBtn = $('ch4-save-card')
 
 if (s5El && canvasHost) {
   // ===== Константы геометрии (1 в 1 с 3D-закладкой из scene-bookmark.js) =====
@@ -51,28 +61,28 @@ if (s5El && canvasHost) {
   const PACKS = {
     bare: {
       label: 'без упаковки',
-      spec: 'чистая пластина',
+      spec: 'только закладка',
       price: 12900,
-      priceNote: 'только закладка',
-      desc: 'Чистая оптическая пластина «Люмрид» с радужной фаской и золотым ползунком кратности — сразу готова лечь между страницами.',
+      priceNote: '',
+      bgWord: 'пластина', desc: 'чистое оптическое стекло с радужной фаской',
       actionClosed: '',
       actionOpen: ''
     },
     envelope: {
-      label: 'тактильный конверт',
-      spec: 'конверт + кисть',
+      label: 'конверт',
+      spec: 'конверт и кисть',
       price: 13900,
-      priceNote: 'включая конверт и кисть',
-      desc: 'Плотный льняной конверт с тиснением твоего символа, слепой строчкой, глянцевым фольгированием «Береги мгновение» и кистью на латунном гвоздике.',
+      priceNote: '',
+      bgWord: 'конверт', desc: 'льняной конверт со слепой строчкой и кистью',
       actionClosed: 'достать закладку',
       actionOpen: 'убрать в конверт'
     },
     box: {
-      label: 'книжная шкатулка',
-      spec: 'футляр-книга + бархат',
+      label: 'шкатулка',
+      spec: 'футляр-книга',
       price: 15400,
-      priceNote: 'включая шкатулку-футляр',
-      desc: 'Твёрдый переплётный футляр с узором твоего символа и глянцевым тиснением «ЛЮМРИД»: раскрывается как книга, открывая бархатное ложе.',
+      priceNote: '',
+      bgWord: 'шкатулка', desc: 'переплётная шкатулка-книга с бархатным ложем',
       actionClosed: 'открыть шкатулку',
       actionOpen: 'закрыть шкатулку'
     }
@@ -138,7 +148,12 @@ if (s5El && canvasHost) {
     tasselAngle: 0,
     tasselVel: 0,
     prevAzimuth: 0,
-    lastTattooSrc: ''
+    lastTattooSrc: '',
+    inscription: '',
+    lastOrderNum: '0418',
+    lastOrderTime: '14:59:12',
+    ptrX: 0,
+    ptrY: 0
   }
 
   let renderer, scene, camera, controls
@@ -171,56 +186,6 @@ if (s5El && canvasHost) {
   const edgeUniforms = {
     uTime: { value: 0 },
     uTint: { value: new THREE.Color(TONES.amber.bevelTint) }
-  }
-
-  // ===== Управляемый короткий звук открытия/закрытия коробки (без зацикливания) =====
-  let boxAudio = null
-  let boxAudioFadeTimer = 0
-
-  function stopBoxSound() {
-    clearInterval(boxAudioFadeTimer)
-    boxAudioFadeTimer = 0
-    if (boxAudio) {
-      try {
-        boxAudio.pause()
-        boxAudio.currentTime = 0
-      } catch (_) {}
-    }
-  }
-
-  function playBoxSound(isOpening) {
-    stopBoxSound()
-    const sndBtn = document.getElementById('snd')
-    if (sndBtn && !sndBtn.classList.contains('on')) return
-
-    if (!boxAudio) {
-      boxAudio = new Audio('./assets/ui/book-opening-and-closing_f1bskseo.mp3')
-      boxAudio.loop = false
-      boxAudio.preload = 'auto'
-    }
-
-    try {
-      boxAudio.currentTime = isOpening ? 0.02 : 0.14
-      boxAudio.volume = 0.42
-      boxAudio.playbackRate = isOpening ? 1.05 : 1.15
-      boxAudio.play().catch(() => {})
-    } catch (_) {
-      return
-    }
-
-    // Останавливаем звук ровно в момент завершения движения крышки (~520 мс) с плавным затуханием
-    const startMs = performance.now()
-    const holdMs = 340
-    const fadeMs = 200
-    boxAudioFadeTimer = setInterval(() => {
-      const elapsedMs = performance.now() - startMs
-      if (elapsedMs >= holdMs + fadeMs) {
-        stopBoxSound()
-      } else if (elapsedMs > holdMs && boxAudio) {
-        const k = 1 - (elapsedMs - holdMs) / fadeMs
-        boxAudio.volume = Math.max(0, 0.42 * k)
-      }
-    }, 24)
   }
 
   // ===== Вспомогательные функции для геометрии, типографики и SVG-паттерна =====
@@ -349,7 +314,7 @@ if (s5El && canvasHost) {
             .replace(/\swidth\s*=\s*["'][^"']*["']/gi, '')
             .replace(/\sheight\s*=\s*["'][^"']*["']/gi, '')
             .replace(/\spreserveAspectRatio\s*=\s*["'][^"']*["']/gi, '')
-          return `<svg${nextAttrs} width="256" height="256" preserveAspectRatio="xMidYMid meet">`
+          return `<svg${nextAttrs} width="768" height="768" preserveAspectRatio="xMidYMid meet">`
         })
         const blob = new Blob([text], { type: 'image/svg+xml;charset=utf-8' })
         const url = URL.createObjectURL(blob)
@@ -370,13 +335,13 @@ if (s5El && canvasHost) {
       }
       if (!img) return null
 
-      const size = 256
+      const size = 768
       const c = document.createElement('canvas')
       c.width = c.height = size
       const ctx = c.getContext('2d', { willReadFrequently: true })
       const nw = img.naturalWidth || size
       const nh = img.naturalHeight || size
-      const pad = 26
+      const pad = 42
       const sc = Math.min((size - pad * 2) / nw, (size - pad * 2) / nh)
       const dw = nw * sc
       const dh = nh * sc
@@ -1637,28 +1602,20 @@ if (s5El && canvasHost) {
         depthWrite: false
       })
     )
-    scene.add(dustPoints)
+    dustPoints.visible = false
   }
 
   // ===== 5. Комфортное кадрирование камеры (3D-объект не залезает на боковой текст) =====
   function getTargetCamPos() {
-    const aspect = camera
-      ? camera.aspect
-      : window.innerWidth / Math.max(1, window.innerHeight)
-    if (aspect < 0.95) {
-      const targetVisW =
-        state.pack === 'bare' ? 5.2 : state.pack === 'envelope' ? 6.0 : 6.6
-      const zMob =
-        targetVisW /
-        (2 * Math.tan(THREE.MathUtils.degToRad(17)) * Math.max(0.38, aspect))
-      return new THREE.Vector3(0.24, 0.22, Math.min(28, zMob))
-    }
-    const aspectScale = Math.max(1.0, 1.62 / Math.max(0.85, aspect))
-    if (state.pack === 'bare')
-      return new THREE.Vector3(0.4, 0.28, 9.2 * aspectScale)
-    if (state.pack === 'envelope')
-      return new THREE.Vector3(0.32, 0.22, 10.6 * aspectScale)
-    return new THREE.Vector3(0.82, 0.52, 11.4 * aspectScale)
+    const aspect = Math.max(0.45, camera ? camera.aspect : 1.6)
+    const tanHalf = Math.tan(THREE.MathUtils.degToRad(17))
+    const reqW = state.pack === 'bare' ? 5.6 : state.pack === 'envelope' ? 6.6 : 7.4
+    const reqH = state.pack === 'bare' ? 3.5 : state.pack === 'envelope' ? 4.4 : 4.5
+    const zFit = Math.max(reqW / (2 * tanHalf * aspect), reqH / (2 * tanHalf))
+    const zClamped = THREE.MathUtils.clamp(zFit, 7.4, 22)
+    if (state.pack === 'bare') return new THREE.Vector3(0.22, 0.12, zClamped)
+    if (state.pack === 'envelope') return new THREE.Vector3(0.18, 0.08, zClamped)
+    return new THREE.Vector3(0.56, 0.24, zClamped)
   }
 
   function initThree() {
@@ -1715,10 +1672,12 @@ if (s5El && canvasHost) {
     controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = true
     controls.dampingFactor = 0.065
+    controls.enableZoom = false
     controls.enablePan = false
     controls.minDistance = 6.2
     controls.maxDistance = 34
     controls.rotateSpeed = 0.72
+    renderer.domElement.style.touchAction = 'pan-y'
     controls.addEventListener('start', () => {
       state.camAnimating = false
     })
@@ -1765,9 +1724,9 @@ if (s5El && canvasHost) {
     if (priceValEl) priceValEl.textContent = fmtPrice(p.price)
     if (priceNoteEl) priceNoteEl.textContent = p.priceNote
 
+    if (bgWordEl && p.bgWord) bgWordEl.textContent = p.bgWord
     const emo = window.LR && window.LR.emotion
-    if (specEmoRow && specEmoEl) {
-      specEmoRow.hidden = false
+    if (specEmoEl) {
       const parts = []
       if (tat && tat.name) parts.push(`узор «${tat.name.toLowerCase()}»`)
       if (emo && emo.name) parts.push(emo.name.toLowerCase())
@@ -1779,7 +1738,7 @@ if (s5El && canvasHost) {
         inspectBtn.hidden = true
       } else {
         inspectBtn.hidden = false
-        inspectBtn.textContent = state.opened ? p.actionOpen : p.actionClosed
+        const w = inspectBtn.querySelector('.wavy-word') || inspectBtn; w.textContent = state.opened ? p.actionOpen : p.actionClosed
       }
     }
   }
@@ -1794,7 +1753,6 @@ if (s5El && canvasHost) {
 
   function setPack(packKey) {
     if (!PACKS[packKey]) return
-    stopBoxSound()
     state.pack = packKey
     state.opened = false
     state.openBlend = 0
@@ -1808,7 +1766,6 @@ if (s5El && canvasHost) {
 
     applyPackVisibility()
     syncUI()
-    if (state.active && window.SFX) window.SFX.play('turn', 0.42, 1.05)
   }
 
   function setTone(toneKey) {
@@ -1840,18 +1797,12 @@ if (s5El && canvasHost) {
     redrawEnvelopeTextures()
     redrawBoxTextures()
     syncUI()
-    if (state.active && window.SFX) window.SFX.play('hover', 0.36, 0.96)
   }
 
   function toggleOpen() {
     if (state.pack === 'bare') return
     state.opened = !state.opened
     syncUI()
-    if (state.pack === 'box') {
-      playBoxSound(state.opened)
-    } else if (window.SFX) {
-      window.SFX.play('turn', 0.46, state.opened ? 1.08 : 0.94)
-    }
   }
 
   packBtns.forEach((b) =>
@@ -1873,24 +1824,81 @@ if (s5El && canvasHost) {
     if (dist < 6) toggleOpen()
   })
 
-  function openDoneModal() {
+  // Лёгкий параллакс фонового слова за 3D-объектом
+  window.addEventListener('pointermove', (e) => {
+    if (!state.active || !bgWordEl) return
+    const nx = (e.clientX / window.innerWidth - 0.5) * 2
+    const ny = (e.clientY / window.innerHeight - 0.5) * 2
+    bgWordEl.style.setProperty('--bg-px', `${(-nx * 24).toFixed(1)}px`)
+    bgWordEl.style.setProperty('--bg-py', `${(-ny * 14).toFixed(1)}px`)
+  })
+
+  function formatShortClock(sec) {
+    const h = Math.floor(sec / 3600) % 24
+    const m = Math.floor((sec % 3600) / 60)
+    const s = Math.floor(sec % 60)
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+  }
+
+  function formatRussianDate() {
+    const months = [
+      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+    ]
+    const d = new Date()
+    return `${d.getDate()} ${months[d.getMonth()]}`
+  }
+
+  // Генерируем идеально чёткую 768px графику символа для гигантского постера-билета
+  const ticketEl = $('ch4-ticket')
+
+  async function syncTicketSymbolGraphic() {
+    const tat = getCurrentTattoo()
+    if (!patternMaskCanvas || state.lastTattooSrc !== tat.src) {
+      await syncTattooPattern(true)
+    }
+    if (tkSymbolEl && patternMaskCanvas) {
+      const crisp = makeTintedCanvas(patternMaskCanvas, '#f6ebd4')
+      tkSymbolEl.src = crisp.toDataURL('image/png')
+    } else if (tkSymbolEl && tat && tat.src) {
+      tkSymbolEl.src = tat.src
+    }
+  }
+
+  // Лёгкий 3D-наклон билета за курсором
+  if (doneModal && ticketEl) {
+    doneModal.addEventListener('pointermove', (e) => {
+      if (!doneModal.classList.contains('show')) return
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2
+      ticketEl.style.setProperty('--tk-ry', `${(nx * 6).toFixed(2)}deg`)
+      ticketEl.style.setProperty('--tk-rx', `${(-ny * 5).toFixed(2)}deg`)
+    })
+  }
+
+  async function openDoneModal() {
     const num = String(Math.floor(310 + Math.random() * 680)).padStart(4, '0')
+    state.lastOrderNum = num
+
     const p = PACKS[state.pack]
     const t = TONES[state.tone]
     const tat = getCurrentTattoo()
     const emo = window.LR && window.LR.emotion
-    const extra = []
-    if (state.pack !== 'bare' && tat && tat.name)
-      extra.push(`тиснение «${tat.name.toLowerCase()}»`)
-    if (emo && emo.name) extra.push(`след «${emo.name.toLowerCase()}»`)
 
-    if (doneNumEl) doneNumEl.textContent = `экземпляр № ${num}`
-    if (doneSummaryEl) {
-      doneSummaryEl.textContent = `Закладка «Люмрид» · ${p.label} · оттенок «${t.label}»${extra.length ? ' · ' + extra.join(' · ') : ''} · ${fmtPrice(p.price)}`
+    if (ticketEl) {
+      ticketEl.style.setProperty('--tk-emo', (emo && emo.color) || t.accentLight || '#e5be80')
     }
+
+    if (doneNumEl) doneNumEl.textContent = `№ ${num}`
+    if (tkPickupEl) tkPickupEl.textContent = 'ежедневно · 11:00–21:00'
+    if (tkOrderEl) tkOrderEl.textContent = `${p.label} · ${t.label}`
+    if (tkPriceEl) tkPriceEl.textContent = fmtPrice(p.price)
+    if (tkCaptionEl) tkCaptionEl.textContent = (tat && tat.name ? tat.name : 'бабочка').toLowerCase()
+
+    await syncTicketSymbolGraphic()
+
     doneModal.classList.add('show')
     doneModal.setAttribute('aria-hidden', 'false')
-    if (window.SFX) window.SFX.play('click', 0.72)
   }
 
   function closeDoneModal() {
@@ -1898,9 +1906,185 @@ if (s5El && canvasHost) {
     doneModal.setAttribute('aria-hidden', 'true')
   }
 
+  // Экспорт точного галерейного постер-билета (тёмная основа + гигантский символ навылет + кремовый корешок с вырезами)
+  function downloadExLibrisCard() {
+    const p = PACKS[state.pack]
+    const t = TONES[state.tone]
+    const tat = getCurrentTattoo()
+    const emo = window.LR && window.LR.emotion
+    const glowHex = (emo && emo.color) || t.accentLight || '#e5be80'
+
+    const W = 1560, H = 680, stubX = 1316, notchR = 28
+    const c = document.createElement('canvas')
+    c.width = W; c.height = H
+    const ctx = c.getContext('2d')
+
+    ctx.save()
+    ctx.beginPath()
+    ctx.moveTo(0, 0)
+    ctx.lineTo(stubX - notchR, 0)
+    ctx.arc(stubX, 0, notchR, Math.PI, 0, true)
+    ctx.lineTo(W, 0)
+    ctx.lineTo(W, H)
+    ctx.lineTo(stubX + notchR, H)
+    ctx.arc(stubX, H, notchR, 0, Math.PI, true)
+    ctx.lineTo(0, H)
+    ctx.closePath()
+    ctx.clip()
+
+    // 1. Тёмная бархатная основа основного поля
+    const mainBg = ctx.createRadialGradient(stubX * 0.74, H * 0.5, 40, stubX * 0.74, H * 0.5, 860)
+    mainBg.addColorStop(0, '#272019')
+    mainBg.addColorStop(0.58, '#161310')
+    mainBg.addColorStop(1, '#110f0d')
+    ctx.fillStyle = mainBg
+    ctx.fillRect(0, 0, stubX, H)
+
+    // Мягкий цветной ореол за гигантским символом
+    ctx.save()
+    ctx.globalAlpha = 0.28
+    const aura = ctx.createRadialGradient(stubX - 240, H * 0.5, 10, stubX - 240, H * 0.5, 340)
+    aura.addColorStop(0, glowHex)
+    aura.addColorStop(1, 'rgba(0,0,0,0)')
+    ctx.fillStyle = aura
+    ctx.fillRect(0, 0, stubX, H)
+    ctx.restore()
+
+    // Тонкое орбитальное кольцо
+    ctx.strokeStyle = 'rgba(244, 224, 186, 0.18)'
+    ctx.lineWidth = 1.6
+    ctx.beginPath()
+    ctx.arc(stubX - 280, H * 0.5, 250, 0, Math.PI * 2)
+    ctx.stroke()
+
+    // ГИГАНТСКИЙ символ навылет на правую половину билета
+    if (patternMaskCanvas) {
+      const crisp = makeTintedCanvas(patternMaskCanvas, '#f6ebd4')
+      ctx.save()
+      ctx.translate(stubX - 245, H * 0.5)
+      ctx.rotate(-0.085)
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'
+      ctx.shadowBlur = 42
+      const artSize = 710
+      ctx.drawImage(crisp, -artSize / 2, -artSize / 2, artSize, artSize)
+      ctx.restore()
+    }
+
+    // Бесшовное мягкое затемнение слева на всю площадь билета
+    const scrim = ctx.createLinearGradient(0, 0, stubX, 0)
+    scrim.addColorStop(0, 'rgba(15, 13, 11, 0.88)')
+    scrim.addColorStop(0.42, 'rgba(15, 13, 11, 0.54)')
+    scrim.addColorStop(0.68, 'rgba(15, 13, 11, 0.1)')
+    scrim.addColorStop(1, 'rgba(15, 13, 11, 0)')
+    ctx.fillStyle = scrim
+    ctx.fillRect(0, 0, stubX, H)
+
+    // Тонкая внутренняя рамка
+    ctx.strokeStyle = 'rgba(242, 224, 188, 0.16)'
+    ctx.lineWidth = 1.6
+    ctx.strokeRect(20, 20, stubX - 38, H - 40)
+
+    // Светлая типографика слева — приглашение в лавку Люмрид
+    ctx.fillStyle = 'rgba(232, 206, 158, 0.8)'
+    ctx.font = '500 18px "Akzidenz-Grotesk Pro", sans-serif'
+    ctx.fillText('ЛАВКА ЛЮМРИД · ПОЛУЧЕНИЕ ЗАКЛАДКИ', 68, 74)
+
+    ctx.fillStyle = '#fcf7ee'
+    ctx.font = '700 72px "Monch Antiqua Bold", Georgia, serif'
+    ctx.fillText('Ваш билет в лавку', 68, 166)
+
+    ctx.fillStyle = 'rgba(242, 232, 214, 0.8)'
+    ctx.font = '400 23px "Akzidenz-Grotesk Pro", sans-serif'
+    ctx.fillText('Экземпляр забронирован онлайн. Покажите этот билет', 68, 214)
+    ctx.fillText('в лавке Люмрид, чтобы забрать вашу закладку.', 68, 246)
+
+    // Волнистая линия в светло-золотом тоне
+    ctx.strokeStyle = 'rgba(238, 214, 168, 0.78)'
+    ctx.lineWidth = 2.6
+    ctx.beginPath()
+    ctx.moveTo(68, 292)
+    ctx.bezierCurveTo(124, 274, 166, 310, 222, 292)
+    ctx.bezierCurveTo(266, 278, 298, 302, 336, 290)
+    ctx.stroke()
+
+    const rows = [
+      ['выдача', 'ежедневно · 11:00–21:00', false],
+      ['заказ', `${p.label} · ${t.label}`, false],
+      ['узор', (tat && tat.name ? tat.name : 'бабочка').toLowerCase(), true],
+      ['оплачено', fmtPrice(p.price), 'price']
+    ]
+    rows.forEach(([k, v, style], idx) => {
+      const y = 390 + idx * 62
+      ctx.fillStyle = 'rgba(235, 224, 206, 0.56)'
+      ctx.font = '400 22px "Akzidenz-Grotesk Pro", sans-serif'
+      ctx.textAlign = 'left'
+      ctx.fillText(k, 68, y)
+
+      ctx.textAlign = 'right'
+      if (style === 'price') {
+        ctx.fillStyle = '#fffdf7'
+        ctx.font = '700 36px "Monch Antiqua Bold", Georgia, serif'
+      } else if (style === true) {
+        ctx.fillStyle = '#f3dfba'
+        ctx.font = 'italic 30px "Cormorant Garamond", Georgia, serif'
+      } else {
+        ctx.fillStyle = '#faf4e8'
+        ctx.font = '500 24px "Akzidenz-Grotesk Pro", sans-serif'
+      }
+      ctx.fillText(v, 640, y)
+
+      if (style !== 'price') {
+        ctx.strokeStyle = 'rgba(242, 224, 188, 0.16)'
+        ctx.lineWidth = 1.4
+        ctx.beginPath(); ctx.moveTo(68, y + 18); ctx.lineTo(640, y + 18); ctx.stroke()
+      }
+    })
+    ctx.textAlign = 'left'
+
+    // 2. Контрастный кремовый отрывной корешок справа
+    const stubBg = ctx.createLinearGradient(stubX, 0, W, H)
+    stubBg.addColorStop(0, '#f7f0e2')
+    stubBg.addColorStop(1, '#eae0ca')
+    ctx.fillStyle = stubBg
+    ctx.fillRect(stubX, 0, W - stubX, H)
+
+    ctx.save()
+    ctx.setLineDash([10, 10])
+    ctx.strokeStyle = 'rgba(20, 16, 12, 0.42)'
+    ctx.lineWidth = 2.5
+    ctx.beginPath(); ctx.moveTo(stubX, notchR + 8); ctx.lineTo(stubX, H - notchR - 8); ctx.stroke()
+    ctx.restore()
+
+    if (iconStampImg) drawStampIcon(ctx, stubX + (W - stubX) / 2, 76, 48, '#1a140e')
+
+    ctx.save()
+    ctx.translate(stubX + 46, H - 56)
+    ctx.rotate(-Math.PI / 2)
+    ctx.fillStyle = 'rgba(40, 30, 20, 0.76)'
+    ctx.font = '500 18px "Akzidenz-Grotesk Pro", sans-serif'
+    ctx.fillText(`ВХОД В ЛАВКУ    № ${state.lastOrderNum}`, 0, 0)
+    ctx.restore()
+
+    const bars = [6, 3, 9, 3, 4, 10, 3, 6, 3, 8, 4, 3, 10, 4, 3, 7, 4, 10, 3, 6, 3, 9, 4, 3, 8, 4, 10, 3, 7, 4]
+    let by = 140
+    ctx.fillStyle = '#16120e'
+    for (let i = 0; i < bars.length && by < H - 46; i++) {
+      ctx.fillRect(stubX + 98, by, 92, bars[i])
+      by += bars[i] + (i % 3 === 0 ? 7 : 5)
+    }
+
+    ctx.restore()
+
+    const a = document.createElement('a')
+    a.download = `lumread-ticket-${state.lastOrderNum}.png`
+    a.href = c.toDataURL('image/png')
+    a.click()
+  }
+
   if (orderBtn) orderBtn.addEventListener('click', openDoneModal)
   if (doneCloseBtn) doneCloseBtn.addEventListener('click', closeDoneModal)
   if (doneRestartBtn) doneRestartBtn.addEventListener('click', closeDoneModal)
+  if (saveCardBtn) saveCardBtn.addEventListener('click', downloadExLibrisCard)
 
   function handleResize() {
     if (!renderer || !camera) return
@@ -1932,16 +2116,15 @@ if (s5El && canvasHost) {
     if (elapsed - lastDisplayT > 0.05) {
       lastDisplayT = elapsed
       updateBookmarkDisplay(elapsed)
+      if (vfClockEl) vfClockEl.textContent = formatShortClock(state.realTimeSec)
     }
-
-    const mobLiftY = window.innerWidth <= 820 ? 0.32 : 0
-    showcaseRoot.position.y = mobLiftY + Math.sin(elapsed * 0.95) * 0.04
 
     const targetOpen = state.opened ? 1 : 0
     state.openBlend += (targetOpen - state.openBlend) * Math.min(1, dt * 5.2)
     const eOpen = state.openBlend * state.openBlend * (3 - 2 * state.openBlend)
 
-    showcaseRoot.position.y = Math.sin(elapsed * 0.95) * 0.04
+    const stageLift = state.pack === 'envelope' ? 0.22 : 0.1
+    showcaseRoot.position.y = stageLift + Math.sin(elapsed * 0.95) * 0.03
     showcaseRoot.rotation.z =
       (state.pack === 'envelope'
         ? -0.05
@@ -2028,7 +2211,6 @@ if (s5El && canvasHost) {
         syncUI()
         applyPackVisibility()
       } else {
-        stopBoxSound()
         closeDoneModal()
       }
     }

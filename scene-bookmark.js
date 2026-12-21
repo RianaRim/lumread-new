@@ -14,48 +14,44 @@ const ZOOM_MIN = 1.0
 const ZOOM_MAX = 2.5
 
 const DEFAULT_NOTE_HTML =
-  'закладка, которая запускает<br>второй отсчёт. Для историй,<br>что оставят след в твоей.'
+  'Замедляет время и увеличивает строки под стеклом.'
 
 const HOTSPOT_ZONES = [
   {
     id: '01',
     title: 'Два хода времени',
-    description:
-      'Пока страница под стеклом, время в книге идёт в обычном ритме, а реальное замедляется в десять раз — до X0.10.',
+    description: 'Внешнее время замедляется до X0.10, пока ты читаешь.',
     localPoint: new THREE.Vector3(-0.78, 0.56, 0.064),
-    camOffset: new THREE.Vector3(-0.38, 0.52, 3.25),
+    camOffset: new THREE.Vector3(-0.38, 0.52, 3.45),
     lookOffset: new THREE.Vector3(-0.35, 0.24, 0.0)
   },
   {
     id: '02',
-    title: 'Оптическая матрица',
-    description:
-      'Прозрачное стекло работает как лупа и увеличивает шрифт от 1× до 2.5×. Кратность меняется золотым ползунком на правом краю.',
+    title: 'Оптическая линза',
+    description: 'Увеличивает шрифт от 1× до 2.5× ползунком справа.',
     localPoint: new THREE.Vector3(-0.22, -0.26, 0.064),
-    camOffset: new THREE.Vector3(-0.18, -0.14, 3.35),
+    camOffset: new THREE.Vector3(-0.18, -0.14, 3.55),
     lookOffset: new THREE.Vector3(-0.12, -0.18, 0.0)
   },
   {
     id: '03',
     title: 'Голографическая фаска',
-    description:
-      'Скошенный край преломляет свет, а после прочтения окрашивается в оттенок эмоции, которую закладка считала с читателя.',
+    description: 'Окрашивается в оттенок пережитой эмоции.',
     localPoint: new THREE.Vector3(1.94, 0.8, 0.02),
-    camOffset: new THREE.Vector3(2.35, 0.46, 2.95),
+    camOffset: new THREE.Vector3(2.35, 0.46, 3.15),
     lookOffset: new THREE.Vector3(1.25, 0.1, 0.0)
   },
   {
     id: '04',
-    title: 'Биометрический сенсор',
-    description:
-      'Отпечаток привязывает закладку к владельцу. Зажми сенсор внизу справа, чтобы зафиксировать личность и перейти к чтению.',
+    title: 'Сенсор отпечатка',
+    description: 'Зажми сенсор справа внизу, чтобы привязать закладку.',
     localPoint: new THREE.Vector3(1.58, -0.58, 0.064),
-    camOffset: new THREE.Vector3(1.65, -0.45, 3.05),
+    camOffset: new THREE.Vector3(1.65, -0.45, 3.25),
     lookOffset: new THREE.Vector3(1.05, -0.35, 0.0)
   }
 ]
 
-const DEFAULT_CAM_POS = new THREE.Vector3(0.45, 0.22, 5.15)
+const DEFAULT_CAM_POS = new THREE.Vector3(0.34, 0.16, 5.8)
 function getCamDistanceScale() {
   const aspect = camera
     ? camera.aspect
@@ -72,7 +68,7 @@ function getResponsiveDefaultCamPos() {
   )
 }
 const DEFAULT_CAM_TARGET = new THREE.Vector3(0, 0, 0)
-const PAGE_ACTIVE_POS = new THREE.Vector3(-0.12, -0.34, -0.2)
+const PAGE_ACTIVE_POS = new THREE.Vector3(-0.10, -0.18, -0.2)
 
 const state = {
   realTimeSec: 14 * 3600 + 59 * 60 + 12.61,
@@ -187,12 +183,12 @@ function init() {
   controls.enableDamping = true
   controls.dampingFactor = 0.065
   controls.rotateSpeed = 0.82
-  controls.zoomSpeed = 0.85
-  controls.panSpeed = 0.7
+  controls.enableZoom = false
+  controls.enablePan = false
   controls.minDistance = 1.45
   controls.maxDistance = 20
   controls.target.copy(DEFAULT_CAM_TARGET)
-  renderer.domElement.style.touchAction = 'none'
+  renderer.domElement.style.touchAction = 'pan-y'
 
   controls.addEventListener('start', () => {
     state.cameraAnimating = false
@@ -1346,7 +1342,7 @@ function updateFrame(dt, elapsed) {
   const cw = container.clientWidth || window.innerWidth
   const ch = container.clientHeight || window.innerHeight
   let cxv = cw / 2
-  let cyv = cw <= 820 ? ch * 0.44 : ch * 0.54
+  let cyv = cw <= 860 ? ch * 0.42 : ch * 0.43
 
   if (LR && LR.m < 1) {
     const e = LR.m * LR.m * (3 - 2 * LR.m)
@@ -1367,7 +1363,7 @@ function updateFrame(dt, elapsed) {
     )
     rollNow = THREE.MathUtils.degToRad(LR.lens.tilt) * (1 - e)
     cxv = THREE.MathUtils.lerp(LR.lens.cx, cw / 2, e)
-    cyv = THREE.MathUtils.lerp(LR.lens.cy, ch * 0.54, e)
+    cyv = THREE.MathUtils.lerp(LR.lens.cy, ch * 0.43, e)
   } else if (!state.isDraggingPage && !state.isDraggingSlider) {
     controls.enabled = true
   }
