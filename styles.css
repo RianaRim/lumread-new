@@ -15,7 +15,8 @@
 
 @font-face {
   font-family: 'Noto Serif Display';
-  src: url('./assets/fonts/noto-serif-display-cyrillic-normal.woff2') format('woff2');
+  src: url('./assets/fonts/noto-serif-display-cyrillic-normal.woff2')
+    format('woff2');
   font-weight: 100 900;
   font-stretch: 62.5% 100%;
   font-display: swap;
@@ -24,7 +25,8 @@
 
 @font-face {
   font-family: 'Noto Serif Display';
-  src: url('./assets/fonts/noto-serif-display-latin-normal.woff2') format('woff2');
+  src: url('./assets/fonts/noto-serif-display-latin-normal.woff2')
+    format('woff2');
   font-weight: 100 900;
   font-stretch: 62.5% 100%;
   font-display: swap;
@@ -33,7 +35,8 @@
 
 @font-face {
   font-family: 'Noto Serif Display';
-  src: url('./assets/fonts/noto-serif-display-cyrillic-italic.woff2') format('woff2');
+  src: url('./assets/fonts/noto-serif-display-cyrillic-italic.woff2')
+    format('woff2');
   font-style: italic;
   font-weight: 100 900;
   font-stretch: 62.5% 100%;
@@ -43,7 +46,8 @@
 
 @font-face {
   font-family: 'Noto Serif Display';
-  src: url('./assets/fonts/noto-serif-display-latin-italic.woff2') format('woff2');
+  src: url('./assets/fonts/noto-serif-display-latin-italic.woff2')
+    format('woff2');
   font-style: italic;
   font-weight: 100 900;
   font-stretch: 62.5% 100%;
@@ -52,10 +56,10 @@
 }
 
 :root {
-  --ink-day: #14212a;    /* чернила: слова днём */
-  --ink-night: #eef0e4;  /* они же ночью */
-  --marker: #f6e64b;     /* маркер: им отмечено всё, на что можно решиться */
-  --leaf: #dfe6e1;       /* лист: лавка и оглавление */
+  --ink-day: #14212a; /* чернила: слова днём */
+  --ink-night: #eef0e4; /* они же ночью */
+  --marker: #f6e64b; /* маркер: им отмечено всё, на что можно решиться */
+  --leaf: #dfe6e1; /* лист: лавка и оглавление */
   --night: #0b1118;
   --ink: var(--ink-day);
   --title: 'Noto Serif Display', 'Monch Antiqua', Georgia, serif;
@@ -68,11 +72,15 @@
   --swipe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 60' preserveAspectRatio='none'%3E%3Cpath fill='%23f6e64b' d='M4 9L58 5 131 8 214 4 296 7 299 21 295 33 298 52 233 55 150 52 74 57 6 53 2 40 5 26Z'/%3E%3Cpath fill='%23e9d62c' opacity='.5' d='M282 6L296 7 299 21 295 33 298 52 284 54 287 30Z'/%3E%3C/svg%3E");
 }
 
-body:is([data-ch='2'], [data-ch='3']) { --ink: var(--ink-night); }
+body:is([data-ch='2'], [data-ch='3']) {
+  --ink: var(--ink-night);
+}
 
 *,
 *::before,
-*::after { box-sizing: border-box; }
+*::after {
+  box-sizing: border-box;
+}
 
 html {
   overflow-x: clip;
@@ -100,9 +108,15 @@ button {
   cursor: pointer;
 }
 
-a { color: inherit; }
+a {
+  color: inherit;
+}
 
-:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; border-radius: 2px; }
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+  border-radius: 2px;
+}
 
 /* ================= ЛЕНТА ПРОКРУТКИ ================= */
 #story {
@@ -125,13 +139,33 @@ a { color: inherit; }
 /* ================= НЕБО: КАРТИНЫ ПОД ГЛАВАМИ =================
    Все работы из открытой коллекции Смитсоновского музея американского искусства, CC0. Подписи в assets/paint/README.txt. */
 #sky,
-.sky-l { position: absolute; inset: 0; }
-.sky-l { background: center / cover no-repeat; }
-.is-morning { background-image: url('./assets/paint/morning.webp'); background-position: 50% 78%; }
-.is-mist { background-image: url('./assets/paint/mist.webp'); }
-.is-night { background-image: url('./assets/paint/night.webp'); background-position: 50% 12%; filter: brightness(0.62); }
-.is-dawn { background-image: url('./assets/paint/dawn.webp'); background-position: 50% 30%; filter: brightness(0.74) saturate(1.45); }
-.is-shop { background: var(--leaf); }
+.sky-l {
+  position: absolute;
+  inset: 0;
+}
+.sky-l {
+  background: center / cover no-repeat;
+}
+.is-morning {
+  background-image: url('./assets/paint/morning.webp');
+  background-position: 50% 78%;
+}
+.is-mist {
+  background-image: url('./assets/paint/mist.webp');
+}
+.is-night {
+  background-image: url('./assets/paint/night.webp');
+  background-position: 50% 12%;
+  filter: brightness(0.62);
+}
+.is-dawn {
+  background-image: url('./assets/paint/dawn.webp');
+  background-position: 50% 30%;
+  filter: brightness(0.74) saturate(1.45);
+}
+.is-shop {
+  background: var(--leaf);
+}
 
 /* ================= ОБЩЕЕ: ВОЛНА ПОД СЛОВОМ И МАЗОК МАРКЕРА ================= */
 .wavy-word {
@@ -155,8 +189,19 @@ a { color: inherit; }
   pointer-events: none;
 }
 
-button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-selected) > .wavy-word::after,
-:is(.cm-item:hover, .cm-item.is-current) .wavy-word::after { clip-path: inset(0); }
+button:is(
+    :hover,
+    :focus-visible,
+    .active,
+    .is-current,
+    .is-on,
+    .is-lifted,
+    .is-selected
+  )
+  > .wavy-word::after,
+:is(.cm-item:hover, .cm-item.is-current) .wavy-word::after {
+  clip-path: inset(0);
+}
 
 .marked {
   position: relative;
@@ -190,8 +235,13 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   clip-path: inset(0 100% 0 0);
   transition: clip-path 0.38s cubic-bezier(0.3, 0, 0.2, 1);
 }
-.marked:is(:hover, :focus-visible)::after { clip-path: inset(0); }
-.marked:disabled { opacity: 0.35; pointer-events: none; }
+.marked:is(:hover, :focus-visible)::after {
+  clip-path: inset(0);
+}
+.marked:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
 
 .arr-ico {
   display: block;
@@ -201,7 +251,9 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   -webkit-mask: var(--arr) center / contain no-repeat;
   mask: var(--arr) center / contain no-repeat;
 }
-.arr-ico.left { transform: scaleX(-1); }
+.arr-ico.left {
+  transform: scaleX(-1);
+}
 
 /* ================= НАВИГАЦИЯ ================= */
 #site-nav {
@@ -221,13 +273,22 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   transition: color 0.6s ease;
 }
 
-#site-nav > * { pointer-events: auto; }
+#site-nav > * {
+  pointer-events: auto;
+}
 
-.sn-brand { font-family: 'Monch Antiqua Bold', var(--text-face); }
+.sn-brand {
+  font-family: 'Monch Antiqua Bold', var(--text-face);
+}
 
-.sn-menu { display: flex; gap: clamp(14px, 1.5vw, 26px); }
+.sn-menu {
+  display: flex;
+  gap: clamp(14px, 1.5vw, 26px);
+}
 
-.sn-word { display: flex; }
+.sn-word {
+  display: flex;
+}
 
 .sn-more {
   display: grid;
@@ -242,7 +303,9 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   white-space: nowrap;
   visibility: hidden;
   opacity: 0;
-  transition: opacity 0.35s ease, visibility 0s 0.4s;
+  transition:
+    opacity 0.35s ease,
+    visibility 0s 0.4s;
 }
 
 .sn-more-in button {
@@ -254,14 +317,34 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   transform: translateX(-0.9em);
   transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.sn-more-in button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+.sn-more-in button:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
 
-.sn-word:is(:hover, :focus-within) .sn-more { grid-template-columns: 1fr; }
-.sn-word:is(:hover, :focus-within) .sn-more-in { opacity: 1; visibility: visible; transition: opacity 0.4s ease 0.08s, visibility 0s; }
-.sn-word:is(:hover, :focus-within) .sn-more-in button { transform: none; }
-.sn-menu:hover .sn-word:not(:hover) .sn-link { opacity: 0.5; }
+.sn-word:is(:hover, :focus-within) .sn-more {
+  grid-template-columns: 1fr;
+}
+.sn-word:is(:hover, :focus-within) .sn-more-in {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.4s ease 0.08s,
+    visibility 0s;
+}
+.sn-word:is(:hover, :focus-within) .sn-more-in button {
+  transform: none;
+}
+.sn-menu:hover .sn-word:not(:hover) .sn-link {
+  opacity: 0.5;
+}
 
-.sn-link { position: relative; z-index: 0; transition: opacity 0.3s ease; }
+.sn-link {
+  position: relative;
+  z-index: 0;
+  transition: opacity 0.3s ease;
+}
 .sn-link::before {
   content: '';
   position: absolute;
@@ -271,8 +354,12 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   clip-path: inset(0 100% 0 0);
   transition: clip-path 0.5s cubic-bezier(0.3, 0, 0.2, 1);
 }
-.sn-word.is-current .sn-link { color: var(--ink-day); }
-.sn-word.is-current .sn-link::before { clip-path: inset(0); }
+.sn-word.is-current .sn-link {
+  color: var(--ink-day);
+}
+.sn-word.is-current .sn-link::before {
+  clip-path: inset(0);
+}
 
 /* Подпись: логотип с песком */
 #menu-orb {
@@ -284,9 +371,16 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   transform: rotate(2.5deg);
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
-#menu-orb:is(:hover, [aria-expanded='true']) { transform: rotate(-4deg) scale(1.06); }
-.eng-sign path { stroke-width: 13; }
-.eng-sign .sand-fill { fill: currentColor; stroke-width: 3; }
+#menu-orb:is(:hover, [aria-expanded='true']) {
+  transform: rotate(-4deg) scale(1.06);
+}
+.eng-sign path {
+  stroke-width: 13;
+}
+.eng-sign .sand-fill {
+  fill: currentColor;
+  stroke-width: 3;
+}
 
 /* Полноэкранное редакционное меню-занавес с живым превью глав */
 #chapter-menu {
@@ -306,7 +400,6 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   --ink: var(--ink-day);
   color: var(--ink-day);
 }
-
 
 #chapter-menu.open {
   pointer-events: auto;
@@ -334,9 +427,14 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   justify-content: space-between;
 }
 
-.cm-brand-mark { font-family: 'Monch Antiqua Bold', var(--text-face); font-size: 26px; }
+.cm-brand-mark {
+  font-family: 'Monch Antiqua Bold', var(--text-face);
+  font-size: 26px;
+}
 
-.cm-close { font-size: 20px; }
+.cm-close {
+  font-size: 20px;
+}
 
 .cm-grid {
   flex: 1 1 auto;
@@ -366,7 +464,10 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   gap: clamp(14px, 2vw, 28px);
   color: var(--ink);
   text-align: left;
-  transition: opacity 0.34s ease, color 0.3s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.34s ease,
+    color 0.3s ease,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Эффект прожектора: при наведении на один пункт остальные мягко приглушаются */
@@ -411,7 +512,9 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   font-size: clamp(20px, 2vw, 32px);
   opacity: 0;
   transform: translateX(-10px);
-  transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.35s ease,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   white-space: nowrap;
 }
 
@@ -441,11 +544,15 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   color: var(--cm-tint);
   opacity: 0;
   transform: rotate(calc(var(--lean, 1) * 5deg)) translateY(14px);
-  transition: opacity 0.22s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.22s ease,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
-.cm-scene:nth-child(even) { --lean: -1; }
+.cm-scene:nth-child(even) {
+  --lean: -1;
+}
 
 .cm-scene.is-on {
   opacity: 1;
@@ -465,44 +572,91 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   stroke-linejoin: round;
 }
 
-.eng .fr { stroke-width: 8; }
-.eng .thin { stroke-width: 3.4; }
-.eng .hair { stroke-width: 2.4; }
-.eng .hatch { stroke-width: 2.8; }
-.eng .fill { fill: currentColor; stroke-width: 2; }
-.eng .mask { fill: var(--leaf); stroke: none; }
-.eng .nick { stroke: var(--leaf); stroke-width: 2.8; }
-.eng .stitch { stroke-width: 2.6; }
-.eng .print { stroke-width: 3.6; }
+.eng .fr {
+  stroke-width: 8;
+}
+.eng .thin {
+  stroke-width: 3.4;
+}
+.eng .hair {
+  stroke-width: 2.4;
+}
+.eng .hatch {
+  stroke-width: 2.8;
+}
+.eng .fill {
+  fill: currentColor;
+  stroke-width: 2;
+}
+.eng .mask {
+  fill: var(--leaf);
+  stroke: none;
+}
+.eng .nick {
+  stroke: var(--leaf);
+  stroke-width: 2.8;
+}
+.eng .stitch {
+  stroke-width: 2.6;
+}
+.eng .print {
+  stroke-width: 3.6;
+}
 
 /* Линия «дышит», как в покадровой анимации: три кадра одного рисунка */
 @keyframes inkBoil {
-  0%, 33% { filter: url(#ink-1); }
-  34%, 66% { filter: url(#ink-2); }
-  67%, 100% { filter: url(#ink-3); }
+  0%,
+  33% {
+    filter: url(#ink-1);
+  }
+  34%,
+  66% {
+    filter: url(#ink-2);
+  }
+  67%,
+  100% {
+    filter: url(#ink-3);
+  }
 }
 
 /* Рисунок появляется под пером, штрих за штрихом */
 @keyframes penDraw {
-  from { stroke-dashoffset: 1; opacity: 0; }
-  12% { opacity: 1; }
-  to { stroke-dashoffset: 0; opacity: 1; }
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
 }
 
-@keyframes inkFade { from { opacity: 0; } }
+@keyframes inkFade {
+  from {
+    opacity: 0;
+  }
+}
 
-#chapter-menu.open .cm-scene.is-on .ink { animation: inkBoil 0.66s step-end infinite; }
+#chapter-menu.open .cm-scene.is-on .ink {
+  animation: inkBoil 0.66s step-end infinite;
+}
 
 #chapter-menu.open .cm-scene.is-on :is(.ln, .hatch):not(.stitch) {
   stroke-dasharray: 1 1;
-  animation: penDraw 0.62s cubic-bezier(0.5, 0, 0.3, 1) calc(var(--i) * 0.075s) both;
+  animation: penDraw 0.62s cubic-bezier(0.5, 0, 0.3, 1) calc(var(--i) * 0.075s)
+    both;
 }
 
 #chapter-menu.open .cm-scene.is-on :is(.fill, .nick, .stitch, .print, .mask) {
   animation: inkFade 0.4s steps(4) calc(0.2s + var(--i, 5) * 0.075s) both;
 }
 
-.eng .stitch { stroke-dasharray: 0.022 0.018; }
+.eng .stitch {
+  stroke-dasharray: 0.022 0.018;
+}
 
 /* Маленькое действие на каждой карточке. Движение рывками, на 6–8 кадров в секунду */
 .eng .sand {
@@ -510,28 +664,91 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   stroke-dasharray: 2 13 5 11 1 9;
   animation: sandFall 1.1s steps(8) infinite;
 }
-@keyframes sandFall { to { stroke-dashoffset: -41; } }
-
-.eng .slide-lens { animation: lensSlide 5.6s steps(34) infinite alternate; }
-@keyframes lensSlide { from { transform: translateY(-34px); } to { transform: translateY(58px); } }
-
-.eng .leaf { transform-origin: 155px 486px; animation: leafTurn 4.2s steps(26) infinite alternate; }
-@keyframes leafTurn {
-  0%, 18% { transform: scaleX(1); }
-  82%, 100% { transform: scaleX(-1); }
+@keyframes sandFall {
+  to {
+    stroke-dashoffset: -41;
+  }
 }
 
-.eng .wing { transform-origin: 155px 180px; animation: wingBeat 1.9s steps(9) infinite alternate; }
-@keyframes wingBeat { 0%, 40% { transform: scaleX(1); } 100% { transform: scaleX(0.42); } }
-.eng .moth { animation: mothHover 3.8s steps(22) infinite alternate; }
-@keyframes mothHover { from { transform: translateY(6px); } to { transform: translateY(-10px); } }
+.eng .slide-lens {
+  animation: lensSlide 5.6s steps(34) infinite alternate;
+}
+@keyframes lensSlide {
+  from {
+    transform: translateY(-34px);
+  }
+  to {
+    transform: translateY(58px);
+  }
+}
 
-.eng .rise { animation: plateRise 3.6s steps(22) infinite alternate; }
-@keyframes plateRise { from { transform: translateY(44px); } to { transform: translateY(-14px); } }
-.eng .tassel { transform-origin: 250px 366px; animation: tasselSway 2.6s steps(14) infinite alternate; }
-@keyframes tasselSway { from { transform: rotate(5deg); } to { transform: rotate(-6deg); } }
+.eng .leaf {
+  transform-origin: 155px 486px;
+  animation: leafTurn 4.2s steps(26) infinite alternate;
+}
+@keyframes leafTurn {
+  0%,
+  18% {
+    transform: scaleX(1);
+  }
+  82%,
+  100% {
+    transform: scaleX(-1);
+  }
+}
 
-.cm-scene:not(.is-on) * { animation-play-state: paused; }
+.eng .wing {
+  transform-origin: 155px 180px;
+  animation: wingBeat 1.9s steps(9) infinite alternate;
+}
+@keyframes wingBeat {
+  0%,
+  40% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0.42);
+  }
+}
+.eng .moth {
+  animation: mothHover 3.8s steps(22) infinite alternate;
+}
+@keyframes mothHover {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: translateY(-10px);
+  }
+}
+
+.eng .rise {
+  animation: plateRise 3.6s steps(22) infinite alternate;
+}
+@keyframes plateRise {
+  from {
+    transform: translateY(44px);
+  }
+  to {
+    transform: translateY(-14px);
+  }
+}
+.eng .tassel {
+  transform-origin: 250px 366px;
+  animation: tasselSway 2.6s steps(14) infinite alternate;
+}
+@keyframes tasselSway {
+  from {
+    transform: rotate(5deg);
+  }
+  to {
+    transform: rotate(-6deg);
+  }
+}
+
+.cm-scene:not(.is-on) * {
+  animation-play-state: paused;
+}
 
 /* ================= ЗАПИСКА: ГЛАВА ЕЩЁ НЕ ЗАКОНЧЕНА ================= */
 #gate-note {
@@ -553,7 +770,10 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   opacity: 0;
   visibility: hidden;
   transform: translate(-50%, 26px) rotate(1.4deg);
-  transition: opacity 0.24s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.42s;
+  transition:
+    opacity 0.24s ease,
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s 0.42s;
 }
 
 #gate-note::before {
@@ -569,15 +789,28 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, 0) rotate(-1.2deg);
-  transition: opacity 0.24s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+  transition:
+    opacity 0.24s ease,
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
 }
 
 /* То, что нужно сделать, коротко отзывается */
-.is-nudged { animation: gateNudge 0.5s ease-in-out 2; }
-@keyframes gateNudge { 50% { filter: brightness(1.7) drop-shadow(0 0 16px rgba(246, 230, 75, 0.9)); } }
+.is-nudged {
+  animation: gateNudge 0.5s ease-in-out 2;
+}
+@keyframes gateNudge {
+  50% {
+    filter: brightness(1.7) drop-shadow(0 0 16px rgba(246, 230, 75, 0.9));
+  }
+}
 
 /* ================= ВСТУПЛЕНИЕ ================= */
-#stage { position: absolute; inset: 0; z-index: 1; }
+#stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
 
 :is(#hero-title, [data-twin='hero-title']) {
   position: absolute;
@@ -594,8 +827,13 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   letter-spacing: -0.012em;
 }
 .ht-a,
-.ht-b { display: block; }
-.ht-b { text-align: right; font-style: italic; }
+.ht-b {
+  display: block;
+}
+.ht-b {
+  text-align: right;
+  font-style: italic;
+}
 
 :is(#hero-sub, [data-twin='hero-sub']) {
   position: absolute;
@@ -620,7 +858,13 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   height: 284px;
   filter: drop-shadow(0 16px 22px rgba(38, 52, 46, 0.32));
 }
-#lens { left: 0; top: 0; z-index: 8; pointer-events: none; will-change: transform; }
+#lens {
+  left: 0;
+  top: 0;
+  z-index: 8;
+  pointer-events: none;
+  will-change: transform;
+}
 
 .bmk .clip {
   position: absolute;
@@ -629,22 +873,77 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   -webkit-mask: var(--m) center / 100% 100% no-repeat;
   mask: var(--m) center / 100% 100% no-repeat;
 }
-#zoom { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.bmk .sheen { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.2) 46%, transparent 62%); }
-.bmk .mist { position: absolute; inset: 0 0 56%; background: linear-gradient(rgba(249, 249, 242, 0.94), rgba(249, 249, 242, 0.8) 56%, rgba(249, 249, 242, 0)); }
-.bmk .frm { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bmk .holo { position: absolute; inset: 0; transform: rotate(-4.72deg); color: #22323a; }
+#zoom {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.bmk .sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.2) 46%,
+    transparent 62%
+  );
+}
+.bmk .mist {
+  position: absolute;
+  inset: 0 0 56%;
+  background: linear-gradient(
+    rgba(249, 249, 242, 0.94),
+    rgba(249, 249, 242, 0.8) 56%,
+    rgba(249, 249, 242, 0)
+  );
+}
+.bmk .frm {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bmk .holo {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-4.72deg);
+  color: #22323a;
+}
 
 .chip,
 .ch2-timers,
 .tk-row dd,
-.ch4-pack-price { font-kerning: none; }
-.chip { position: absolute; top: 28px; width: 252px; text-align: center; font-variant-numeric: tabular-nums; }
-.chip.c1 { left: 24px; }
-.chip.c2 { left: 300px; }
-.chip b { display: block; font-weight: 400; font-size: 17px; line-height: 20px; }
-.chip i { font-style: normal; }
-.chip output { display: block; font-size: 33px; line-height: 38px; }
+.ch4-pack-price {
+  font-kerning: none;
+}
+.chip {
+  position: absolute;
+  top: 28px;
+  width: 252px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.chip.c1 {
+  left: 24px;
+}
+.chip.c2 {
+  left: 300px;
+}
+.chip b {
+  display: block;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 20px;
+}
+.chip i {
+  font-style: normal;
+}
+.chip output {
+  display: block;
+  font-size: 33px;
+  line-height: 38px;
+}
 
 /* ================= ГЛАВА 1: ЗАКЛАДКА ================= */
 #s2 {
@@ -657,11 +956,21 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   user-select: none;
 }
 
-#s2:not(.ui-on) :is(#s2-info, #s2-dock, #hotspots-layer, #scan) { visibility: hidden; }
-#s2 :is(#s2-info, #s2-dock, #hotspots-layer, #scan) { opacity: var(--ui, 0); }
+#s2:not(.ui-on) :is(#s2-info, #s2-dock, #hotspots-layer, #scan) {
+  visibility: hidden;
+}
+#s2 :is(#s2-info, #s2-dock, #hotspots-layer, #scan) {
+  opacity: var(--ui, 0);
+}
 
-#canvas-container { position: absolute; inset: 0; z-index: 1; }
-#cycles-grain-canvas { display: none; }
+#canvas-container {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+#cycles-grain-canvas {
+  display: none;
+}
 
 .ch-title,
 .ch4-title {
@@ -686,11 +995,24 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
 
 .ch-sub-cue,
 .ch3-quiet-cue,
-#s4 .ch3-place-hint { font-size: clamp(17px, 1.3vw, 21px); line-height: 1.35; }
-#chapter .ch-title { font-size: min(9vw, 18vh); }
-.ch-sub-cue { margin: 14px 0 0; max-width: 19em; }
+#s4 .ch3-place-hint {
+  font-size: clamp(17px, 1.3vw, 21px);
+  line-height: 1.35;
+}
+#chapter .ch-title {
+  font-size: min(9vw, 18vh);
+}
+.ch-sub-cue {
+  margin: 14px 0 0;
+  max-width: 19em;
+}
 
-#hotspots-layer { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+#hotspots-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
 
 .hotspot-pin {
   position: absolute;
@@ -708,8 +1030,12 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   box-shadow: 0 0 0 1.5px var(--ink-day);
   transition: inset 0.25s ease;
 }
-.hotspot-pin:is(:hover, .active)::before { inset: 7px; }
-.hotspot-pin.is-backface { opacity: 0.25; }
+.hotspot-pin:is(:hover, .active)::before {
+  inset: 7px;
+}
+.hotspot-pin.is-backface {
+  opacity: 0.25;
+}
 
 #scan {
   position: absolute;
@@ -720,11 +1046,33 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   cursor: pointer;
   transition: opacity 0.3s ease;
 }
-#scan.is-back { opacity: 0.12 !important; pointer-events: none; }
-#scan svg { position: absolute; inset: -6%; width: 112%; height: 112%; transform: rotate(-90deg); overflow: visible; pointer-events: none; }
-#scan circle { fill: none; stroke-linecap: round; }
-#scan .trk { stroke: rgba(29, 42, 51, 0.4); stroke-width: 2; }
-#scan .prg { stroke: var(--marker); stroke-width: 7; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+#scan.is-back {
+  opacity: 0.12 !important;
+  pointer-events: none;
+}
+#scan svg {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  transform: rotate(-90deg);
+  overflow: visible;
+  pointer-events: none;
+}
+#scan circle {
+  fill: none;
+  stroke-linecap: round;
+}
+#scan .trk {
+  stroke: rgba(29, 42, 51, 0.4);
+  stroke-width: 2;
+}
+#scan .prg {
+  stroke: var(--marker);
+  stroke-width: 7;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
 
 #scan-cap {
   position: absolute;
@@ -750,7 +1098,9 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   text-align: right;
   transition: opacity 0.6s ease;
 }
-#s2-info .info-light { display: none; }
+#s2-info .info-light {
+  display: none;
+}
 #s2-info .info-kicker {
   font-family: var(--title);
   font-stretch: 62.5%;
@@ -758,7 +1108,12 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   font-size: clamp(30px, 2.7vw, 44px);
   line-height: 1.1;
 }
-#s2-info .info-body { margin: 4px 0 0; text-wrap: balance; font-size: clamp(17px, 1.3vw, 21px); line-height: 1.35; }
+#s2-info .info-body {
+  margin: 4px 0 0;
+  text-wrap: balance;
+  font-size: clamp(17px, 1.3vw, 21px);
+  line-height: 1.35;
+}
 
 #s2-dock {
   position: absolute;
@@ -785,14 +1140,18 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.36s ease, visibility 0s 0.36s;
+  transition:
+    opacity 0.36s ease,
+    visibility 0s 0.36s;
 }
 
 #scan-result.show {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 0.2s ease, visibility 0s;
+  transition:
+    opacity 0.2s ease,
+    visibility 0s;
 }
 
 .sr-dim {
@@ -812,13 +1171,30 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   filter: drop-shadow(0 26px 40px rgba(30, 50, 48, 0.34));
 }
 
-.sr-art { position: absolute; inset: 0; }
-.eng-plate .paper { fill: #fbf9f2; stroke: none; }
-.eng-plate .fr { stroke-width: 4.4; }
-.eng-plate .hair { stroke-width: 1.5; }
-.eng-plate .ln:not(.fr):not(.hair) { stroke-width: 3; }
-.eng-plate .hatch { stroke-width: 1.7; }
-.eng-plate .print { stroke: #41607a; stroke-width: 4; }
+.sr-art {
+  position: absolute;
+  inset: 0;
+}
+.eng-plate .paper {
+  fill: #fbf9f2;
+  stroke: none;
+}
+.eng-plate .fr {
+  stroke-width: 4.4;
+}
+.eng-plate .hair {
+  stroke-width: 1.5;
+}
+.eng-plate .ln:not(.fr):not(.hair) {
+  stroke-width: 3;
+}
+.eng-plate .hatch {
+  stroke-width: 1.7;
+}
+.eng-plate .print {
+  stroke: #41607a;
+  stroke-width: 4;
+}
 
 .sr-words {
   position: absolute;
@@ -848,13 +1224,31 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
 }
 
 /* Ярлык прижимают к странице, потом сверху вниз проступает отпечаток */
-#scan-result.show .sr-plate { animation: platePress 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
-@keyframes platePress { from { transform: rotate(3deg) scale(1.16); opacity: 0; } }
+#scan-result.show .sr-plate {
+  animation: platePress 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+@keyframes platePress {
+  from {
+    transform: rotate(3deg) scale(1.16);
+    opacity: 0;
+  }
+}
 
-#scan-result.show .eng-plate .print { animation: printDevelop 1.15s steps(16) 0.42s both; }
-@keyframes printDevelop { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+#scan-result.show .eng-plate .print {
+  animation: printDevelop 1.15s steps(16) 0.42s both;
+}
+@keyframes printDevelop {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
 
-#scan-result.show .sr-words { animation: inkFade 0.5s ease 1.2s both; }
+#scan-result.show .sr-words {
+  animation: inkFade 0.5s ease 1.2s both;
+}
 #scan-result.show
 
 /* ================= ГЛАВА 2: ИСТОРИЯ. НОЧЬ, КНИГА И ЛАМПА ================= */
@@ -882,7 +1276,10 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
 
 #s3:not(.is-active),
 #s3:not(.is-active) .ch2-modal,
-#s3:not(.is-active) .ch2-modal.show { visibility: hidden; pointer-events: none; }
+#s3:not(.is-active) .ch2-modal.show {
+  visibility: hidden;
+  pointer-events: none;
+}
 
 /* Та же ночь, но освещённая: проступает вокруг книги */
 .room-lit {
@@ -892,21 +1289,50 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   background: url('./assets/paint/night.webp') 50% 12% / cover no-repeat;
   filter: brightness(2.3) sepia(0.4) saturate(1.3);
   opacity: calc(0.2 + var(--read, 0) * 0.5);
-  -webkit-mask-image: radial-gradient(ellipse 58% 74% at 50% 52%, #000 12%, transparent 100%);
-  mask-image: radial-gradient(ellipse 58% 74% at 50% 52%, #000 12%, transparent 100%);
+  -webkit-mask-image: radial-gradient(
+    ellipse 58% 74% at 50% 52%,
+    #000 12%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 58% 74% at 50% 52%,
+    #000 12%,
+    transparent 100%
+  );
   transition: opacity 0.8s ease;
 }
 
-#s3.is-lamp { --reach: 190vh; }
-#s3.is-lamp .room-lit { opacity: 1; }
+#s3.is-lamp {
+  --reach: 190vh;
+}
+#s3.is-lamp .room-lit {
+  opacity: 1;
+}
 
 /* Перевёрнутая страница вспыхивает, и свет расходится по комнате */
-#s3.is-flash .room-lit { animation: roomFlash 1.5s ease-out; }
-#s3.is-flash .ch2-dusk { animation: duskFlash 1.5s ease-out; }
-@keyframes roomFlash { 22% { opacity: 1; } }
-@keyframes duskFlash { 20%, 34% { opacity: 0; } }
+#s3.is-flash .room-lit {
+  animation: roomFlash 1.5s ease-out;
+}
+#s3.is-flash .ch2-dusk {
+  animation: duskFlash 1.5s ease-out;
+}
+@keyframes roomFlash {
+  22% {
+    opacity: 1;
+  }
+}
+@keyframes duskFlash {
+  20%,
+  34% {
+    opacity: 0;
+  }
+}
 
-#ch2-head { position: relative; z-index: 8; text-align: center; }
+#ch2-head {
+  position: relative;
+  z-index: 8;
+  text-align: center;
+}
 
 .ch2-books {
   display: inline-flex;
@@ -917,13 +1343,30 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   font-size: clamp(30px, 3.5vw, 58px);
   line-height: 1.05;
 }
-.ch2-book-tab { opacity: 0.42; font-style: italic; transition: opacity 0.35s ease; }
-.ch2-book-tab:is(:hover, .active) { opacity: 1; }
-.ch2-book-tab.active { font-style: normal; }
-.ch2-book-tab .wavy-word { padding-bottom: 0; }
-.ch2-book-tab .wavy-word::after { display: none; }
+.ch2-book-tab {
+  opacity: 0.42;
+  font-style: italic;
+  transition: opacity 0.35s ease;
+}
+.ch2-book-tab:is(:hover, .active) {
+  opacity: 1;
+}
+.ch2-book-tab.active {
+  font-style: normal;
+}
+.ch2-book-tab .wavy-word {
+  padding-bottom: 0;
+}
+.ch2-book-tab .wavy-word::after {
+  display: none;
+}
 
-.ch2-layout { position: relative; z-index: 4; flex: 1 1 auto; min-height: 0; }
+.ch2-layout {
+  position: relative;
+  z-index: 4;
+  flex: 1 1 auto;
+  min-height: 0;
+}
 
 .ch2-timers {
   position: absolute;
@@ -935,10 +1378,20 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   pointer-events: none;
   font-variant-numeric: tabular-nums;
 }
-.ch2-timer-block { width: 9.4em; }
-.ch2-timer-block.is-book { text-align: right; }
-.ch2-timer-label { font-size: 18px; opacity: 0.78; }
-.ch2-timer-val { display: block; font-size: clamp(22px, 1.9vw, 31px); }
+.ch2-timer-block {
+  width: 9.4em;
+}
+.ch2-timer-block.is-book {
+  text-align: right;
+}
+.ch2-timer-label {
+  font-size: 18px;
+  opacity: 0.78;
+}
+.ch2-timer-val {
+  display: block;
+  font-size: clamp(22px, 1.9vw, 31px);
+}
 
 .ch2-book-stage {
   display: flex;
@@ -956,7 +1409,12 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   user-select: none;
   filter: drop-shadow(0 22px 34px rgba(3, 8, 14, 0.6));
 }
-.ch2-spread-img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.ch2-spread-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
 
 /* Маркер и темнота ложатся только на бумагу, по силуэту разворота */
 .ch2-ink,
@@ -969,13 +1427,35 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   -webkit-mask: var(--page) center / contain no-repeat;
   mask: var(--page) center / contain no-repeat;
 }
-.ch2-ink { z-index: 4; mix-blend-mode: multiply; }
+.ch2-ink {
+  z-index: 4;
+  mix-blend-mode: multiply;
+}
 .ch2-dusk {
   z-index: 6;
-  background: radial-gradient(circle var(--reach) at var(--lx, 50%) var(--ly, 42%), rgba(255, 224, 150, 0.1) 0%, rgba(8, 14, 26, 0.1) 46%, rgba(8, 14, 26, 0.5) 100%);
+  background: radial-gradient(
+    circle var(--reach) at var(--lx, 50%) var(--ly, 42%),
+    rgba(255, 224, 150, 0.1) 0%,
+    rgba(8, 14, 26, 0.1) 46%,
+    rgba(8, 14, 26, 0.5) 100%
+  );
 }
-.ch2-book.is-marking { cursor: crosshair; touch-action: none; }
-.ch2-book.is-marking .ch2-edge-zone { pointer-events: none; }
+.ch2-book.is-marking {
+  cursor: crosshair;
+  touch-action: none;
+}
+.ch2-book.is-marking .ch2-edge-zone {
+  pointer-events: none;
+}
+
+.ch2-book.is-loupe-touch {
+  touch-action: none;
+  cursor: none;
+}
+
+.ch2-book.is-loupe-touch .ch2-edge-zone {
+  pointer-events: none;
+}
 
 .ch2-edge-zone {
   position: absolute;
@@ -988,26 +1468,93 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   padding: 0;
 }
 
-.ch2-edge-zone:focus { outline: none; }
-.ch2-edge-zone.left { left: 0; }
-.ch2-edge-zone.right { right: 0; }
+.ch2-edge-zone:focus {
+  outline: none;
+}
+.ch2-edge-zone.left {
+  left: 0;
+}
+.ch2-edge-zone.right {
+  right: 0;
+}
 
-.ch2-flip-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; transform-style: preserve-3d; }
-.ch2-static-half { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
-.ch2-static-half.is-left { left: 0; }
-.ch2-static-half.is-right { right: 0; }
-.ch2-static-half img, .ch2-leaf-face img { position: absolute; top: 0; width: 200%; height: 100%; max-width: none; object-fit: contain; display: block; }
-.ch2-static-half.is-left img, .ch2-leaf-face.is-left-crop img { left: 0; }
-.ch2-static-half.is-right img, .ch2-leaf-face.is-right-crop img { left: -100%; }
+.ch2-flip-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+.ch2-static-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+}
+.ch2-static-half.is-left {
+  left: 0;
+}
+.ch2-static-half.is-right {
+  right: 0;
+}
+.ch2-static-half img,
+.ch2-leaf-face img {
+  position: absolute;
+  top: 0;
+  width: 200%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  display: block;
+}
+.ch2-static-half.is-left img,
+.ch2-leaf-face.is-left-crop img {
+  left: 0;
+}
+.ch2-static-half.is-right img,
+.ch2-leaf-face.is-right-crop img {
+  left: -100%;
+}
 
-.ch2-leaf { position: absolute; top: 0; bottom: 0; width: 50%; transform-style: preserve-3d; transition: transform 0.62s cubic-bezier(0.32, 0.08, 0.24, 1); will-change: transform; }
-.ch2-leaf.dir-next { left: 50%; transform-origin: left center; transform: rotateY(0deg); }
-.ch2-leaf.dir-next.is-flipped { transform: rotateY(-180deg); }
-.ch2-leaf.dir-prev { left: 0; transform-origin: right center; transform: rotateY(0deg); }
-.ch2-leaf.dir-prev.is-flipped { transform: rotateY(180deg); }
-.ch2-leaf-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.ch2-leaf.dir-next .ch2-leaf-back { transform: rotateY(180deg); }
-.ch2-leaf.dir-prev .ch2-leaf-back { transform: rotateY(-180deg); }
+.ch2-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform-style: preserve-3d;
+  transition: transform 0.62s cubic-bezier(0.32, 0.08, 0.24, 1);
+  will-change: transform;
+}
+.ch2-leaf.dir-next {
+  left: 50%;
+  transform-origin: left center;
+  transform: rotateY(0deg);
+}
+.ch2-leaf.dir-next.is-flipped {
+  transform: rotateY(-180deg);
+}
+.ch2-leaf.dir-prev {
+  left: 0;
+  transform-origin: right center;
+  transform: rotateY(0deg);
+}
+.ch2-leaf.dir-prev.is-flipped {
+  transform: rotateY(180deg);
+}
+.ch2-leaf-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.ch2-leaf.dir-next .ch2-leaf-back {
+  transform: rotateY(180deg);
+}
+.ch2-leaf.dir-prev .ch2-leaf-back {
+  transform: rotateY(-180deg);
+}
 
 /* Закладка-лупа на книге + мгновенная закладка под курсором */
 .ch2-loupe {
@@ -1022,14 +1569,20 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   opacity: 0;
   visibility: hidden;
   filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.5));
-  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s 0.22s;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease,
+    visibility 0s 0.22s;
 }
 
 .ch2-loupe.is-active {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, -50%) scale(1);
-  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0s;
 }
 
 .ch2-loupe-clip {
@@ -1042,17 +1595,36 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   mask-size: 100% 100%;
 }
 
-.ch2-loupe-lens { position: absolute; inset: 0; overflow: hidden; background: #fff; }
-.ch2-loupe-lens :is(img, canvas) { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform; }
+.ch2-loupe-lens {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+}
+.ch2-loupe-lens :is(img, canvas) {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}
 
-#ch2-loupe-ink { mix-blend-mode: multiply; }
+#ch2-loupe-ink {
+  mix-blend-mode: multiply;
+}
 
 .ch2-loupe-sheen {
   position: absolute;
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 250, 240, 0.14) 46%, transparent 62%);
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 250, 240, 0.14) 46%,
+    transparent 62%
+  );
 }
 
 .ch2-loupe-mist {
@@ -1064,10 +1636,23 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   transform: rotate(-4.72deg);
   pointer-events: none;
   z-index: 2;
-  background: linear-gradient(to bottom, rgba(243, 236, 222, 0.94) 0%, rgba(243, 236, 222, 0.76) 52%, rgba(243, 236, 222, 0) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(243, 236, 222, 0.94) 0%,
+    rgba(243, 236, 222, 0.76) 52%,
+    rgba(243, 236, 222, 0) 100%
+  );
 }
 
-.ch2-loupe-frame { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 3; }
+.ch2-loupe-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 3;
+}
 
 .ch2-loupe-hud {
   position: absolute;
@@ -1095,19 +1680,28 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   visibility: hidden;
   filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.52));
   will-change: transform, opacity;
-  transition: opacity 0.16s ease, visibility 0s 0.16s;
+  transition:
+    opacity 0.16s ease,
+    visibility 0s 0.16s;
 }
 
 #ch2-held-bm.is-shown {
   opacity: 1;
   visibility: visible;
-  transition: opacity 0.15s ease, visibility 0s;
+  transition:
+    opacity 0.15s ease,
+    visibility 0s;
 }
 
 #ch2-held-bm .ch2-held-glass {
   position: absolute;
   inset: 0;
-  background: linear-gradient(145deg, rgba(248, 240, 224, 0.16) 0%, rgba(235, 222, 198, 0.06) 60%, rgba(245, 232, 206, 0.14) 100%);
+  background: linear-gradient(
+    145deg,
+    rgba(248, 240, 224, 0.16) 0%,
+    rgba(235, 222, 198, 0.06) 60%,
+    rgba(245, 232, 206, 0.14) 100%
+  );
   backdrop-filter: blur(2.5px);
   -webkit-backdrop-filter: blur(2.5px);
 }
@@ -1134,14 +1728,36 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   font-size: 18px;
   white-space: nowrap;
 }
-.ch2-counter { min-width: 4.4em; text-align: center; font-variant-numeric: tabular-nums; }
-.ch2-arrow-btn { padding: 9px 4px; }
-.ch2-arrow-btn:disabled { opacity: 0.25; cursor: default; }
-.ch2-arrow-btn .arr-ico { transition: transform 0.3s ease; }
-.ch2-arrow-btn:hover:not(:disabled) .arr-ico.right { transform: translateX(4px); }
-.ch2-arrow-btn:hover:not(:disabled) .arr-ico.left { transform: scaleX(-1) translateX(4px); }
-.ch2-gap { width: clamp(4px, 1vw, 16px); }
-.ch2-tool { position: relative; z-index: 0; padding: 4px 0; transition: color 0.2s ease; }
+.ch2-counter {
+  min-width: 4.4em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.ch2-arrow-btn {
+  padding: 9px 4px;
+}
+.ch2-arrow-btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.ch2-arrow-btn .arr-ico {
+  transition: transform 0.3s ease;
+}
+.ch2-arrow-btn:hover:not(:disabled) .arr-ico.right {
+  transform: translateX(4px);
+}
+.ch2-arrow-btn:hover:not(:disabled) .arr-ico.left {
+  transform: scaleX(-1) translateX(4px);
+}
+.ch2-gap {
+  width: clamp(4px, 1vw, 16px);
+}
+.ch2-tool {
+  position: relative;
+  z-index: 0;
+  padding: 4px 0;
+  transition: color 0.2s ease;
+}
 .ch2-tool::before {
   content: '';
   position: absolute;
@@ -1151,16 +1767,38 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   clip-path: inset(0 100% 0 0);
   transition: clip-path 0.4s cubic-bezier(0.3, 0, 0.2, 1);
 }
-.ch2-tool[aria-pressed='true'] { color: var(--ink-day); }
-.ch2-tool[aria-pressed='true']::before { clip-path: inset(0); }
+.ch2-tool[aria-pressed='true'] {
+  color: var(--ink-day);
+}
+.ch2-tool[aria-pressed='true']::before {
+  clip-path: inset(0);
+}
 
 /* Два маркера, как в хорошей читалке */
-.ch2-pen { width: 28px; height: 28px; border-radius: 50%; background: var(--pen); transition: transform 0.25s ease, box-shadow 0.25s ease; }
-.ch2-pen:hover { transform: scale(1.1); }
-.ch2-pen[aria-pressed='true'] { box-shadow: 0 0 0 3px rgba(11, 17, 24, 0.7), 0 0 0 5px var(--pen); }
+.ch2-pen {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--pen);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.ch2-pen:hover {
+  transform: scale(1.1);
+}
+.ch2-pen[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px rgba(11, 17, 24, 0.7),
+    0 0 0 5px var(--pen);
+}
 
-.ch2-emo-trigger { font-size: clamp(24px, 1.9vw, 31px); }
-.ch2-emo-trigger:not(.is-ready) { display: none; }
+.ch2-emo-trigger {
+  font-size: clamp(24px, 1.9vw, 31px);
+}
+.ch2-emo-trigger:not(.is-ready) {
+  display: none;
+}
 
 .ch2-modal {
   position: absolute;
@@ -1172,13 +1810,30 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.6s ease, visibility 0s 0.6s;
+  transition:
+    opacity 0.6s ease,
+    visibility 0s 0.6s;
 }
-.ch2-modal.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.4s ease, visibility 0s; }
+.ch2-modal.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.4s ease,
+    visibility 0s;
+}
 
 /* Перед чтением: кино на весь экран и одна полоса со словами */
-#ch2-sit-modal { background: var(--night); }
-.ch2-sit-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#ch2-sit-modal {
+  background: var(--night);
+}
+.ch2-sit-film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .ch2-sit-band {
   position: relative;
   width: 100%;
@@ -1190,9 +1845,22 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   background: var(--leaf);
   color: var(--ink-day);
 }
-.ch2-sit-word { font-family: var(--title); font-stretch: 62.5%; font-size: min(9vw, 17vh); line-height: 1.1; letter-spacing: -0.012em; }
-.ch2-sit-text { font-size: clamp(17px, 1.3vw, 21px); line-height: 1.35; text-align: center; }
-.ch2-sit-btn { justify-self: end; font-size: min(6vw, 11vh); }
+.ch2-sit-word {
+  font-family: var(--title);
+  font-stretch: 62.5%;
+  font-size: min(9vw, 17vh);
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+}
+.ch2-sit-text {
+  font-size: clamp(17px, 1.3vw, 21px);
+  line-height: 1.35;
+  text-align: center;
+}
+.ch2-sit-btn {
+  justify-self: end;
+  font-size: min(6vw, 11vh);
+}
 
 /* ================= ГЛАВА 2: ВЫБОР ЭМОЦИИ — ЗАЖЕЧЬ СВЕТ ================= */
 @property --glow {
@@ -1211,17 +1879,64 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
 }
 
 /* Свет не включается сразу, а занимается с пары вспышек */
-#ch2-emo-modal.is-lit { --glow: 1; animation: lightCatch 0.9s linear; }
-#ch2-emo-modal.is-lit.is-relit { animation-name: lightCatchAgain; }
-@keyframes lightCatch { 0% { --glow: 0; } 14% { --glow: 0.8; } 24% { --glow: 0.2; } 42% { --glow: 0.95; } 52% { --glow: 0.55; } 100% { --glow: 1; } }
-@keyframes lightCatchAgain { 0% { --glow: 0; } 14% { --glow: 0.8; } 24% { --glow: 0.2; } 42% { --glow: 0.95; } 52% { --glow: 0.55; } 100% { --glow: 1; } }
+#ch2-emo-modal.is-lit {
+  --glow: 1;
+  animation: lightCatch 0.9s linear;
+}
+#ch2-emo-modal.is-lit.is-relit {
+  animation-name: lightCatchAgain;
+}
+@keyframes lightCatch {
+  0% {
+    --glow: 0;
+  }
+  14% {
+    --glow: 0.8;
+  }
+  24% {
+    --glow: 0.2;
+  }
+  42% {
+    --glow: 0.95;
+  }
+  52% {
+    --glow: 0.55;
+  }
+  100% {
+    --glow: 1;
+  }
+}
+@keyframes lightCatchAgain {
+  0% {
+    --glow: 0;
+  }
+  14% {
+    --glow: 0.8;
+  }
+  24% {
+    --glow: 0.2;
+  }
+  42% {
+    --glow: 0.95;
+  }
+  52% {
+    --glow: 0.55;
+  }
+  100% {
+    --glow: 1;
+  }
+}
 
 #ch2-emo-modal::before {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 62% 66% at 50% 48%, color-mix(in srgb, var(--emo-color) 34%, transparent), transparent 74%);
+  background: radial-gradient(
+    ellipse 62% 66% at 50% 48%,
+    color-mix(in srgb, var(--emo-color) 34%, transparent),
+    transparent 74%
+  );
   opacity: var(--glow);
 }
 
@@ -1237,10 +1952,14 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   gap: clamp(8px, 1.6vh, 18px);
 }
 
-.ch2-emo-head { text-align: center; }
+.ch2-emo-head {
+  text-align: center;
+}
 
 .ch2-emo-head .ch2-emo-kicker,
-.ch2-emo-head .ch2-emo-sub { display: none; }
+.ch2-emo-head .ch2-emo-sub {
+  display: none;
+}
 
 .ch2-emo-head h3 {
   margin: 0;
@@ -1276,14 +1995,26 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   object-fit: contain;
 }
 
-.emo-page-dark { filter: brightness(0.16) sepia(0.4); }
+.emo-page-dark {
+  filter: brightness(0.16) sepia(0.4);
+}
 
 .emo-page-lit {
   position: absolute;
   inset: 0;
   opacity: var(--glow);
-  -webkit-mask-image: radial-gradient(circle clamp(170px, 34vh, 330px) at var(--lx, 50%) var(--ly, 45%), #000 0%, rgba(0, 0, 0, 0.72) 42%, transparent 100%);
-  mask-image: radial-gradient(circle clamp(170px, 34vh, 330px) at var(--lx, 50%) var(--ly, 45%), #000 0%, rgba(0, 0, 0, 0.72) 42%, transparent 100%);
+  -webkit-mask-image: radial-gradient(
+    circle clamp(170px, 34vh, 330px) at var(--lx, 50%) var(--ly, 45%),
+    #000 0%,
+    rgba(0, 0, 0, 0.72) 42%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle clamp(170px, 34vh, 330px) at var(--lx, 50%) var(--ly, 45%),
+    #000 0%,
+    rgba(0, 0, 0, 0.72) 42%,
+    transparent 100%
+  );
 }
 
 .emo-page-lit::after {
@@ -1314,7 +2045,8 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   object-fit: contain;
   display: block;
   opacity: calc(0.4 + 0.6 * var(--glow));
-  filter: var(--emo-filter, grayscale(1) brightness(0.8)) drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6));
+  filter: var(--emo-filter, grayscale(1) brightness(0.8))
+    drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6));
 }
 
 .ch2-emo-desc {
@@ -1357,26 +2089,74 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   aspect-ratio: 140 / 150;
 }
 
-.eng-light { stroke-width: 3.6; }
-.eng-light .thin { stroke-width: 2.8; }
-.eng-light .hatch { stroke-width: 2.2; }
-.eng-light .nick { stroke: #0b1118; stroke-width: 2.4; opacity: 0; }
-.emo-light.is-selected .nick { opacity: 0.7; }
-.eng-light .flame { fill: transparent; transition: fill 0.3s ease; }
-.eng-light .rays { opacity: 0; stroke-width: 3; }
+.eng-light {
+  stroke-width: 3.6;
+}
+.eng-light .thin {
+  stroke-width: 2.8;
+}
+.eng-light .hatch {
+  stroke-width: 2.2;
+}
+.eng-light .nick {
+  stroke: #0b1118;
+  stroke-width: 2.4;
+  opacity: 0;
+}
+.emo-light.is-selected .nick {
+  opacity: 0.7;
+}
+.eng-light .flame {
+  fill: transparent;
+  transition: fill 0.3s ease;
+}
+.eng-light .rays {
+  opacity: 0;
+  stroke-width: 3;
+}
 
 .emo-light:hover,
 .emo-light:focus-visible,
-.emo-light.is-selected { color: color-mix(in srgb, var(--dot-color) 74%, #fff1d6); outline: none; }
+.emo-light.is-selected {
+  color: color-mix(in srgb, var(--dot-color) 74%, #fff1d6);
+  outline: none;
+}
 
-.emo-light:is(:hover, :focus-visible) .flame { fill: color-mix(in srgb, var(--dot-color) 34%, transparent); }
-.emo-light:is(:hover, :focus-visible, .is-selected) .ink { animation: inkBoil 0.54s step-end infinite; }
+.emo-light:is(:hover, :focus-visible) .flame {
+  fill: color-mix(in srgb, var(--dot-color) 34%, transparent);
+}
+.emo-light:is(:hover, :focus-visible, .is-selected) .ink {
+  animation: inkBoil 0.54s step-end infinite;
+}
 
-.emo-light.is-selected .flame { fill: color-mix(in srgb, var(--dot-color) 62%, #fff6df); }
-.emo-light.is-selected .rays { opacity: 1; animation: raysFlicker 1.3s step-end infinite; }
-@keyframes raysFlicker { 0%, 100% { opacity: 1; } 30% { opacity: 0.55; } 45% { opacity: 1; } 72% { opacity: 0.75; } }
+.emo-light.is-selected .flame {
+  fill: color-mix(in srgb, var(--dot-color) 62%, #fff6df);
+}
+.emo-light.is-selected .rays {
+  opacity: 1;
+  animation: raysFlicker 1.3s step-end infinite;
+}
+@keyframes raysFlicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.55;
+  }
+  45% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.75;
+  }
+}
 
-.emo-light.is-selected .emo-light-art { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--dot-color) 80%, transparent)); }
+.emo-light.is-selected .emo-light-art {
+  filter: drop-shadow(
+    0 0 16px color-mix(in srgb, var(--dot-color) 80%, transparent)
+  );
+}
 
 .emo-light .wavy-word {
   font-size: clamp(16px, 1.3vw, 20px);
@@ -1385,14 +2165,19 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   transition: color 0.3s ease;
 }
 
-.emo-light:is(:hover, :focus-visible, .is-selected) .wavy-word { color: #fffdf8; }
+.emo-light:is(:hover, :focus-visible, .is-selected) .wavy-word {
+  color: #fffdf8;
+}
 
 .emo-light.is-selected .wavy-word::after {
   -webkit-mask-position: 0% 0;
   mask-position: 0% 0;
 }
 
-#ch2-to-ch3:disabled { opacity: 0.28; pointer-events: none; }
+#ch2-to-ch3:disabled {
+  opacity: 0.28;
+  pointer-events: none;
+}
 
 .ch2-emo-actions {
   display: flex;
@@ -1412,7 +2197,9 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   transition: color 0.25s ease;
 }
 
-.ch2-text-link:hover { color: #fffdf7; }
+.ch2-text-link:hover {
+  color: #fffdf7;
+}
 
 /* ================= ГЛАВА 3: СЛЕД ================= */
 #s4.ch3-screen {
@@ -1430,7 +2217,9 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
 }
 
 #s4:not(.is-active),
-#s4:not(.is-active) * { pointer-events: none !important; }
+#s4:not(.is-active) * {
+  pointer-events: none !important;
+}
 
 #ch3-head {
   position: absolute;
@@ -1440,14 +2229,23 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   pointer-events: none;
 }
 
-.ch3-quiet-cue { margin: 14px 0 0; transition: opacity 0.45s ease; }
+.ch3-quiet-cue {
+  margin: 14px 0 0;
+  transition: opacity 0.45s ease;
+}
 
 #s4[data-step='1'] .ch3-quiet-cue,
 #s4[data-step='2'] .ch3-quiet-cue {
   opacity: 0;
 }
 
-.ch3-parallax { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.ch3-parallax {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
 
 .ch3-sym-btn {
   position: absolute;
@@ -1462,14 +2260,24 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transform: translate(-50%, -50%) translate3d(var(--px, 0px), var(--py, 0px), 0) rotate(var(--rot, 0deg));
+  transform: translate(-50%, -50%)
+    translate3d(var(--px, 0px), var(--py, 0px), 0) rotate(var(--rot, 0deg));
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.45s ease, filter 0.45s ease;
+  transition:
+    opacity 0.45s ease,
+    filter 0.45s ease;
   will-change: transform, opacity;
 }
 
-.ch3-sym-btn img { width: 100%; height: 100%; object-fit: contain; display: block; filter: brightness(1.7); transition: transform 0.32s ease; }
+.ch3-sym-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: brightness(1.7);
+  transition: transform 0.32s ease;
+}
 
 .ch3-sym-name {
   margin-top: 6px;
@@ -1478,18 +2286,33 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   color: var(--ink);
   opacity: 0;
   transform: translateY(4px);
-  transition: opacity 0.26s ease, transform 0.26s ease;
+  transition:
+    opacity 0.26s ease,
+    transform 0.26s ease;
   white-space: nowrap;
 }
 
-#s4[data-step='1'] .ch3-parallax { z-index: 12; }
-#s4[data-step='1'] .ch3-sym-btn { pointer-events: auto; opacity: 0.72; }
+#s4[data-step='1'] .ch3-parallax {
+  z-index: 12;
+}
+#s4[data-step='1'] .ch3-sym-btn {
+  pointer-events: auto;
+  opacity: 0.72;
+}
 #s4[data-step='1'] .ch3-sym-btn:hover,
-#s4[data-step='1'] .ch3-sym-btn.is-picked { opacity: 1; filter: drop-shadow(0 0 24px var(--ch3-emo)); }
+#s4[data-step='1'] .ch3-sym-btn.is-picked {
+  opacity: 1;
+  filter: drop-shadow(0 0 24px var(--ch3-emo));
+}
 #s4[data-step='1'] .ch3-sym-btn:hover img,
-#s4[data-step='1'] .ch3-sym-btn.is-picked img { transform: scale(1.1); }
+#s4[data-step='1'] .ch3-sym-btn.is-picked img {
+  transform: scale(1.1);
+}
 #s4[data-step='1'] .ch3-sym-btn:hover .ch3-sym-name,
-#s4[data-step='1'] .ch3-sym-btn.is-picked .ch3-sym-name { opacity: 1; transform: translateY(0); }
+#s4[data-step='1'] .ch3-sym-btn.is-picked .ch3-sym-name {
+  opacity: 1;
+  transform: translateY(0);
+}
 
 /* Светлая 3D-рука в тёплом золотистом тумане */
 #ch3-hand-stage {
@@ -1499,7 +2322,10 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   overflow: hidden;
 }
 
-.ch3-hand-canvas { width: 100%; height: 100%; }
+.ch3-hand-canvas {
+  width: 100%;
+  height: 100%;
+}
 
 /* Оптическое стекло-проявитель */
 #s4 .ch3-float-panel {
@@ -1513,25 +2339,35 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   transition: opacity 0.35s ease;
 }
 
-#s4 .ch3-lens-sheen { display: none; }
+#s4 .ch3-lens-sheen {
+  display: none;
+}
 #s4 .ch3-float-panel img {
   width: 100%;
   height: auto;
   display: block;
   opacity: 0.46;
   filter: var(--ch3-emo-filter) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.36));
-  transition: opacity 0.28s ease, filter 0.28s ease;
+  transition:
+    opacity 0.28s ease,
+    filter 0.28s ease;
 }
 
 #s4 .ch3-float-panel.is-found img {
   opacity: 0.64;
-  filter: var(--ch3-emo-filter) drop-shadow(0 0 22px color-mix(in srgb, var(--ch3-emo) 75%, transparent));
+  filter: var(--ch3-emo-filter)
+    drop-shadow(0 0 22px color-mix(in srgb, var(--ch3-emo) 75%, transparent));
 }
 
-#s4.is-lens-open .ch3-float-panel { opacity: 0.95; }
-#s4:not(.is-lens-open) .ch3-float-panel { opacity: 0; }
-#s4.is-orbiting .ch3-float-panel { opacity: 0.16; }
-
+#s4.is-lens-open .ch3-float-panel {
+  opacity: 0.95;
+}
+#s4:not(.is-lens-open) .ch3-float-panel {
+  opacity: 0;
+}
+#s4.is-orbiting .ch3-float-panel {
+  opacity: 0.16;
+}
 
 #s4 .ch3-place-hint {
   position: absolute;
@@ -1542,7 +2378,9 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   transition: opacity 0.35s ease;
 }
 
-#s4[data-step='1'] .ch3-place-hint { opacity: 1; }
+#s4[data-step='1'] .ch3-place-hint {
+  opacity: 1;
+}
 
 /* Пульсирующий прицел на коже на шаге 2 — нативно показывает, куда нажимать */
 .ch3-tap-target {
@@ -1591,9 +2429,18 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
 }
 
 @keyframes tapPulse {
-  0% { transform: scale(0.84); opacity: 0.95; }
-  75% { transform: scale(1.36); opacity: 0.25; }
-  100% { transform: scale(0.84); opacity: 0.95; }
+  0% {
+    transform: scale(0.84);
+    opacity: 0.95;
+  }
+  75% {
+    transform: scale(1.36);
+    opacity: 0.25;
+  }
+  100% {
+    transform: scale(0.84);
+    opacity: 0.95;
+  }
 }
 
 /* Шаг 3: чистая панель стирания в одну просторную строку (без переноса на 2 этажа!) */
@@ -1611,7 +2458,10 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   visibility: hidden;
   transform: translateX(-50%) translateY(14px);
   pointer-events: none;
-  transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s 0.4s;
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease,
+    visibility 0s 0.4s;
 }
 
 #s4[data-step='2'] .ch3-ritual {
@@ -1619,7 +2469,10 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   visibility: visible;
   transform: translateX(-50%) translateY(0);
   pointer-events: auto;
-  transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s;
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease,
+    visibility 0s;
 }
 
 #s4 .ch3-ritual-links {
@@ -1631,11 +2484,20 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   white-space: nowrap;
 }
 
-#s4 .ch3-buffer-pill { font-variant-numeric: tabular-nums; }
+#s4 .ch3-buffer-pill {
+  font-variant-numeric: tabular-nums;
+}
 
 #s4 .ch3-link-btn,
-.ch3-step-btn { font-size: 19px; color: var(--ink); opacity: 0.82; transition: opacity 0.25s ease; }
-:is(#s4 .ch3-link-btn, .ch3-step-btn):is(:hover, .is-on, .active) { opacity: 1; }
+.ch3-step-btn {
+  font-size: 19px;
+  color: var(--ink);
+  opacity: 0.82;
+  transition: opacity 0.25s ease;
+}
+:is(#s4 .ch3-link-btn, .ch3-step-btn):is(:hover, .is-on, .active) {
+  opacity: 1;
+}
 
 .ch3-footer {
   position: absolute;
@@ -1647,7 +2509,11 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   gap: clamp(22px, 3vw, 46px);
 }
 
-.ch3-steps-dots { display: inline-flex; align-items: baseline; gap: 24px; }
+.ch3-steps-dots {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 24px;
+}
 
 /* ================= ГЛАВА 4: ЛАВКА. КАРТИНА СЛЕВА, ЗАКАЗ СПРАВА ================= */
 #s5.ch4-screen {
@@ -1663,11 +2529,23 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
 }
 
 #s5:not(.is-active),
-#s5:not(.is-active) * { pointer-events: none !important; }
+#s5:not(.is-active) * {
+  pointer-events: none !important;
+}
 
-.ch4-stage-wrap { position: relative; min-width: 0; background: #56695f url('./assets/paint/moonrise.webp') 50% 35% / cover; }
-.ch4-canvas-stage { position: absolute; inset: 0; cursor: grab; }
-.ch4-canvas-stage canvas { display: block; }
+.ch4-stage-wrap {
+  position: relative;
+  min-width: 0;
+  background: #56695f url('./assets/paint/moonrise.webp') 50% 35% / cover;
+}
+.ch4-canvas-stage {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+.ch4-canvas-stage canvas {
+  display: block;
+}
 
 .ch4-inspect-btn {
   position: absolute;
@@ -1677,15 +2555,21 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   color: var(--ink-night);
   font-size: clamp(19px, 1.5vw, 23px);
 }
-.ch4-inspect-btn[hidden] { display: none; }
+.ch4-inspect-btn[hidden] {
+  display: none;
+}
 
 .ch4-deck {
   display: flex;
   flex-direction: column;
-  padding: clamp(96px, 17vh, 180px) var(--edge) clamp(26px, 4.4vh, 48px) clamp(28px, 3.4vw, 64px);
+  padding: clamp(96px, 17vh, 180px) var(--edge) clamp(26px, 4.4vh, 48px)
+    clamp(28px, 3.4vw, 64px);
 }
 
-.ch4-title { font-size: min(8.4vw, 17vh); margin-bottom: clamp(14px, 3vh, 34px); }
+.ch4-title {
+  font-size: min(8.4vw, 17vh);
+  margin-bottom: clamp(14px, 3vh, 34px);
+}
 
 .ch4-pack-btn {
   width: 100%;
@@ -1697,7 +2581,9 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   gap: 16px;
   text-align: left;
 }
-.ch4-pack-btn:last-child { border-bottom: 1px solid rgba(29, 42, 51, 0.3); }
+.ch4-pack-btn:last-child {
+  border-bottom: 1px solid rgba(29, 42, 51, 0.3);
+}
 .ch4-pack-name {
   position: relative;
   z-index: 0;
@@ -1715,19 +2601,54 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   clip-path: inset(0 100% 0 0);
   transition: clip-path 0.42s cubic-bezier(0.3, 0, 0.2, 1);
 }
-.ch4-pack-btn:hover .ch4-pack-name { font-style: italic; }
-.ch4-pack-btn.active .ch4-pack-name::before { clip-path: inset(0); }
-.ch4-pack-price { font-variant-numeric: tabular-nums; }
+.ch4-pack-btn:hover .ch4-pack-name {
+  font-style: italic;
+}
+.ch4-pack-btn.active .ch4-pack-name::before {
+  clip-path: inset(0);
+}
+.ch4-pack-price {
+  font-variant-numeric: tabular-nums;
+}
 
-.ch4-desc { margin: 16px 0 0; min-height: 2.7em; max-width: 24em; line-height: 1.35; }
+.ch4-desc {
+  margin: 16px 0 0;
+  min-height: 2.7em;
+  max-width: 24em;
+  line-height: 1.35;
+}
 
-.ch4-moons { display: flex; gap: clamp(16px, 1.8vw, 30px); margin-top: 14px; }
-.ch4-moon-btn { display: inline-flex; align-items: center; gap: 9px; padding: 6px 0; }
-.ch4-moon-btn i { width: 24px; height: 24px; border-radius: 50%; background: var(--tone); }
-.ch4-moon-btn[data-tone='amber'] { --tone: #b18a5e; }
-.ch4-moon-btn[data-tone='rose'] { --tone: #b17a86; }
-.ch4-moon-btn[data-tone='twilight'] { --tone: #6a72a3; }
-.ch4-moon-btn.active i { box-shadow: 0 0 0 3px var(--leaf), 0 0 0 4.5px var(--ink-day); }
+.ch4-moons {
+  display: flex;
+  gap: clamp(16px, 1.8vw, 30px);
+  margin-top: 14px;
+}
+.ch4-moon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 0;
+}
+.ch4-moon-btn i {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.ch4-moon-btn[data-tone='amber'] {
+  --tone: #b18a5e;
+}
+.ch4-moon-btn[data-tone='rose'] {
+  --tone: #b17a86;
+}
+.ch4-moon-btn[data-tone='twilight'] {
+  --tone: #6a72a3;
+}
+.ch4-moon-btn.active i {
+  box-shadow:
+    0 0 0 3px var(--leaf),
+    0 0 0 4.5px var(--ink-day);
+}
 
 .ch4-checkout {
   margin-top: auto;
@@ -1737,8 +2658,16 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   justify-content: space-between;
   gap: 20px;
 }
-.ch4-price-val { font-family: var(--title); font-stretch: 62.5%; font-size: clamp(38px, 3.7vw, 62px); line-height: 1; white-space: nowrap; }
-.ch4-order-btn { font-size: clamp(32px, 2.9vw, 48px); }
+.ch4-price-val {
+  font-family: var(--title);
+  font-stretch: 62.5%;
+  font-size: clamp(38px, 3.7vw, 62px);
+  line-height: 1;
+  white-space: nowrap;
+}
+.ch4-order-btn {
+  font-size: clamp(32px, 2.9vw, 48px);
+}
 
 /* Билет */
 .ch4-done-modal {
@@ -1753,11 +2682,27 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.42s ease, visibility 0s 0.42s;
+  transition:
+    opacity 0.42s ease,
+    visibility 0s 0.42s;
 }
-.ch4-done-modal.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.42s ease, visibility 0s; }
+.ch4-done-modal.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.42s ease,
+    visibility 0s;
+}
 
-.ch4-ticket-wrap { width: min(1000px, 94vw); display: flex; flex-direction: column; align-items: center; gap: 34px; perspective: 1400px; }
+.ch4-ticket-wrap {
+  width: min(1000px, 94vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 34px;
+  perspective: 1400px;
+}
 
 .ch4-ticket {
   position: relative;
@@ -1770,22 +2715,94 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   transform: translateY(26px) rotate(-2.4deg);
   transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.ch4-done-modal.show .ch4-ticket { transform: rotate(-0.9deg) rotateX(var(--tk-rx, 0deg)) rotateY(var(--tk-ry, 0deg)); }
+.ch4-done-modal.show .ch4-ticket {
+  transform: rotate(-0.9deg) rotateX(var(--tk-rx, 0deg))
+    rotateY(var(--tk-ry, 0deg));
+}
 
-.tk-copy { display: flex; flex-direction: column; padding: 5.6% 8%; min-width: 0; }
-.tk-date { margin: 0; font-family: var(--title); font-stretch: 62.5%; font-weight: 400; font-size: clamp(38px, 6.6vw, 74px); line-height: 1; white-space: nowrap; }
-.tk-explain { margin: 10px 0 14px; max-width: 24em; font-size: 17px; line-height: 1.35; }
-.tk-rows { margin: auto 0 0; }
-.tk-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 6px 0 8px; border-top: 1px solid rgba(30, 43, 44, 0.24); font-size: 17px; }
-.tk-row dt { font-family: var(--title); font-stretch: 70%; font-style: italic; font-size: 20px; }
-.tk-row dd { margin: 0; text-align: right; }
-.tk-art { display: grid; place-items: center; background: url('./assets/paint/moonrise-m.webp') center / cover; min-width: 0; min-height: 0; overflow: hidden; }
-.tk-art img { width: 88%; }
-.tk-stub { position: relative; border-left: 2px dashed rgba(30, 43, 44, 0.42); }
-.tk-serial { position: absolute; left: 12%; bottom: 8%; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 24px; }
-.tk-barcode { position: absolute; right: 18%; top: 8%; height: 84%; width: 36%; fill: var(--ink-day); }
+.tk-copy {
+  display: flex;
+  flex-direction: column;
+  padding: 5.6% 8%;
+  min-width: 0;
+}
+.tk-date {
+  margin: 0;
+  font-family: var(--title);
+  font-stretch: 62.5%;
+  font-weight: 400;
+  font-size: clamp(38px, 6.6vw, 74px);
+  line-height: 1;
+  white-space: nowrap;
+}
+.tk-explain {
+  margin: 10px 0 14px;
+  max-width: 24em;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.tk-rows {
+  margin: auto 0 0;
+}
+.tk-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 0 8px;
+  border-top: 1px solid rgba(30, 43, 44, 0.24);
+  font-size: 17px;
+}
+.tk-row dt {
+  font-family: var(--title);
+  font-stretch: 70%;
+  font-style: italic;
+  font-size: 20px;
+}
+.tk-row dd {
+  margin: 0;
+  text-align: right;
+}
+.tk-art {
+  display: grid;
+  place-items: center;
+  background: url('./assets/paint/moonrise-m.webp') center / cover;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.tk-art img {
+  width: 88%;
+}
+.tk-stub {
+  position: relative;
+  border-left: 2px dashed rgba(30, 43, 44, 0.42);
+}
+.tk-serial {
+  position: absolute;
+  left: 12%;
+  bottom: 8%;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 24px;
+}
+.tk-barcode {
+  position: absolute;
+  right: 18%;
+  top: 8%;
+  height: 84%;
+  width: 36%;
+  fill: var(--ink-day);
+}
 
-.ch4-done-actions { display: flex; align-items: center; justify-content: center; gap: 34px; flex-wrap: wrap; font-size: 20px; }
+.ch4-done-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  flex-wrap: wrap;
+  font-size: 20px;
+}
 
 #veil {
   position: absolute;
@@ -1795,17 +2812,34 @@ button:is(:hover, :focus-visible, .active, .is-current, .is-on, .is-lifted, .is-
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.32s ease, visibility 0s 0.32s;
+  transition:
+    opacity 0.32s ease,
+    visibility 0s 0.32s;
 }
-#veil.on { opacity: 1; visibility: visible; transition: opacity 0.32s ease; }
+#veil.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.32s ease;
+}
 
 /* Спокойный режим: рисунки остаются, движения нет */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01s !important; transition-duration: 0.01s !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01s !important;
+    transition-duration: 0.01s !important;
+  }
 
-  .eng, .eng *, .is-nudged, #ch2-emo-modal.is-lit, #s3 :is(.room-lit, .ch2-dusk),
+  .eng,
+  .eng *,
+  .is-nudged,
+  #ch2-emo-modal.is-lit,
+  #s3 :is(.room-lit, .ch2-dusk),
   #scan-result.show :is(.sr-plate, .print, .sr-words, .sr-cta),
-  #chapter-menu.open .cm-scene.is-on :is(.ink, .ln, .hatch, .fill, .nick, .stitch, .print, .mask) {
+  #chapter-menu.open
+    .cm-scene.is-on
+    :is(.ink, .ln, .hatch, .fill, .nick, .stitch, .print, .mask) {
     animation: none !important;
   }
 }

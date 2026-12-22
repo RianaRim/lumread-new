@@ -203,7 +203,10 @@
 
   // --page повторяет силуэт разворота, чтобы тень и маркер ложились только на бумагу
   function showPage(url) {
-    bookEl.style.setProperty('--page', `url("${new URL(url, document.baseURI).href}")`)
+    bookEl.style.setProperty(
+      '--page',
+      `url("${new URL(url, document.baseURI).href}")`
+    )
     const total = currentBook().spreads.length - 1
     s3El.style.setProperty('--read', (state.spreadIdx / total).toFixed(3))
     redrawInk()
@@ -214,7 +217,10 @@
     void s3El.offsetWidth
     s3El.classList.add('is-flash')
   }
-  if (roomEl) roomEl.addEventListener('animationend', () => s3El.classList.remove('is-flash'))
+  if (roomEl)
+    roomEl.addEventListener('animationend', () =>
+      s3El.classList.remove('is-flash')
+    )
 
   if (lampBtn) {
     lampBtn.addEventListener('click', () => {
@@ -239,13 +245,21 @@
   const strokes = {}
   let pen = null
   let stroke = null
-  const pageStrokes = () => (strokes[`${state.bookKey}-${state.spreadIdx}`] ||= [])
+  const pageStrokes = () =>
+    (strokes[`${state.bookKey}-${state.spreadIdx}`] ||= [])
 
   function redrawInk() {
-    ;[[inkCanvas, 1], [loupeInk, 2]].forEach(([c, k]) => {
+    ;[
+      [inkCanvas, 1],
+      [loupeInk, 2]
+    ].forEach(([c, k]) => {
       if (!c) return
-      const w = Math.round((bookEl.clientWidth || 1) * k), h = Math.round((bookEl.clientHeight || 1) * k)
-      if (c.width !== w || c.height !== h) { c.width = w; c.height = h }
+      const w = Math.round((bookEl.clientWidth || 1) * k),
+        h = Math.round((bookEl.clientHeight || 1) * k)
+      if (c.width !== w || c.height !== h) {
+        c.width = w
+        c.height = h
+      }
       const ctx = c.getContext('2d')
       ctx.clearRect(0, 0, w, h)
       ctx.lineCap = 'butt'
@@ -254,7 +268,9 @@
         ctx.strokeStyle = st.color
         ctx.lineWidth = h * 0.03
         ctx.beginPath()
-        st.points.forEach(([x, y], i) => (i ? ctx.lineTo(x * w, y * h) : ctx.moveTo(x * w, y * h)))
+        st.points.forEach(([x, y], i) =>
+          i ? ctx.lineTo(x * w, y * h) : ctx.moveTo(x * w, y * h)
+        )
         ctx.stroke()
       })
     })
@@ -263,12 +279,16 @@
   function setPen(color) {
     pen = color
     bookEl.classList.toggle('is-marking', Boolean(pen))
-    penBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pen === pen)))
+    penBtns.forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.pen === pen))
+    )
     if (pen && state.readingMode) setReadingMode(false)
   }
   penBtns.forEach((b) => {
     b.style.setProperty('--pen', b.dataset.pen)
-    b.addEventListener('click', () => { if (state.seated) setPen(pen === b.dataset.pen ? null : b.dataset.pen) })
+    b.addEventListener('click', () => {
+      if (state.seated) setPen(pen === b.dataset.pen ? null : b.dataset.pen)
+    })
   })
 
   const pagePoint = (e) => {
@@ -279,21 +299,26 @@
     if (!pen || !state.seated) return
     e.preventDefault()
     e.stopImmediatePropagation()
-    try { bookEl.setPointerCapture(e.pointerId) } catch (_) {}
+    try {
+      bookEl.setPointerCapture(e.pointerId)
+    } catch (_) {}
     stroke = { color: pen, points: [pagePoint(e)] }
     pageStrokes().push(stroke)
   })
   bookEl.addEventListener('pointermove', (e) => {
     if (!stroke) return
-    const [x, y] = pagePoint(e), y0 = stroke.points[0][1]
+    const [x, y] = pagePoint(e),
+      y0 = stroke.points[0][1]
     // Рука дрожит, а строка ровная: небольшие отклонения маркер прощает
     stroke.points.push([x, Math.abs(y - y0) < 0.035 ? y0 : y])
     redrawInk()
   })
-  ;['pointerup', 'pointercancel'].forEach((ev) => bookEl.addEventListener(ev, () => {
-    if (stroke && stroke.points.length < 3) pageStrokes().pop()
-    stroke = null
-  }))
+  ;['pointerup', 'pointercancel'].forEach((ev) =>
+    bookEl.addEventListener(ev, () => {
+      if (stroke && stroke.points.length < 3) pageStrokes().pop()
+      stroke = null
+    })
+  )
 
   function preloadAround(idx) {
     const spreads = currentBook().spreads
@@ -314,7 +339,10 @@
     const isLast = state.spreadIdx === total - 1
     if (emoTrigger) {
       if (isLast) state.finished[state.bookKey] = true
-      emoTrigger.classList.toggle('is-ready', Boolean(state.finished[state.bookKey]))
+      emoTrigger.classList.toggle(
+        'is-ready',
+        Boolean(state.finished[state.bookKey])
+      )
       emoTrigger.classList.toggle('is-active', isLast)
     }
   }
@@ -429,7 +457,7 @@
   function positionLoupe(clientX, clientY, isTouchPtr = false) {
     if (!loupeEl || !loupeImg) return
     const rect = bookEl.getBoundingClientRect()
-    const offsetY = isTouchPtr ? -44 : 0
+    const offsetY = isTouchPtr ? -26 : 0
     const rx = Math.max(0, Math.min(rect.width, clientX - rect.left))
     const ry = Math.max(0, Math.min(rect.height, clientY - rect.top + offsetY))
 
@@ -445,7 +473,10 @@
     const tx = lw / 2 - rx * z
     const ty = lh / 2 - ry * z
     loupeImg.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`
-    if (loupeInk) ['width', 'height', 'transform'].forEach((k) => (loupeInk.style[k] = loupeImg.style[k]))
+    if (loupeInk)
+      ['width', 'height', 'transform'].forEach(
+        (k) => (loupeInk.style[k] = loupeImg.style[k])
+      )
     if (loupeZoomEl) loupeZoomEl.textContent = `${z.toFixed(1)}×`
   }
 
@@ -536,7 +567,8 @@
     if (emoModal) {
       emoModal.style.setProperty('--emo-color', emo.color)
       // Два одинаковых имени анимации чередуются, чтобы вспышка повторялась при каждом выборе
-      if (emoModal.classList.contains('is-lit')) emoModal.classList.toggle('is-relit')
+      if (emoModal.classList.contains('is-lit'))
+        emoModal.classList.toggle('is-relit')
       emoModal.classList.add('is-lit')
     }
     if (toCh3Btn) toCh3Btn.disabled = false
@@ -569,7 +601,8 @@
     emoModal.classList.remove('is-lit', 'is-relit')
     emoModal.style.removeProperty('--emo-color')
     if (emoSvg) emoSvg.style.removeProperty('--emo-filter')
-    if (emoDesc) emoDesc.textContent = 'зажги тот, что остался с тобой после чтения'
+    if (emoDesc)
+      emoDesc.textContent = 'зажги тот, что остался с тобой после чтения'
     if (toCh3Btn) toCh3Btn.disabled = true
   }
 
@@ -578,7 +611,8 @@
     const last = book.spreads.length - (book.backCover ? 2 : 1)
     const dwell = state.dwell[book.id]
     let best = last
-    for (let i = last; i >= 1; i--) if ((dwell[i] || 0) > (dwell[best] || 0)) best = i
+    for (let i = last; i >= 1; i--)
+      if ((dwell[i] || 0) > (dwell[best] || 0)) best = i
     return best
   }
 
@@ -592,7 +626,10 @@
     emoPages.forEach((img) => {
       if (img) img.src = page
     })
-    emoModal.style.setProperty('--page', `url("${new URL(page, document.baseURI).href}")`)
+    emoModal.style.setProperty(
+      '--page',
+      `url("${new URL(page, document.baseURI).href}")`
+    )
     if (window.LR && window.LR.hideGateNote) window.LR.hideGateNote()
 
     emoOptions.innerHTML = ''
@@ -693,16 +730,24 @@
 
   // Чего не хватает, чтобы листать дальше (текст записки и то, что должно отозваться)
   const spreadsWord = (n) => {
-    const d = n % 10, h = n % 100
+    const d = n % 10,
+      h = n % 100
     if (d === 1 && h !== 11) return 'разворот'
     return d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'разворота' : 'разворотов'
   }
   if (window.LR && window.LR.gateTask) {
     window.LR.gateTask[2] = () => {
       if (!state.seated) return { text: 'сначала присядь', target: sitOkBtn }
-      if (state.finished[state.bookKey]) return { text: 'история дочитана, теперь считай эмоцию', target: emoTrigger }
+      if (state.finished[state.bookKey])
+        return {
+          text: 'история дочитана, теперь считай эмоцию',
+          target: emoTrigger
+        }
       const left = currentBook().spreads.length - 1 - state.spreadIdx
-      return { text: `дочитай историю: ещё ${left} ${spreadsWord(left)}`, target: nextBtn }
+      return {
+        text: `дочитай историю: ещё ${left} ${spreadsWord(left)}`,
+        target: nextBtn
+      }
     }
   }
 
