@@ -24,8 +24,6 @@ const doneNumEl = $('ch4-done-num')
 const doneSummaryEl = $('ch4-done-summary')
 const doneCloseBtn = $('ch4-done-close')
 const doneRestartBtn = $('ch4-done-restart')
-const bgWordEl = $('ch4-bg-word')
-const vfClockEl = $('ch4-vf-clock')
 const tkSymbolEl = $('ch4-tk-symbol')
 const tkTimeEl = $('ch4-tk-time')
 const tkOrderEl = $('ch4-tk-order')
@@ -60,11 +58,11 @@ if (s5El && canvasHost) {
 
   const PACKS = {
     bare: {
-      label: 'без упаковки',
+      label: 'пластина',
       spec: 'только закладка',
       price: 12900,
       priceNote: '',
-      bgWord: 'пластина', desc: 'чистое оптическое стекло с радужной фаской',
+      desc: 'Оптическое стекло с радужной гранью, без упаковки',
       actionClosed: '',
       actionOpen: ''
     },
@@ -73,7 +71,7 @@ if (s5El && canvasHost) {
       spec: 'конверт и кисть',
       price: 13900,
       priceNote: '',
-      bgWord: 'конверт', desc: 'льняной конверт со слепой строчкой и кистью',
+      desc: 'Льняной конверт с прошитым краем и шёлковой кистью',
       actionClosed: 'достать закладку',
       actionOpen: 'убрать в конверт'
     },
@@ -82,7 +80,7 @@ if (s5El && canvasHost) {
       spec: 'футляр-книга',
       price: 15400,
       priceNote: '',
-      bgWord: 'шкатулка', desc: 'переплётная шкатулка-книга с бархатным ложем',
+      desc: 'Шкатулка в переплёте, как книга, внутри бархат',
       actionClosed: 'открыть шкатулку',
       actionOpen: 'закрыть шкатулку'
     }
@@ -706,7 +704,7 @@ if (s5El && canvasHost) {
     strokeStitch(albedo.ctx, 'rgba(255, 240, 210, 0.14)', 1.5, 2)
     strokeStitch(bump.ctx, '#383838', 3.4, 0)
 
-    // 4. Глянцевое фольгированное тиснение «БЕРЕГИ МГНОВЕНИЕ» + штамп icon.png
+    // 4. Глянцевое фольгированное тиснение «Береги мгновение» + штамп icon.png
     const drawEnvFoil = (ctx, style, blur = 0, dy = 0) => {
       ctx.save()
       ctx.textBaseline = 'middle'
@@ -715,16 +713,16 @@ if (s5El && canvasHost) {
         ctx.shadowBlur = blur
       }
       ctx.fillStyle = style
-      ctx.font = '700 54px "Monch Antiqua Bold", Georgia, serif'
-      drawTrackedText(ctx, 'БЕРЕГИ МГНОВЕНИЕ', w * 0.5, h * 0.57 + dy, 3.5)
+      ctx.font = 'italic 400 extra-condensed 82px "Noto Serif Display", Georgia, serif'
+      drawTrackedText(ctx, 'Береги мгновение', w * 0.5, h * 0.57 + dy, 0)
 
-      ctx.font = '500 17px "Akzidenz-Grotesk Pro", sans-serif'
+      ctx.font = '400 25px "Monch Antiqua", Georgia, serif'
       drawTrackedText(
         ctx,
-        'ЛЮМРИД · ОПТИЧЕСКИЙ ФУТЛЯР',
+        'футляр для закладки',
         w * 0.5,
         h * 0.735 + dy,
-        5.5
+        0
       )
 
       drawStampIcon(ctx, w * 0.5, h * 0.34 + dy, 62, style)
@@ -855,11 +853,11 @@ if (s5El && canvasHost) {
       drawStampIcon(ctx, cx, h * 0.29 + dy, 84, style)
 
       // Плотный благородный книжный кернинг — без разрывов между буквами
-      ctx.font = '700 94px "Monch Antiqua Bold", Georgia, serif'
-      drawTrackedText(ctx, 'ЛЮМРИД', cx, h * 0.56 + dy, 6)
+      ctx.font = '400 extra-condensed 128px "Noto Serif Display", Georgia, serif'
+      drawTrackedText(ctx, 'Люмрид', cx, h * 0.56 + dy, 0)
 
-      ctx.font = '500 22px "Akzidenz-Grotesk Pro", sans-serif'
-      drawTrackedText(ctx, 'БЕРЕГИ МГНОВЕНИЕ', cx, h * 0.72 + dy, 6.5)
+      ctx.font = 'italic 400 extra-condensed 42px "Noto Serif Display", Georgia, serif'
+      drawTrackedText(ctx, 'Береги мгновение', cx, h * 0.72 + dy, 0)
       ctx.restore()
     }
 
@@ -895,12 +893,12 @@ if (s5El && canvasHost) {
     ictx.textBaseline = 'middle'
     ictx.fillStyle = tone.foil
     ictx.globalAlpha = 0.86
-    ictx.font = '700 32px "Monch Antiqua Bold", Georgia, serif'
-    ictx.fillText('СЕКУНДА ДЛЯ МИРА', w * 0.5, h * 0.44)
-    ictx.fillText('ЧАСЫ ДЛЯ ИСТОРИИ', w * 0.5, h * 0.55)
+    ictx.font = 'italic 400 extra-condensed 46px "Noto Serif Display", Georgia, serif'
+    ictx.fillText('Секунда для мира,', w * 0.5, h * 0.44)
+    ictx.fillText('часы для истории', w * 0.5, h * 0.55)
     ictx.globalAlpha = 0.52
-    ictx.font = '500 17px "Akzidenz-Grotesk Pro", sans-serif'
-    ictx.fillText('ИНДИВИДУАЛЬНЫЙ ЭКЗЕМПЛЯР · ЛЮМРИД', w * 0.5, h * 0.7)
+    ictx.font = '400 22px "Monch Antiqua", Georgia, serif'
+    ictx.fillText('этот экземпляр твой', w * 0.5, h * 0.7)
     ictx.restore()
 
     albedo.tex.needsUpdate = true
@@ -1136,12 +1134,13 @@ if (s5El && canvasHost) {
 
     displayCtx.save()
     displayCtx.textAlign = 'center'
-    displayCtx.fillStyle = '#20170c'
-    displayCtx.font = `500 ${Math.round(38 * s)}px "Akzidenz-Grotesk Pro", sans-serif`
-    displayCtx.fillText('Реальное время X1.00', w * 0.315, h * 0.13)
-    displayCtx.fillText('Время в книге X1.00', w * 0.725, h * 0.13)
+    displayCtx.fontKerning = 'none'
+    displayCtx.fillStyle = '#1d2a33'
+    displayCtx.font = `400 ${Math.round(50 * s)}px "Monch Antiqua", Georgia, serif`
+    displayCtx.fillText('мир ×1.00', w * 0.315, h * 0.13)
+    displayCtx.fillText('книга ×1.00', w * 0.725, h * 0.13)
 
-    displayCtx.font = `700 ${Math.round(104 * s)}px "Monch Antiqua Bold", Georgia, serif`
+    displayCtx.font = `400 ${Math.round(112 * s)}px "Monch Antiqua", Georgia, serif`
     displayCtx.fillText(
       formatHoursTimer(state.realTimeSec),
       w * 0.315,
@@ -1609,13 +1608,22 @@ if (s5El && canvasHost) {
   function getTargetCamPos() {
     const aspect = Math.max(0.45, camera ? camera.aspect : 1.6)
     const tanHalf = Math.tan(THREE.MathUtils.degToRad(17))
-    const reqW = state.pack === 'bare' ? 5.6 : state.pack === 'envelope' ? 6.6 : 7.4
+    const reqW = state.pack === 'bare' ? 5.3 : state.pack === 'envelope' ? 6.1 : state.opened ? 10.4 : 6.6
     const reqH = state.pack === 'bare' ? 3.5 : state.pack === 'envelope' ? 4.4 : 4.5
     const zFit = Math.max(reqW / (2 * tanHalf * aspect), reqH / (2 * tanHalf))
-    const zClamped = THREE.MathUtils.clamp(zFit, 7.4, 22)
+    const zClamped = THREE.MathUtils.clamp(zFit, 7.4, 26)
     if (state.pack === 'bare') return new THREE.Vector3(0.22, 0.12, zClamped)
     if (state.pack === 'envelope') return new THREE.Vector3(0.18, 0.08, zClamped)
     return new THREE.Vector3(0.56, 0.24, zClamped)
+  }
+
+  function fitPainting() {
+    const tex = scene && scene.background
+    if (!tex || !tex.image) return
+    const box = camera.aspect, img = tex.image.width / tex.image.height
+    const rx = Math.min(1, box / img), ry = Math.min(1, img / box)
+    tex.repeat.set(rx, ry)
+    tex.offset.set((1 - rx) * 0.5, (1 - ry) * 0.35)
   }
 
   function initThree() {
@@ -1682,6 +1690,13 @@ if (s5El && canvasHost) {
       state.camAnimating = false
     })
 
+    // Картина стоит за вещью внутри сцены, чтобы стекло её преломляло
+    new THREE.TextureLoader().load(`./assets/paint/moonrise${window.innerWidth <= 860 ? '-m' : ''}.webp`, (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace
+      scene.background = tex
+      fitPainting()
+    })
+
     showcaseRoot = new THREE.Group()
     scene.add(showcaseRoot)
 
@@ -1700,7 +1715,11 @@ if (s5El && canvasHost) {
     stamp.src = './assets/ui/icon.png'
 
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
+      Promise.all([
+        document.fonts.load('italic 400 extra-condensed 40px "Noto Serif Display"', 'Береги'),
+        document.fonts.load('400 extra-condensed 40px "Noto Serif Display"', 'Люмрид'),
+        document.fonts.load('40px "Monch Antiqua"', 'мир 1')
+      ]).catch(() => {}).then(() => {
         redrawEnvelopeTextures()
         redrawBoxTextures()
         updateBookmarkDisplay(0)
@@ -1724,7 +1743,6 @@ if (s5El && canvasHost) {
     if (priceValEl) priceValEl.textContent = fmtPrice(p.price)
     if (priceNoteEl) priceNoteEl.textContent = p.priceNote
 
-    if (bgWordEl && p.bgWord) bgWordEl.textContent = p.bgWord
     const emo = window.LR && window.LR.emotion
     if (specEmoEl) {
       const parts = []
@@ -1802,6 +1820,11 @@ if (s5El && canvasHost) {
   function toggleOpen() {
     if (state.pack === 'bare') return
     state.opened = !state.opened
+    if (state.pack === 'box') {
+      // Крышка открывается влево: камера отходит, чтобы она поместилась
+      state.camGoalPos.copy(getTargetCamPos())
+      state.camAnimating = true
+    }
     syncUI()
   }
 
@@ -1824,31 +1847,6 @@ if (s5El && canvasHost) {
     if (dist < 6) toggleOpen()
   })
 
-  // Лёгкий параллакс фонового слова за 3D-объектом
-  window.addEventListener('pointermove', (e) => {
-    if (!state.active || !bgWordEl) return
-    const nx = (e.clientX / window.innerWidth - 0.5) * 2
-    const ny = (e.clientY / window.innerHeight - 0.5) * 2
-    bgWordEl.style.setProperty('--bg-px', `${(-nx * 24).toFixed(1)}px`)
-    bgWordEl.style.setProperty('--bg-py', `${(-ny * 14).toFixed(1)}px`)
-  })
-
-  function formatShortClock(sec) {
-    const h = Math.floor(sec / 3600) % 24
-    const m = Math.floor((sec % 3600) / 60)
-    const s = Math.floor(sec % 60)
-    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-  }
-
-  function formatRussianDate() {
-    const months = [
-      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
-    ]
-    const d = new Date()
-    return `${d.getDate()} ${months[d.getMonth()]}`
-  }
-
   // Генерируем идеально чёткую 768px графику символа для гигантского постера-билета
   const ticketEl = $('ch4-ticket')
 
@@ -1858,7 +1856,7 @@ if (s5El && canvasHost) {
       await syncTattooPattern(true)
     }
     if (tkSymbolEl && patternMaskCanvas) {
-      const crisp = makeTintedCanvas(patternMaskCanvas, '#f6ebd4')
+      const crisp = makeTintedCanvas(patternMaskCanvas, '#fbfaf2')
       tkSymbolEl.src = crisp.toDataURL('image/png')
     } else if (tkSymbolEl && tat && tat.src) {
       tkSymbolEl.src = tat.src
@@ -1890,8 +1888,8 @@ if (s5El && canvasHost) {
     }
 
     if (doneNumEl) doneNumEl.textContent = `№ ${num}`
-    if (tkPickupEl) tkPickupEl.textContent = 'ежедневно · 11:00–21:00'
-    if (tkOrderEl) tkOrderEl.textContent = `${p.label} · ${t.label}`
+    if (tkPickupEl) tkPickupEl.textContent = 'каждый день, 11:00–21:00'
+    if (tkOrderEl) tkOrderEl.textContent = `${p.label}, ${t.label}`
     if (tkPriceEl) tkPriceEl.textContent = fmtPrice(p.price)
     if (tkCaptionEl) tkCaptionEl.textContent = (tat && tat.name ? tat.name : 'бабочка').toLowerCase()
 
@@ -1906,174 +1904,84 @@ if (s5El && canvasHost) {
     doneModal.setAttribute('aria-hidden', 'true')
   }
 
-  // Экспорт точного галерейного постер-билета (тёмная основа + гигантский символ навылет + кремовый корешок с вырезами)
-  function downloadExLibrisCard() {
+  const loadImage = (src) => new Promise((done, fail) => {
+    const im = new Image()
+    im.onload = () => done(im)
+    im.onerror = fail
+    im.src = src
+  })
+
+  // Билет картинкой: та же раскладка, что на экране
+  async function downloadExLibrisCard() {
     const p = PACKS[state.pack]
     const t = TONES[state.tone]
     const tat = getCurrentTattoo()
-    const emo = window.LR && window.LR.emotion
-    const glowHex = (emo && emo.color) || t.accentLight || '#e5be80'
-
-    const W = 1560, H = 680, stubX = 1316, notchR = 28
+    const W = 1600, H = 700, artX = 820, stubX = 1400
+    const ink = '#1e2b2c'
     const c = document.createElement('canvas')
     c.width = W; c.height = H
     const ctx = c.getContext('2d')
+    ctx.fillStyle = '#f4f5ef'
+    ctx.fillRect(0, 0, W, H)
 
-    ctx.save()
-    ctx.beginPath()
-    ctx.moveTo(0, 0)
-    ctx.lineTo(stubX - notchR, 0)
-    ctx.arc(stubX, 0, notchR, Math.PI, 0, true)
-    ctx.lineTo(W, 0)
-    ctx.lineTo(W, H)
-    ctx.lineTo(stubX + notchR, H)
-    ctx.arc(stubX, H, notchR, 0, Math.PI, true)
-    ctx.lineTo(0, H)
-    ctx.closePath()
-    ctx.clip()
-
-    // 1. Тёмная бархатная основа основного поля
-    const mainBg = ctx.createRadialGradient(stubX * 0.74, H * 0.5, 40, stubX * 0.74, H * 0.5, 860)
-    mainBg.addColorStop(0, '#272019')
-    mainBg.addColorStop(0.58, '#161310')
-    mainBg.addColorStop(1, '#110f0d')
-    ctx.fillStyle = mainBg
-    ctx.fillRect(0, 0, stubX, H)
-
-    // Мягкий цветной ореол за гигантским символом
-    ctx.save()
-    ctx.globalAlpha = 0.28
-    const aura = ctx.createRadialGradient(stubX - 240, H * 0.5, 10, stubX - 240, H * 0.5, 340)
-    aura.addColorStop(0, glowHex)
-    aura.addColorStop(1, 'rgba(0,0,0,0)')
-    ctx.fillStyle = aura
-    ctx.fillRect(0, 0, stubX, H)
-    ctx.restore()
-
-    // Тонкое орбитальное кольцо
-    ctx.strokeStyle = 'rgba(244, 224, 186, 0.18)'
-    ctx.lineWidth = 1.6
-    ctx.beginPath()
-    ctx.arc(stubX - 280, H * 0.5, 250, 0, Math.PI * 2)
-    ctx.stroke()
-
-    // ГИГАНТСКИЙ символ навылет на правую половину билета
+    try {
+      const art = await loadImage('./assets/paint/moonrise-m.webp')
+      const aw = stubX - artX, k = Math.max(aw / art.width, H / art.height)
+      ctx.drawImage(art, (art.width - aw / k) / 2, (art.height - H / k) / 2, aw / k, H / k, artX, 0, aw, H)
+    } catch (_) {
+      ctx.fillStyle = '#4c6259'
+      ctx.fillRect(artX, 0, stubX - artX, H)
+    }
     if (patternMaskCanvas) {
-      const crisp = makeTintedCanvas(patternMaskCanvas, '#f6ebd4')
-      ctx.save()
-      ctx.translate(stubX - 245, H * 0.5)
-      ctx.rotate(-0.085)
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'
-      ctx.shadowBlur = 42
-      const artSize = 710
-      ctx.drawImage(crisp, -artSize / 2, -artSize / 2, artSize, artSize)
-      ctx.restore()
+      const size = 520
+      ctx.drawImage(makeTintedCanvas(patternMaskCanvas, '#fbfaf2'), (artX + stubX - size) / 2, (H - size) / 2, size, size)
     }
 
-    // Бесшовное мягкое затемнение слева на всю площадь билета
-    const scrim = ctx.createLinearGradient(0, 0, stubX, 0)
-    scrim.addColorStop(0, 'rgba(15, 13, 11, 0.88)')
-    scrim.addColorStop(0.42, 'rgba(15, 13, 11, 0.54)')
-    scrim.addColorStop(0.68, 'rgba(15, 13, 11, 0.1)')
-    scrim.addColorStop(1, 'rgba(15, 13, 11, 0)')
-    ctx.fillStyle = scrim
-    ctx.fillRect(0, 0, stubX, H)
-
-    // Тонкая внутренняя рамка
-    ctx.strokeStyle = 'rgba(242, 224, 188, 0.16)'
-    ctx.lineWidth = 1.6
-    ctx.strokeRect(20, 20, stubX - 38, H - 40)
-
-    // Светлая типографика слева — приглашение в лавку Люмрид
-    ctx.fillStyle = 'rgba(232, 206, 158, 0.8)'
-    ctx.font = '500 18px "Akzidenz-Grotesk Pro", sans-serif'
-    ctx.fillText('ЛАВКА ЛЮМРИД · ПОЛУЧЕНИЕ ЗАКЛАДКИ', 68, 74)
-
-    ctx.fillStyle = '#fcf7ee'
-    ctx.font = '700 72px "Monch Antiqua Bold", Georgia, serif'
-    ctx.fillText('Ваш билет в лавку', 68, 166)
-
-    ctx.fillStyle = 'rgba(242, 232, 214, 0.8)'
-    ctx.font = '400 23px "Akzidenz-Grotesk Pro", sans-serif'
-    ctx.fillText('Экземпляр забронирован онлайн. Покажите этот билет', 68, 214)
-    ctx.fillText('в лавке Люмрид, чтобы забрать вашу закладку.', 68, 246)
-
-    // Волнистая линия в светло-золотом тоне
-    ctx.strokeStyle = 'rgba(238, 214, 168, 0.78)'
-    ctx.lineWidth = 2.6
-    ctx.beginPath()
-    ctx.moveTo(68, 292)
-    ctx.bezierCurveTo(124, 274, 166, 310, 222, 292)
-    ctx.bezierCurveTo(266, 278, 298, 302, 336, 290)
-    ctx.stroke()
+    ctx.fillStyle = ink
+    ctx.font = '400 extra-condensed 118px "Noto Serif Display", Georgia, serif'
+    ctx.fillText('Билет в лавку', 64, 160)
+    ctx.font = '400 27px "Monch Antiqua", Georgia, serif'
+    ctx.fillText('Закладка ждёт тебя. Покажи билет', 66, 226)
+    ctx.fillText('в лавке Люмрид, чтобы забрать её.', 66, 262)
 
     const rows = [
-      ['выдача', 'ежедневно · 11:00–21:00', false],
-      ['заказ', `${p.label} · ${t.label}`, false],
-      ['узор', (tat && tat.name ? tat.name : 'бабочка').toLowerCase(), true],
-      ['оплачено', fmtPrice(p.price), 'price']
+      ['когда', 'каждый день, 11:00–21:00'],
+      ['что', `${p.label}, ${t.label}`],
+      ['узор', (tat && tat.name ? tat.name : 'бабочка').toLowerCase()],
+      ['оплачено', fmtPrice(p.price)]
     ]
-    rows.forEach(([k, v, style], idx) => {
-      const y = 390 + idx * 62
-      ctx.fillStyle = 'rgba(235, 224, 206, 0.56)'
-      ctx.font = '400 22px "Akzidenz-Grotesk Pro", sans-serif'
-      ctx.textAlign = 'left'
-      ctx.fillText(k, 68, y)
-
+    rows.forEach(([k, v], i) => {
+      const y = 420 + i * 66
+      ctx.fillStyle = 'rgba(30, 43, 44, 0.24)'
+      ctx.fillRect(66, y - 44, artX - 132, 1.5)
+      ctx.fillStyle = ink
+      ctx.font = 'italic 400 extra-condensed 34px "Noto Serif Display", Georgia, serif'
+      ctx.fillText(k, 66, y)
+      ctx.font = '400 28px "Monch Antiqua", Georgia, serif'
       ctx.textAlign = 'right'
-      if (style === 'price') {
-        ctx.fillStyle = '#fffdf7'
-        ctx.font = '700 36px "Monch Antiqua Bold", Georgia, serif'
-      } else if (style === true) {
-        ctx.fillStyle = '#f3dfba'
-        ctx.font = 'italic 30px "Cormorant Garamond", Georgia, serif'
-      } else {
-        ctx.fillStyle = '#faf4e8'
-        ctx.font = '500 24px "Akzidenz-Grotesk Pro", sans-serif'
-      }
-      ctx.fillText(v, 640, y)
-
-      if (style !== 'price') {
-        ctx.strokeStyle = 'rgba(242, 224, 188, 0.16)'
-        ctx.lineWidth = 1.4
-        ctx.beginPath(); ctx.moveTo(68, y + 18); ctx.lineTo(640, y + 18); ctx.stroke()
-      }
+      ctx.fontKerning = 'none'
+      ctx.fillText(v, artX - 66, y)
+      ctx.fontKerning = 'auto'
+      ctx.textAlign = 'left'
     })
-    ctx.textAlign = 'left'
 
-    // 2. Контрастный кремовый отрывной корешок справа
-    const stubBg = ctx.createLinearGradient(stubX, 0, W, H)
-    stubBg.addColorStop(0, '#f7f0e2')
-    stubBg.addColorStop(1, '#eae0ca')
-    ctx.fillStyle = stubBg
-    ctx.fillRect(stubX, 0, W - stubX, H)
-
+    ctx.setLineDash([9, 9])
+    ctx.strokeStyle = 'rgba(30, 43, 44, 0.45)'
+    ctx.lineWidth = 2
+    ctx.beginPath(); ctx.moveTo(stubX, 0); ctx.lineTo(stubX, H); ctx.stroke()
+    ctx.setLineDash([])
     ctx.save()
-    ctx.setLineDash([10, 10])
-    ctx.strokeStyle = 'rgba(20, 16, 12, 0.42)'
-    ctx.lineWidth = 2.5
-    ctx.beginPath(); ctx.moveTo(stubX, notchR + 8); ctx.lineTo(stubX, H - notchR - 8); ctx.stroke()
-    ctx.restore()
-
-    if (iconStampImg) drawStampIcon(ctx, stubX + (W - stubX) / 2, 76, 48, '#1a140e')
-
-    ctx.save()
-    ctx.translate(stubX + 46, H - 56)
+    ctx.translate(stubX + 58, H - 60)
     ctx.rotate(-Math.PI / 2)
-    ctx.fillStyle = 'rgba(40, 30, 20, 0.76)'
-    ctx.font = '500 18px "Akzidenz-Grotesk Pro", sans-serif'
-    ctx.fillText(`ВХОД В ЛАВКУ    № ${state.lastOrderNum}`, 0, 0)
+    ctx.font = '400 40px "Monch Antiqua", Georgia, serif'
+    ctx.fillText(`№ ${state.lastOrderNum}`, 0, 0)
     ctx.restore()
-
-    const bars = [6, 3, 9, 3, 4, 10, 3, 6, 3, 8, 4, 3, 10, 4, 3, 7, 4, 10, 3, 6, 3, 9, 4, 3, 8, 4, 10, 3, 7, 4]
-    let by = 140
-    ctx.fillStyle = '#16120e'
-    for (let i = 0; i < bars.length && by < H - 46; i++) {
-      ctx.fillRect(stubX + 98, by, 92, bars[i])
-      by += bars[i] + (i % 3 === 0 ? 7 : 5)
+    const bars = [6, 3, 9, 3, 4, 10, 3, 6, 3, 8, 4, 3, 10, 4, 3, 7, 4, 10, 3, 6, 3, 9, 4, 3, 8, 4, 10, 3, 7, 4, 6, 3, 9, 4, 3, 10, 5, 3, 8]
+    let by = 60
+    for (let i = 0; i < bars.length && by < H - 66; i++) {
+      ctx.fillRect(stubX + 86, by, 72, bars[i])
+      by += bars[i] + (i % 3 === 0 ? 11 : 8)
     }
-
-    ctx.restore()
 
     const a = document.createElement('a')
     a.download = `lumread-ticket-${state.lastOrderNum}.png`
@@ -2093,6 +2001,7 @@ if (s5El && canvasHost) {
     camera.aspect = w / h
     camera.updateProjectionMatrix()
     renderer.setSize(w, h)
+    fitPainting()
     state.camGoalPos.copy(getTargetCamPos())
   }
   window.addEventListener('resize', handleResize)
@@ -2116,7 +2025,6 @@ if (s5El && canvasHost) {
     if (elapsed - lastDisplayT > 0.05) {
       lastDisplayT = elapsed
       updateBookmarkDisplay(elapsed)
-      if (vfClockEl) vfClockEl.textContent = formatShortClock(state.realTimeSec)
     }
 
     const targetOpen = state.opened ? 1 : 0
@@ -2166,7 +2074,7 @@ if (s5El && canvasHost) {
         tasselPivot.rotation.x = Math.abs(state.tasselAngle) * 0.2
       }
     } else if (state.pack === 'box') {
-      boxGroup.position.set(eOpen * 0.52, 0.04, 0)
+      boxGroup.position.set(eOpen * 1.75, 0.04, 0)
       boxGroup.rotation.set(0.14 - eOpen * 0.05, -0.1 + eOpen * 0.14, 0)
 
       if (boxLidPivot) {

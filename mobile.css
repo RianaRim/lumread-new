@@ -1,170 +1,71 @@
+/* Телефон: те же картины и те же слова, одна колонка */
 @media (max-width: 860px) {
-  .sn-tagline,
-  .sn-menu,
-  #scroll-rail {
-    display: none !important;
-  }
+  .is-morning { background-image: url('./assets/paint/morning-m.webp'); background-position: 68% 60%; }
+  .is-mist { background-image: url('./assets/paint/mist-m.webp'); }
+  .is-night,
+  .room-lit { background-image: url('./assets/paint/night-m.webp'); }
+  .is-dawn { background-image: url('./assets/paint/dawn-m.webp'); }
 
-  #site-nav {
-    height: 60px;
-    padding: 0 16px;
-  }
+  /* Навигация: имя слева, часы справа, остальное в оглавлении */
+  .sn-menu { display: none; }
+  #menu-orb { width: 36px; }
 
-  .sn-brand-name { font-size: 22px; }
-  #menu-orb { width: 38px; height: 38px; }
-  
-  /* Глава 0 */
-  #stage {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100dvh;
-    transform: none !important;
-  }
-
-  #hero-mark {
-    top: 70px;
-    width: 30px;
-    height: 42px;
-  }
-
-  #stage h1 {
-    top: 120px;
-    padding: 0 16px;
-    font-size: clamp(30px, 8.2vw, 44px);
-    line-height: 1.08;
-  }
-
-  #hero-sub {
-    top: 210px;
-    width: 88vw;
-    font-size: clamp(16px, 4.2vw, 19px);
-  }
-
-  #papers, #lens { touch-action: none; }
-
-  #sticker {
-    width: clamp(92px, 26vw, 120px);
-    height: auto;
-    transform-origin: 0 0;
-  }
-
-  #hero-swipe-cue {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: calc(max(20px, env(safe-area-inset-bottom)) + 66px);
-    z-index: 12;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .hsc-dots { display: inline-flex; gap: 10px; }
-  .hsc-dot { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: rgba(242, 224, 188, 0.34); transition: width 0.32s ease, background 0.3s ease; }
-  .hsc-dot.is-active { width: 24px; background: #f5dcb0; }
-  .hsc-label { display: inline-flex; gap: 8px; font-size: 13px; color: var(--muted); transition: opacity 0.4s ease; }
-  #hero-swipe-cue.is-swiped .hsc-label { opacity: 0; }
-
-  .hero-cta {
-    top: auto;
-    bottom: max(18px, env(safe-area-inset-bottom));
-    font-size: 20px;
-    padding: 10px 22px 15px;
-    white-space: nowrap;
-  }
-
-  /* Глава 1 */
-  #chapter { top: 68px; }
-  .ch-title { font-size: clamp(32px, 8.2vw, 42px); }
-  .ch-sub-cue { font-size: 16px; }
-
-  #s2-info {
-    left: 16px;
-    right: 16px;
-    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 68px);
-    max-width: none;
-    text-align: center;
-  }
-
-  #s2-dock {
-    left: 10px;
-    right: 10px;
-    bottom: max(10px, env(safe-area-inset-bottom));
-    transform: none;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 6px 16px;
-  }
-
-  .dock-link { font-size: 16px; }
-
-  /* Глава 2 */
-  #s3.ch2-screen {
-    padding: 66px 12px max(12px, env(safe-area-inset-bottom));
-  }
-
-  .ch2-books { gap: 18px; flex-wrap: wrap; justify-content: center; }
-  .ch2-book-tab { font-size: 20px; }
-
-  .ch2-layout {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 14px;
-  }
-
-  .ch2-timers {
-    width: 100%;
-    flex-direction: row;
-    justify-content: center;
-    gap: 0;
-  }
-
-  .ch2-timer-block { flex: 0 1 50%; text-align: center; padding: 0 10px; }
-  .ch2-timer-block.is-book { border-left: 1px solid var(--line); }
-  .ch2-timer-val { font-size: clamp(22px, 6vw, 28px); }
-
-  .ch2-book-stage { width: 100%; height: min(36dvh, 270px); flex: 0 0 auto; padding: 0; }
-  .ch2-loupe { width: min(250px, 70vw); }
-  #ch2-held-bm { display: none; }
-
-  .ch2-right-col { flex-direction: row; gap: 22px; }
-  .ch2-bookmark-dock { width: auto; }
-  .ch2-panel-svg { display: none; }
-  .ch2-bm-hint { margin-top: 0; }
-
-  .ch2-pager { flex-wrap: wrap; gap: 10px 20px; }
-
-  /* Полноэкранное меню на мобильном */
   .cm-grid { grid-template-columns: 1fr; }
   .cm-visual { display: none; }
-  .cm-nav { align-items: center; gap: 10px; }
-  .cm-item { flex-direction: column; align-items: center; gap: 2px; }
+  .cm-item { flex-direction: column; gap: 0; }
   .cm-item:hover { transform: none; }
-  .cm-line > .wavy-word { font-size: clamp(32px, 9.5vw, 48px); }
-  .cm-note { font-size: 14px; opacity: 0.56; transform: none; }
-  .cm-foot { justify-content: center; }
-  .cm-foot-hint { display: none; }
+  .cm-line > .wavy-word { font-size: min(17vw, 11dvh); }
+  .cm-note { font-size: 20px; opacity: 0.8; transform: none; }
+
+  /* Вступление */
+  :is(#hero-title, [data-twin='hero-title']) { top: 13dvh; font-size: min(19.5vw, 13dvh); line-height: 0.92; }
+  .ht-b { margin-top: 0.12em; }
+  #lens { pointer-events: auto; touch-action: none; }
+  :is(#hero-sub, [data-twin='hero-sub']) { bottom: calc(max(22px, env(safe-area-inset-bottom)) + 74px); font-size: 20px; }
+  .hero-cta { right: auto; left: calc(var(--edge) - 6px); bottom: max(20px, env(safe-area-inset-bottom)); font-size: 31px; }
+
+  /* Закладка */
+  #chapter { top: 12dvh; bottom: auto; }
+  #chapter .ch-title { font-size: 19vw; }
+  .ch-sub-cue { margin-top: 8px; }
+  #s2-info { left: var(--edge); right: var(--edge); width: auto; text-align: left; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 66px); }
+  #s2-dock { left: var(--edge); right: var(--edge); bottom: max(14px, env(safe-area-inset-bottom)); flex-wrap: wrap; gap: 0 18px; }
+
+  /* История */
+  #s3.ch2-screen { padding: 9dvh 14px max(12px, env(safe-area-inset-bottom)); }
+  .ch2-books { flex-direction: column; gap: 2px; font-size: 32px; }
+  #ch2-head { text-align: left; }
+  .ch2-layout { display: flex; flex-direction: column; justify-content: center; }
+  .ch2-timers { position: static; padding: 0 4px 14px; }
+  .ch2-book-stage { flex: 0 0 auto; height: min(42dvh, 72vw); margin: 0; }
+  .ch2-loupe { width: min(250px, 70vw); }
+  #ch2-held-bm { display: none; }
+  .ch2-pager { flex-direction: column; gap: 10px; }
+  .ch2-tools { flex-wrap: wrap; justify-content: center; gap: 6px 16px; padding: 8px 14px 10px; }
+  .ch2-gap { flex-basis: 100%; height: 0; }
+  .ch2-tool { padding: 7px 0; }
+
+  .ch2-sit-band { grid-template-columns: 1fr auto; gap: 2px 16px; padding-block: 8px 14px; }
+  .ch2-sit-word { font-size: 17vw; }
+  .ch2-sit-text { grid-row: 2; grid-column: 1 / -1; text-align: left; }
+  .ch2-sit-btn { font-size: 30px; }
 
   #ch2-emo-modal { align-items: center; overflow-y: auto; }
-  .ch2-emo-bm-shell { width: min(300px, 82vw); }
-  #ch2-emo-modal .ch2-emo-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
-  .ew-frame { width: 44px; height: 44px; }
-  .ch2-emo-win .ew-aperture { width: 38px !important; height: 38px !important; }
-  .ew-title { font-size: 14px; }
+  .ch2-emo-hero { height: 24vh; }
+  .ch2-emo-bm-shell { height: 56%; left: auto; right: -2%; margin-left: 0; }
+  #ch2-emo-modal .ch2-emo-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 22px; }
+  .emo-light-art { height: 11vh; }
 
-  /* Глава 3 */
-  #ch3-head { top: 68px; }
-  #s4 .ch3-place-hint { top: 126px; width: 90vw; font-size: 18px; }
-  #s4:not([data-step='1']) .ch3-sym-btn { width: calc(var(--size) * 0.6); }
+  /* След */
+  #ch3-head { top: 12dvh; bottom: auto; right: var(--edge); }
+  #ch3-head .ch-title { font-size: 19vw; }
+  #s4 .ch3-place-hint { bottom: auto; top: calc(19vw * 0.9 + 14px); width: auto; }
 
   #s4[data-step='1'] .ch3-parallax {
-    top: 162px;
+    top: auto;
     left: 0;
     right: 0;
-    bottom: auto;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 112px);
     height: 94px;
     display: flex;
     align-items: center;
@@ -174,84 +75,36 @@
     pointer-events: auto;
     z-index: 16;
   }
-
-  #s4[data-step='1'] .ch3-sym-btn {
-    position: relative;
-    left: auto;
-    top: auto;
-    flex: 0 0 74px;
-    width: 74px;
-    height: 84px;
-    transform: none;
-  }
-
+  #s4[data-step='1'] .ch3-sym-btn { position: relative; left: auto; top: auto; flex: 0 0 74px; width: 74px; height: 84px; transform: none; }
   #s4[data-step='1'] .ch3-sym-btn img { width: 50px; height: 50px; }
-  #s4[data-step='1'] .ch3-sym-name { opacity: 0.9; transform: none; font-size: 12px; }
+  #s4[data-step='1'] .ch3-sym-name { opacity: 0.9; transform: none; font-size: 13px; }
 
-  #s4 .ch3-ritual { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 98px); }
-  #s4 .ch3-ritual-links { flex-wrap: wrap; gap: 6px 10px; }
+  .ch3-footer { left: var(--edge); right: var(--edge); bottom: max(14px, env(safe-area-inset-bottom)); flex-direction: column; align-items: flex-start; gap: 6px; }
+  #s4 .ch3-ritual { left: var(--edge); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 118px); transform: none; }
+  #s4[data-step='2'] .ch3-ritual { transform: none; }
+  #s4 .ch3-ritual-links { flex-wrap: wrap; justify-content: flex-start; gap: 4px 20px; }
 
-  /* Ритуал Главы 2 на мобильном */
-  .ch2-sit-ritual {
-    grid-template-columns: 1fr;
-    gap: 18px;
-    text-align: center;
-    padding: 12px 6px;
-  }
+  /* Лавка: картина сверху, заказ снизу */
+  #s5.ch4-screen { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  .ch4-stage-wrap { background-image: url('./assets/paint/moonrise-m.webp'); }
+  .ch4-inspect-btn { bottom: 8px; }
+  .ch4-deck { padding: 10px var(--edge) max(14px, env(safe-area-inset-bottom)); }
+  .ch4-title { font-size: 15vw; margin-bottom: 6px; }
+  .ch4-pack-btn { padding: 5px 0 7px; }
+  .ch4-pack-name { font-size: 28px; }
+  .ch4-desc { display: none; }
+  .ch4-moons { margin-top: 8px; }
+  .ch4-checkout { padding-top: 6px; }
+  .ch4-price-val { font-size: 38px; }
+  .ch4-order-btn { font-size: 34px; }
 
-  .ch2-sit-arch { max-width: 240px; aspect-ratio: 4 / 4.2; margin: 0 auto; }
-  .ch2-sit-editorial { align-items: center; text-align: center; gap: 10px; }
-  .ch2-sit-editorial h3 { font-size: 30px; }
-  .ch2-sit-text { font-size: 15px; }
-
-  /* Глава 3 на мобильном */
-  #s4 .ch3-place-hint { gap: 6px; }
-  .ch3-step-pill { font-size: 14px; }
-
-  /* Глава 4 на мобильном */
-  .ch4-vf { inset: 8px 12px 8px; }
-  .ch4-bg-word { font-size: 24vw; }
-  .ch4-inspect-btn { bottom: 10px; font-size: 16px; }
-
-  .ch4-deck {
-    grid-template-columns: 1fr auto;
-    gap: 12px 10px;
-    padding: 12px 14px max(14px, env(safe-area-inset-bottom));
-  }
-
-  .ch4-pack-list {
-    grid-column: 1 / -1;
-    justify-content: space-around;
-    gap: 8px;
-  }
-
-  .ch4-deck-sep { display: none; }
-  .ch4-pack-btn { font-size: 18px; }
-  .ch4-moons { justify-content: flex-start; gap: 14px; }
-  .ch4-moon-svg { width: 24px; height: 24px; }
-  .ch4-moon-lbl { display: none; }
-  .ch4-price-val { font-size: 20px; }
-  .ch4-order-btn { font-size: 18px; padding: 8px 16px 14px; }
-
-  /* Постер-билет на мобильном */
-  .ch4-ticket {
-    min-height: 0;
-    grid-template-columns: 1fr;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
-  .tk-main { padding: 22px 20px 20px; border-right: 1px solid rgba(242, 224, 188, 0.16); }
-  .tk-copy { max-width: 100%; }
-  .tk-symbol-bleed { right: -18px; height: 86%; opacity: 0.42; }
-  .tk-orbit-ring { width: 200px; height: 200px; right: -20px; }
-  .tk-stub {
-    border-left: 0;
-    border-top: 1.5px dashed rgba(20, 16, 12, 0.42);
-    flex-direction: row;
-    padding: 14px 20px;
-  }
-  .tk-stub-mid { flex-direction: row; padding-left: 0; }
-  .tk-ctrl, .tk-serial { writing-mode: horizontal-tb; transform: none; }
-  .tk-barcode { display: none; }
+  .ch4-ticket { aspect-ratio: auto; grid-template-columns: 1fr 64px; grid-template-rows: auto 34vw; }
+  .tk-copy { padding: 20px 18px; }
+  .tk-row { font-size: 15px; }
+  .tk-art { grid-row: 2; }
+  .tk-art img { width: auto; height: 90%; }
+  .tk-stub { grid-column: 2; grid-row: 1 / 3; }
+  .tk-serial { display: none; }
+  .tk-barcode { right: 25%; width: 50%; height: 88%; top: 6%; }
+  .ch4-done-actions { gap: 14px 24px; }
 }

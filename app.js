@@ -5,10 +5,8 @@
 
   const storyEl = $('story')
   const stage = $('stage')
-  const srFill = $('sr-fill')
-  const washEl = $('chapter-wash')
-  const navLinks = [...document.querySelectorAll('#site-nav .sn-link')]
-  const snExpand = $('sn-expand')
+  const navWords = [...document.querySelectorAll('#site-nav .sn-word')]
+  const skies = [...document.querySelectorAll('#sky .sky-l')]
 
   const LR = (window.LR = {
     p: 0,
@@ -21,363 +19,178 @@
 
   let lensFade = 0
   let Q = 0
-  let scale = 1
 
   const isMob = () => window.innerWidth <= 860
 
-  function fit() {
-    if (isMob()) {
-      scale = 1
-      stage.style.transform = 'none'
-    } else {
-      scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080)
-      stage.style.transform = `translate(${-960 * scale}px, ${-540 * scale}px) scale(${scale})`
-    }
-  }
-  window.addEventListener('resize', fit)
-  fit()
+  // ===== 1. Вступление: стекло закладки идёт за курсором и увеличивает картину и слова =====
+  const zoomBox = $('zoom'), lensEl = $('lens'), heroTitle = $('hero-title')
+  const LW = 584, LH = 284 // исходный размер рамки
+  const ZOOM = 1.55
 
-  // ===== 1. Печатная машинка в Главе 0 =====
-  const TW_TEXT = 'закладка, которая замедляет время во время чтения'
-  const twLive = $('tw-live')
-  const twCaret = $('tw-caret')
-
-  function startTypewriter() {
-    if (!twLive) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      twLive.textContent = TW_TEXT
-      if (twCaret) twCaret.classList.add('is-done')
-      return
-    }
-    let idx = 0
-    twLive.textContent = ''
-    const typeNext = () => {
-      idx++
-      twLive.textContent = TW_TEXT.slice(0, idx)
-      if (idx < TW_TEXT.length) {
-        const ch = TW_TEXT[idx - 1]
-        setTimeout(typeNext, ch === ',' ? 140 : 30 + Math.random() * 20)
-      } else if (twCaret) {
-        twCaret.classList.add('is-done')
-      }
-    }
-    setTimeout(typeNext, 320)
-  }
-  startTypewriter()
-
-  // ===== 2. Книжные обрезки, линза и таймеры Главы 0 =====
-  const zoomBox = $('zoom')
-  const lensEl = $('lens')
-  const stickerEl = $('sticker')
-  const papers = [...document.querySelectorAll('#papers .paper')]
-
-  const PA = [742 / 1216, 603 / 819, 560 / 752]
-  const WC = PA.map((a) => Math.round(650 * Math.sqrt(PA[0] / a)))
-  const SLOT = {
-    C: { x: 1090, y: 742, k: 1.0, r: 1.5, b: 0, d: 0.55 },
-    L: { x: 150, y: 760, k: 0.78, r: -7, b: 1, d: 1.25 },
-    R: { x: 1790, y: 748, k: 0.85, r: 6, b: 1, d: 1.25 }
-  }
-  const slotOf = ['C', 'R', 'L']
-
-  const BOOK_CLIPPINGS = [
-    {
-      w: 1216, h: 742, seed: 11, spine: 'left', paperTop: '#f5ede0', paperBot: '#e8dcc7',
-      header: 'ДЖЕЙН ОСТЕН  ·  ГОРДОСТЬ И ПРЕДУБЕЖДЕНИЕ', page: '— 84 —', fontSize: 31, lineHeight: 47,
-      paragraphs: [
-        '«Право, нет на свете удовольствия, которое могло бы сравниться с чтением! Всё надоедает гораздо скорее, чем книга. Когда у меня будет свой дом, я буду чувствовать себя совершенно несчастной, если в нём не окажется прекрасной библиотеки.»',
-        'Элизабет подняла глаза от страницы и невольно улыбнулась. В тишине гостиной слышалось лишь ровное тиканье каминных часов да шелест перевёрнутого листа — и казалось, будто сам вечер замедлил свой ход.'
-      ]
-    },
-    {
-      w: 1092, h: 804, seed: 29, spine: 'right', paperTop: '#f1ece2', paperBot: '#e3dacb',
-      header: 'Ф. М. ДОСТОЕВСКИЙ  ·  БЕЛЫЕ НОЧИ', page: '— 19 —', fontSize: 30, lineHeight: 46,
-      paragraphs: [
-        'Была чудная ночь, такая ночь, которая разве только и может быть тогда, когда мы молоды, любезный читатель. Небо было такое звёздное, такое светлое небо, что, взглянув на него, невольно нужно было спросить себя: неужели же могут жить под таким небом разные сердитые и капризные люди?',
-        'Есть что-то неизъяснимо трогательное в нашей петербургской природе, когда она, с наступлением весны, вдруг выкажет всю мощь свою...'
-      ]
-    },
-    {
-      w: 1080, h: 804, seed: 47, spine: 'left', paperTop: '#f2e8d6', paperBot: '#e2d3b9',
-      header: 'ШАРЛОТТА БРОНТЕ  ·  ДЖЕЙН ЭЙР', page: '— 11 —', fontSize: 30, lineHeight: 46,
-      paragraphs: [
-        'Забравшись на подоконник, я поджала под себя ноги и задёрнула красную штору; так я оказалась в двойном укрытии. Справа складки алой материи заслоняли меня от комнаты, слева прозрачные стёкла защищали от хмурого дня.',
-        'Время от времени, переворачивая страницу книги, я поглядывала на зимний вечер за окном. С книгой на коленях я чувствовала себя счастливой.'
-      ]
-    }
-  ]
-
-  function buildBookClipping(clip) {
-    const { w, h, seed } = clip
-    let s = seed * 9301 + 49297
-    const rand = () => { s = (s * 9301 + 49297) % 233280; return s / 233280 }
-
-    const sharp = document.createElement('canvas')
-    sharp.width = w; sharp.height = h
-    const ctx = sharp.getContext('2d')
-    const mX = 26, mY = 24, pw = w - mX * 2, ph = h - mY * 2
-
-    const traceClipping = () => {
-      const steps = 42
-      ctx.beginPath()
-      ctx.moveTo(mX, mY)
-      for (let i = 1; i <= steps; i++) {
-        const t = i / steps
-        ctx.lineTo(mX + pw * t, mY + (i === steps ? 0 : Math.sin(t * 17 + seed) * 1.4 + (rand() - 0.5) * 2.2))
-      }
-      ctx.lineTo(mX + pw, mY + ph)
-      for (let i = steps - 1; i >= 0; i--) {
-        const t = i / steps
-        ctx.lineTo(mX + pw * t, mY + ph + (i === 0 ? 0 : Math.cos(t * 19 + seed) * 1.5 + (rand() - 0.5) * 2.2))
-      }
-      ctx.closePath()
-    }
-
-    ctx.save()
-    traceClipping()
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 9
-    ctx.fillStyle = clip.paperTop; ctx.fill()
-    ctx.restore()
-
-    ctx.save()
-    traceClipping(); ctx.clip()
-    const bg = ctx.createLinearGradient(mX, mY, mX + pw, mY + ph)
-    bg.addColorStop(0, clip.paperTop); bg.addColorStop(1, clip.paperBot)
-    ctx.fillStyle = bg; ctx.fillRect(mX, mY, pw, ph)
-
-    const spineW = 105
-    const sx0 = clip.spine === 'left' ? mX : mX + pw
-    const sx1 = clip.spine === 'left' ? mX + spineW : mX + pw - spineW
-    const sg = ctx.createLinearGradient(sx0, 0, sx1, 0)
-    sg.addColorStop(0, 'rgba(66, 50, 32, 0.24)'); sg.addColorStop(0.45, 'rgba(66, 50, 32, 0.07)'); sg.addColorStop(1, 'rgba(66, 50, 32, 0)')
-    ctx.fillStyle = sg; ctx.fillRect(clip.spine === 'left' ? mX : mX + pw - spineW, mY, spineW, ph)
-
-    for (let i = 0; i < 1400; i++) {
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(118, 96, 68, 0.045)' : 'rgba(255, 252, 244, 0.08)'
-      ctx.fillRect(mX + rand() * pw, mY + rand() * ph, 2 + (i % 3), 2)
-    }
-
-    const padX = clip.spine === 'left' ? 104 : 84
-    const rightPad = clip.spine === 'right' ? 104 : 84
-    const textW = pw - padX - rightPad, textX = mX + padX
-
-    ctx.fillStyle = '#6c5a45'; ctx.font = '500 18px Georgia, serif'; ctx.fillText(clip.header, textX, mY + 64)
-    ctx.fillStyle = 'rgba(104, 86, 64, 0.3)'; ctx.fillRect(textX, mY + 82, textW, 1.5)
-    ctx.fillStyle = '#211b15'; ctx.font = `400 ${clip.fontSize}px Georgia, serif`
-
-    const indent = 44
-    let curY = mY + 144
-    clip.paragraphs.forEach((para) => {
-      let line = '', isFirst = true
-      for (const word of para.split(' ')) {
-        const test = line ? `${line} ${word}` : word
-        if (ctx.measureText(test).width > (isFirst ? textW - indent : textW) && line) {
-          ctx.fillText(line, textX + (isFirst ? indent : 0), curY)
-          curY += clip.lineHeight; line = word; isFirst = false
-        } else line = test
-      }
-      if (line) { ctx.fillText(line, textX + (isFirst ? indent : 0), curY); curY += clip.lineHeight + 18 }
-    })
-
-    ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = '#6a5844'; ctx.font = '400 22px Georgia, serif'
-    ctx.fillText(clip.page, mX + pw / 2, mY + ph - 38); ctx.restore()
-
-    traceClipping(); ctx.strokeStyle = 'rgba(116, 94, 68, 0.28)'; ctx.lineWidth = 2; ctx.stroke()
-    ctx.restore()
-
-    const blur = document.createElement('canvas')
-    blur.width = Math.round(w * 1.2); blur.height = Math.round(h * 1.2)
-    const bctx = blur.getContext('2d')
-    bctx.filter = 'blur(16px)'; bctx.drawImage(sharp, w * 0.1, h * 0.1)
-    return { sharpUrl: sharp.toDataURL('image/png'), blurUrl: blur.toDataURL('image/png') }
-  }
-
-  const crispClipUrls = []
-  papers.forEach((el, i) => {
-    const clip = BOOK_CLIPPINGS[i]
-    if (!clip) return
-    const { sharpUrl, blurUrl } = buildBookClipping(clip)
-    crispClipUrls.push(sharpUrl)
-    const shImg = el.querySelector('.sh'), blImg = el.querySelector('.bl')
-    if (shImg) { shImg.src = sharpUrl; shImg.alt = clip.header }
-    if (blImg) { blImg.src = blurUrl; blImg.style.left = '-10%'; blImg.style.top = '-10%'; blImg.style.width = '120%'; blImg.style.height = 'auto' }
-  })
-  const cmPage0 = $('cm-art-page0'), cmSpL = $('cm-art-spread-l'), cmSpR = $('cm-art-spread-r')
-  if (cmPage0 && crispClipUrls[0]) cmPage0.src = crispClipUrls[0]
-  if (cmSpL && crispClipUrls[0]) cmSpL.src = crispClipUrls[0]
-  if (cmSpR && crispClipUrls[1]) cmSpR.src = crispClipUrls[1]
-
-  const mirrors = papers.map((el, i) => {
-    el.style.width = WC[i] + 'px'
-    const m = document.createElement('div')
-    m.className = 'paper'; m.style.width = WC[i] + 'px'
-    const im = document.createElement('img'); im.alt = ''; im.src = el.querySelector('.sh').src
-    m.appendChild(im); zoomBox.appendChild(m)
-    return m
+  // Под стеклом лежит вторая копия экрана: та же картина и те же слова, только крупнее
+  zoomBox.innerHTML = '<div class="sky-l is-morning"></div>'
+  ;['hero-title', 'hero-sub', 'hero-cta'].forEach((id) => {
+    const twin = $(id).cloneNode(true)
+    twin.dataset.twin = id
+    twin.removeAttribute('id'); twin.removeAttribute('href')
+    zoomBox.appendChild(twin)
   })
 
-  const PS = papers.map((el, i) => {
-    const s = SLOT[slotOf[i]]
-    return Object.assign({ el, sh: el.querySelector('.sh'), bl: el.querySelector('.bl'), z: slotOf[i] === 'C' ? 3 : 1, from: { ...s }, animT: 1, animDur: 0.82, arcDir: 0 }, s)
-  })
-
-  function paperClasses() {
-    papers.forEach((el, i) => {
-      el.classList.toggle('side', slotOf[i] !== 'C')
-      el.style.zIndex = mirrors[i].style.zIndex = PS[i].z
-    })
-  }
-  paperClasses()
-
-  const swipeCueEl = document.createElement('div')
-  swipeCueEl.id = 'hero-swipe-cue'
-  swipeCueEl.innerHTML = `
-    <div class="hsc-dots" role="tablist" aria-label="Выбор страницы">
-      <button type="button" class="hsc-dot is-active" data-clip="0" aria-label="Страница 1"></button>
-      <button type="button" class="hsc-dot" data-clip="1" aria-label="Страница 2"></button>
-      <button type="button" class="hsc-dot" data-clip="2" aria-label="Страница 3"></button>
-    </div>
-    <div class="hsc-label"><span>‹</span><span>свайпни страницу</span><span>›</span></div>
-  `
-  stage.appendChild(swipeCueEl)
-  const cueDots = [...swipeCueEl.querySelectorAll('.hsc-dot')]
-  const syncCueDots = () => cueDots.forEach((d, idx) => d.classList.toggle('is-active', idx === slotOf.indexOf('C')))
-
-  let heroSwipe = null, swipeDragTarget = 0, swipeDragSmooth = 0, suppressLensClick = false
-
-  function beginPaperGlide(incomingIdx, outgoingIdx) {
-    if (isMob() && Math.abs(swipeDragSmooth) > 0.1) {
-      PS.forEach((p, idx) => {
-        p.x += idx === outgoingIdx ? swipeDragSmooth : swipeDragSmooth * 0.48
-        if (idx === outgoingIdx) p.r += swipeDragSmooth * 0.045
-      })
-      swipeDragSmooth = swipeDragTarget = 0
-    }
-    PS.forEach((p, idx) => {
-      p.from = { x: p.x, y: p.y, k: p.k, r: p.r, b: p.b, d: p.d }
-      p.animT = 0; p.animDur = 0.82
-      p.arcDir = idx === incomingIdx ? -1 : idx === outgoingIdx ? 1 : 0
-    })
-    paperClasses(); syncCueDots(); swipeCueEl.classList.add('is-swiped')
-  }
-
-  function focusPaper(i) {
-    if (slotOf[i] === 'C' || LR.p > 0.04) return
-    const j = slotOf.indexOf('C')
-    slotOf[j] = slotOf[i]; slotOf[i] = 'C'
-    PS.forEach((p) => (p.z = 1)); PS[i].z = 3; PS[j].z = 2
-    beginPaperGlide(i, j)
-  }
-
-  function cyclePaper(dir) {
-    if (LR.p > 0.04) return
-    const cIdx = slotOf.indexOf('C'), lIdx = slotOf.indexOf('L'), rIdx = slotOf.indexOf('R')
-    const incomingIdx = dir > 0 ? rIdx : lIdx
-    if (dir > 0) { slotOf[rIdx] = 'C'; slotOf[cIdx] = 'L'; slotOf[lIdx] = 'R' }
-    else { slotOf[lIdx] = 'C'; slotOf[cIdx] = 'R'; slotOf[rIdx] = 'L' }
-    PS.forEach((p) => (p.z = 1)); PS[incomingIdx].z = 3; PS[cIdx].z = 2
-    beginPaperGlide(incomingIdx, cIdx)
-  }
-
-  cueDots.forEach((dot, i) => dot.addEventListener('click', (e) => { e.stopPropagation(); focusPaper(i) }))
-  papers.forEach((el, i) => el.addEventListener('click', () => focusPaper(i)))
-
-  function startHeroSwipe(e) {
-    if (!isMob() || LR.p > 0.04) return
-    heroSwipe = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, moved: false }
-  }
-  $('papers').addEventListener('pointerdown', startHeroSwipe)
-  lensEl.addEventListener('pointerdown', startHeroSwipe)
-
-  window.addEventListener('pointermove', (e) => {
-    if (!heroSwipe || e.pointerId !== heroSwipe.id) return
-    const dx = e.clientX - heroSwipe.x0, dy = e.clientY - heroSwipe.y0
-    heroSwipe.dx = dx
-    if (!heroSwipe.moved && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) heroSwipe.moved = true
-    if (heroSwipe.moved) swipeDragTarget = Math.max(-135, Math.min(135, dx * 0.72))
-  })
-
-  const endHeroSwipe = (e) => {
-    if (!heroSwipe || e.pointerId !== heroSwipe.id) return
-    const { dx, moved } = heroSwipe
-    heroSwipe = null; swipeDragTarget = 0
-    if (moved) {
-      suppressLensClick = true; setTimeout(() => { suppressLensClick = false }, 120)
-      if (Math.abs(dx) > 42) cyclePaper(dx < 0 ? 1 : -1)
-    }
-  }
-  window.addEventListener('pointerup', endHeroSwipe)
-  window.addEventListener('pointercancel', endHeroSwipe)
-
-  function syncHeroSlots(snap = false) {
-    const mob = isMob(), W = window.innerWidth, H = window.innerHeight
-    const baseW = mob ? Math.min(W * 0.76, 320) : 650
-    PA.forEach((a, i) => {
-      WC[i] = Math.round(baseW * Math.sqrt(PA[0] / a))
-      papers[i].style.width = mirrors[i].style.width = WC[i] + 'px'
-    })
-    if (mob) {
-      SLOT.C = { x: W * 0.51, y: H * 0.56, k: 1.0, r: 1.4, b: 0, d: 0.2 }
-      SLOT.L = { x: W * 0.04, y: H * 0.575, k: 0.76, r: -8, b: 1, d: 0.45 }
-      SLOT.R = { x: W * 0.96, y: H * 0.568, k: 0.78, r: 7.5, b: 1, d: 0.45 }
-    } else {
-      const extraX = Math.max(0, (W / scale - 1920) / 2)
-      SLOT.C = { x: 1090, y: 742, k: 1.0, r: 1.5, b: 0, d: 0.55 }
-      SLOT.L = { x: 150 - extraX, y: 760, k: 0.78, r: -7, b: 1, d: 1.25 }
-      SLOT.R = { x: 1790 + extraX, y: 748, k: 0.85, r: 6, b: 1, d: 1.25 }
-    }
-    if (snap) {
-      PS.forEach((p, i) => { const s = SLOT[slotOf[i]]; Object.assign(p, s); p.from = { ...s }; p.animT = 1 })
-    }
-  }
-  syncHeroSlots(true); syncCueDots()
-  window.addEventListener('resize', () => syncHeroSlots(false))
-
-  const LW = 584, LH = 284, LK = 1.267, LCX = 960, LCY = 690
-  const HOT = { x0: 560, x1: 1440, y0: 500, y1: 930 }
-
-  let zoom = 1.12, zt = 1.12, active = false
-  let realSec = 14 * 3600 + 59 * 60, bookSec = 17.78
-  let mx = 0, my = 0, px = 0, py = 0, t = 0, slow = 1, last = performance.now()
-
-  window.addEventListener('pointermove', (e) => {
-    const r = stage.getBoundingClientRect()
-    const x = (e.clientX - r.left) / scale, y = (e.clientY - r.top) / scale
-    if (isMob()) {
-      mx = (x / window.innerWidth - 0.5) * 2; my = (y / window.innerHeight - 0.5) * 2
-      if (e.pointerType !== 'touch') active = y > window.innerHeight * 0.36 && y < window.innerHeight * 0.82
-    } else {
-      active = x > HOT.x0 && x < HOT.x1 && y > HOT.y0 && y < HOT.y1
-      mx = (x / 1920 - 0.5) * 2; my = (y / 1080 - 0.5) * 2
-    }
-  })
-
-  lensEl.addEventListener('click', () => {
-    if (!isMob() || LR.p > 0.04 || suppressLensClick) return
-    active = !active; zt = active ? 1.38 : 1.12
-  })
-
-  document.addEventListener('pointerleave', () => { active = false; mx = my = 0 })
-
-  const t1 = $('t1'), t2 = $('t2'), rate = $('rate'), c2 = $('c2')
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let vw = 1, vh = 1, home = { x: 0, y: 0 }, lensK = 1, titleBox = null
+  function measureHero() {
+    vw = stage.clientWidth; vh = stage.clientHeight
+    lensK = isMob() ? Math.min(0.62, (vw * 0.8) / LW) : Math.max(0.72, Math.min(1.12, vw / 1500))
+    zoomBox.style.width = vw + 'px'; zoomBox.style.height = vh + 'px'
+    home = { x: vw * (isMob() ? 0.5 : 0.56), y: vh * (isMob() ? 0.56 : 0.63) }
+    titleBox = { top: heroTitle.offsetTop, bottom: heroTitle.offsetTop + heroTitle.offsetHeight }
+  }
+  measureHero()
+  window.addEventListener('resize', measureHero)
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureHero)
+
+  let lx = home.x, ly = home.y, aimX = home.x, aimY = home.y
+  let held = false, lastMove = -1e9, tilt = 0
+  let realSec = 14 * 3600 + 59 * 60, bookSec = 17.78, slow = 1, t = 0, last = performance.now()
+
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' && !held) return
+    aimX = e.clientX; aimY = e.clientY - (e.pointerType === 'touch' ? 60 : 0)
+    lastMove = performance.now()
+  })
+  lensEl.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return
+    held = true
+    try { lensEl.setPointerCapture(e.pointerId) } catch (_) {}
+  })
+  ;['pointerup', 'pointercancel'].forEach((ev) => window.addEventListener(ev, () => { held = false }))
+  document.addEventListener('pointerleave', () => { lastMove = -1e9 })
+
+  const t1 = $('t1'), t2 = $('t2'), rate = $('rate')
   const p2 = (n) => String(n).padStart(2, '0')
-  const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
   const formatReal = (sec) => `${p2(Math.floor(sec / 3600) % 24)}.${p2(Math.floor((sec % 3600) / 60))}.${p2(Math.floor(sec % 60))}.${p2(Math.floor((sec * 100) % 100))}`
   const formatBook = (sec) => `${p2(Math.floor(sec / 60) % 100)}.${p2(Math.floor(sec % 60))}.${p2(Math.floor((sec * 100) % 100))}`
+
+  function moveLens(dt, now) {
+    // Пока курсор молчит, стекло само медленно читает заголовок
+    let gx = aimX, gy = aimY
+    if (now - lastMove > 4000 && !held) {
+      const w = still ? 0 : 1
+      gx = home.x + Math.sin(t * 0.32) * vw * 0.2 * w
+      gy = home.y - vh * 0.16 * w + Math.cos(t * 0.45) * vh * 0.17 * w
+    }
+    // Уходя к следующей главе, стекло возвращается в середину: там его ждёт объёмная закладка
+    const back = sm(0, 0.16, LR.p)
+    gx += (vw * 0.5 - gx) * back; gy += (vh * 0.5 - gy) * back
+
+    const k = 1 - Math.exp(-dt * (6 + back * 10)), prev = lx
+    lx += (gx - lx) * k; ly += (gy - ly) * k
+    const lean = Math.max(-7, Math.min(7, (lx - prev) / Math.max(dt, 0.008) * 0.006))
+    tilt += (lean * (1 - back) - tilt) * Math.min(1, dt * 7)
+
+    lensEl.style.transform = `translate3d(${(lx - LW / 2).toFixed(1)}px,${(ly - LH / 2).toFixed(1)}px,0) rotate(${tilt.toFixed(2)}deg) scale(${lensK.toFixed(4)})`
+    lensEl.style.opacity = 1 - lensFade
+    zoomBox.style.transform = `translate(${LW / 2}px,${LH / 2}px) rotate(${(-tilt).toFixed(2)}deg) scale(${(ZOOM / lensK).toFixed(4)}) translate(${(-lx).toFixed(1)}px,${(-ly).toFixed(1)}px)`
+
+    const half = (LH * lensK) / 2
+    const reading = ly + half * 0.6 > titleBox.top && ly - half * 0.6 < titleBox.bottom && LR.p < 0.04
+    slow += ((reading ? 0.1 : 1) - slow) * Math.min(1, dt * 4)
+    realSec += dt * slow
+    if (reading) bookSec += dt
+    t1.textContent = formatReal(realSec); t2.textContent = formatBook(bookSec)
+    rate.textContent = '×' + slow.toFixed(2)
+
+    LR.lens.cx = lx; LR.lens.cy = ly; LR.lens.w = 560 * lensK
+  }
 
   // ===== 3. Смысловой скролл-движок (чистые плавные переходы без наложения 2D на 3D) =====
   const s2 = $('s2'), s3 = $('s3'), s4 = $('s4'), s5 = $('s5'), veil = $('veil')
   const menuOrb = $('menu-orb'), chapterMenu = $('chapter-menu')
   const menuItems = [...document.querySelectorAll('#chapter-menu .cm-item')]
-  const heroParts = [...document.querySelectorAll('#papers, #hero-mark, #stage h1, #hero-sub, #hero-cta, #hero-swipe-cue')]
+  const heroParts = [heroTitle, $('hero-sub'), $('hero-cta')]
 
   const clamp01 = (v) => Math.min(1, Math.max(0, v))
   const sm = (a, b, x) => { const u = clamp01((x - a) / (b - a)); return u * u * (3 - 2 * u) }
 
   // Середины плато для каждой из 5 глав
   const CHAPTER_SCROLL_STOPS = [0.0, 0.28, 0.53, 0.77, 1.0]
-  const maxScrollY = () => Math.max(1, (storyEl ? storyEl.offsetHeight : window.innerHeight) - window.innerHeight)
+
+  // ===== Засовы: дальше главы не пролистать, пока её действие не закончено =====
+  // Лента страницы просто заканчивается на закрытой главе, поэтому прокрутка упирается сама, без рывков.
+  // Назад листать можно всегда; переход из меню открывает всё, что было до выбранной главы.
+  const GATES = { 1: 0.32, 2: 0.57, 3: 0.8 }
+  const GATE_KEY = 'lumread-gates'
+  const openGates = new Set()
+  try { JSON.parse(sessionStorage.getItem(GATE_KEY) || '[]').forEach((n) => openGates.add(n)) } catch (_) {}
+
+  const closedGate = () => [1, 2, 3].find((n) => !openGates.has(n)) || 0
+  const storySpan = () => GATES[closedGate()] || 1
+  const syncStoryLength = () => storyEl && storyEl.style.setProperty('--story-span', storySpan())
+
+  function openGate(...list) {
+    list.forEach((n) => openGates.add(n))
+    try { sessionStorage.setItem(GATE_KEY, JSON.stringify([...openGates])) } catch (_) {}
+    syncStoryLength()
+    LR.hideGateNote()
+  }
+  LR.openGate = openGate
+
+  const gateNote = $('gate-note'), gateNoteText = $('gate-note-text')
+  let gateTimer = 0
+  LR.gateTask = {
+    1: () => ({ text: 'закладка тебя ещё не знает: приложи палец к отпечатку', target: LR.s2 > 0.9 && $('scan').classList.contains('is-back') ? document.querySelector('#s2-dock [data-zone="3"]') : $('scan') })
+  }
+  LR.showGateNote = (n) => {
+    const task = LR.gateTask[n] && LR.gateTask[n]()
+    if (!task || !gateNote) return
+    if (!gateNote.classList.contains('show') && task.target) {
+      task.target.classList.add('is-nudged')
+      setTimeout(() => task.target.classList.remove('is-nudged'), 1000)
+    }
+    gateNoteText.textContent = task.text
+    gateNote.classList.add('show')
+    clearTimeout(gateTimer)
+    gateTimer = setTimeout(() => gateNote.classList.remove('show'), 2600)
+  }
+
+  LR.hideGateNote = () => gateNote && gateNote.classList.remove('show')
+
+  // Полная длина ленты в пикселях, даже когда она укорочена
+  const maxScrollY = () => {
+    const span = storySpan()
+    const vh = (storyEl ? storyEl.offsetHeight : window.innerHeight) / (600 * span + 100)
+    return Math.max(1, vh * 700 - window.innerHeight)
+  }
+  syncStoryLength()
+
+  // Пока открыто оглавление или выбор эмоции, страница под ними стоит на месте
+  const pageHeld = () => chapterMenu.classList.contains('open') || $('ch2-emo-modal').classList.contains('show')
+  const canScrollInside = (el) => {
+    const box = el && el.closest && el.closest('#ch2-emo-modal')
+    return Boolean(box && box.scrollHeight > box.clientHeight + 1)
+  }
+  const atStoryEnd = () => window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 3
+  const pushForward = () => { if (closedGate() && atStoryEnd()) LR.showGateNote(closedGate()) }
+
+  window.addEventListener('wheel', (e) => {
+    if (pageHeld()) { if (!canScrollInside(e.target)) e.preventDefault(); return }
+    if (e.deltaY > 3 && !e.defaultPrevented) pushForward()
+  }, { passive: false })
+
+  let touchY = 0
+  window.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY }, { passive: true })
+  window.addEventListener('touchmove', (e) => {
+    if (pageHeld()) { if (e.cancelable && !canScrollInside(e.target)) e.preventDefault(); return }
+    if (touchY - e.touches[0].clientY > 44) pushForward()
+  }, { passive: false })
+
+  window.addEventListener('keydown', (e) => {
+    const onControl = e.target.closest && e.target.closest('button, a, input, [role="button"]')
+    const forward = ['ArrowDown', 'PageDown', 'End'].includes(e.key) || (e.key === ' ' && !onControl)
+    if (!forward && !['ArrowUp', 'PageUp', 'Home'].includes(e.key)) return
+    if (pageHeld()) e.preventDefault()
+    else if (forward) pushForward()
+  })
 
   function scrollFractionToPQ(s) {
     const p = sm(0.08, 0.20, s)
@@ -391,7 +204,7 @@
     const s = clamp01(window.scrollY / maxScrollY())
     const { p, q } = scrollFractionToPQ(s)
     targetP = p; targetQ = q
-    if (srFill) srFill.style.transform = `scaleY(${s.toFixed(4)})`
+    if (window.ENG) window.ENG.pourSand(s)
     if (instant) { curP = p; curQ = q; apply(curP); applyQ(curQ) }
   }
 
@@ -402,16 +215,13 @@
 
   function updateGlobalMenuState() {
     const ch = currentChapterIndex()
-    navLinks.forEach((btn) => btn.classList.toggle('is-current', Number(btn.dataset.go) === ch))
+    document.body.dataset.ch = ch
+    navWords.forEach((w) => w.classList.toggle('is-current', Number(w.dataset.ch) === ch))
     menuItems.forEach((btn) => btn.classList.toggle('is-current', Number(btn.dataset.go) === ch))
-    // Автоматически приоткрываем «чтение / след на коже» в шапке, когда пользователь в Главе 2 или 3
-    if (snExpand) snExpand.classList.toggle('is-open', ch === 2 || ch === 3)
   }
 
   const cmCloseBtn = $('cm-close')
   const cmScenes = [...document.querySelectorAll('#chapter-menu .cm-scene')]
-  const cmTattooArt = $('cm-tattoo-art')
-  const cmTicketSym = $('cm-ticket-sym')
 
   function setMenuPreview(idx) {
     const i = Math.max(0, Math.min(4, Number(idx) || 0))
@@ -420,11 +230,6 @@
   }
 
   const openChapterMenu = () => {
-    const tatSrc = window.LR && window.LR.tattoo && window.LR.tattoo.src
-    if (tatSrc) {
-      if (cmTattooArt) cmTattooArt.src = tatSrc
-      if (cmTicketSym) cmTicketSym.src = tatSrc
-    }
     setMenuPreview(currentChapterIndex())
     chapterMenu.classList.add('open')
     chapterMenu.setAttribute('aria-hidden', 'false')
@@ -449,19 +254,25 @@
     btn.addEventListener('focus', () => setMenuPreview(btn.dataset.cmIdx))
   })
 
+  // Небо меняется раньше, чем приходит глава: картины перетекают одна в другую
+  function paintSky() {
+    const seen = [1, sm(0.1, 0.7, LR.p), sm(0.2, 0.8, Q), sm(1.2, 1.8, Q), sm(2.2, 2.8, Q)]
+    skies.forEach((el, i) => {
+      el.style.opacity = seen[i].toFixed(3)
+      el.style.visibility = seen[i] < 0.004 || seen.slice(i + 1).some((v) => v > 0.996) ? 'hidden' : 'visible'
+    })
+  }
+
   function apply(p) {
     LR.p = p
     const out = sm(0, 0.52, p)
-    if (stickerEl) stickerEl.style.opacity = 1 - out
     heroParts.forEach((el) => {
       el.style.opacity = 1 - out
-      if (el.id === 'hero-sub' || el.id === 'hero-cta' || el.id === 'hero-mark') {
-        el.style.transform = `translateX(-50%) translateY(${-48 * out}px)`
-      } else {
-        el.style.transform = `translateY(${-48 * out}px)`
-      }
+      el.style.transform = `translateY(${(-60 * out).toFixed(1)}px)`
       el.style.pointerEvents = out > 0.5 ? 'none' : ''
     })
+    stage.style.visibility = p > 0.985 ? 'hidden' : ''
+    paintSky()
 
     lensFade = sm(0.05, 0.4, p)
     if (lensEl) lensEl.style.opacity = 1 - lensFade
@@ -516,16 +327,7 @@
     s5.style.transform = `translateY(${((1 - in4) * 26).toFixed(1)}px)`
     try { if (window.CH4 && window.CH4.setActive) window.CH4.setActive(in4 > 0.45) } catch (e) {}
 
-    // Мягкая золотистая дымка-связка точно на стыках 0.5 / 1.5 / 2.5
-    if (washEl) {
-      const seam = Math.max(
-        Math.exp(-Math.pow((q - 0.5) / 0.14, 2)),
-        Math.exp(-Math.pow((q - 1.5) / 0.14, 2)),
-        Math.exp(-Math.pow((q - 2.5) / 0.14, 2))
-      )
-      washEl.style.opacity = (seam * 0.72).toFixed(3)
-    }
-
+    paintSky()
     if (q > 0.22) resetScan()
     if (o3 <= 0.45) hideCh2HeldBookmark()
     updateGlobalMenuState()
@@ -534,6 +336,7 @@
   function navigateTo(ch) {
     closeChapterMenu()
     const idx = Math.max(0, Math.min(4, Number(ch) || 0))
+    openGate(...[1, 2, 3].filter((n) => n < idx))
     const destY = Math.round(CHAPTER_SCROLL_STOPS[idx] * maxScrollY())
     if (Math.abs(idx - currentChapterIndex()) > 1 && veil) {
       veil.classList.add('on')
@@ -550,7 +353,14 @@
   LR.navigateTo = navigateTo
 
   document.querySelectorAll('[data-go]').forEach((el) => {
-    el.addEventListener('click', (e) => { e.preventDefault(); navigateTo(Number(el.dataset.go)) })
+    el.addEventListener('click', (e) => {
+      e.preventDefault()
+      const go = Number(el.dataset.go), then = el.dataset.then && document.querySelector(el.dataset.then)
+      const near = currentChapterIndex() === go
+      if (!near) navigateTo(go)
+      // Слово из строки меню ведёт не просто в главу, а сразу к нужному месту в ней
+      if (then) setTimeout(() => then.click(), near ? 0 : 1100)
+    })
   })
   const heroCta = $('hero-cta')
   if (heroCta) heroCta.addEventListener('click', (e) => { e.preventDefault(); navigateTo(1) })
@@ -595,6 +405,7 @@
   // Мягкий 3D-наклон закладки за курсором в окне выбора эмоции
   const emoModalEl = $('ch2-emo-modal')
   const emoShellEl = $('ch2-emo-bm-shell')
+  const emoPageEl = document.querySelector('#ch2-emo-modal .emo-page')
 
   if (emoModalEl && emoShellEl) {
     emoModalEl.addEventListener('pointermove', (e) => {
@@ -603,6 +414,11 @@
       const ny = (e.clientY / window.innerHeight - 0.5) * 2
       emoShellEl.style.setProperty('--ry', `${(nx * 10).toFixed(2)}deg`)
       emoShellEl.style.setProperty('--rx', `${(-ny * 7).toFixed(2)}deg`)
+      // Свет скользит по странице за курсором
+      const r = emoPageEl.getBoundingClientRect()
+      const at = (v, from, size) => `${Math.max(4, Math.min(96, ((v - from) / size) * 100)).toFixed(1)}%`
+      emoPageEl.style.setProperty('--lx', at(e.clientX, r.left, r.width))
+      emoPageEl.style.setProperty('--ly', at(e.clientY, r.top, r.height))
     })
   }
 
@@ -632,67 +448,8 @@
     }
 
     if (LR.p > 0.985) return
-
-    slow += ((active && LR.p < 0.04 ? 0.1 : 1) - slow) * Math.min(1, dt * 4)
-    t += dt * slow
-
-    const k = 1 - Math.pow(0.002, dt * slow)
-    px += (mx - px) * k; py += (my - py) * k
-    const drift = still ? 0 : 1, kk = 1 - Math.exp(-dt * 4.5)
-    const mob = isMob(), parAmp = mob ? 0.35 : 1
-    const par = (d, i) => [
-      (-px * d * 40 + Math.sin(t * 0.6 + i * 2) * d * 12 * drift) * parAmp,
-      (-py * d * 28 + Math.cos(t * 0.45 + i * 2) * d * 9 * drift) * parAmp
-    ]
-
-    swipeDragSmooth += (swipeDragTarget - swipeDragSmooth) * Math.min(1, dt * 14)
-
-    PS.forEach((p, i) => {
-      const g = SLOT[slotOf[i]]
-      let arc = 0
-      if (p.animT < 1) {
-        p.animT = Math.min(1, p.animT + dt / p.animDur)
-        const e = easeInOutCubic(p.animT)
-        for (const key of ['x', 'y', 'k', 'r', 'b', 'd']) p[key] = p.from[key] + (g[key] - p.from[key]) * e
-        arc = Math.sin(Math.PI * p.animT) * (mob ? 34 : 74) * p.arcDir
-      } else {
-        for (const key of ['x', 'y', 'k', 'r', 'b', 'd']) p[key] += (g[key] - p[key]) * kk
-      }
-      const [ox, oy] = par(p.d, i), w = WC[i], h = w * PA[i]
-      const dragX = mob ? (slotOf[i] === 'C' ? swipeDragSmooth : swipeDragSmooth * 0.48) : 0
-      const dragRot = mob && slotOf[i] === 'C' ? swipeDragSmooth * 0.045 : 0
-      const tr = `translate3d(${(p.x + ox + dragX - w / 2).toFixed(1)}px,${(p.y + oy + arc - h / 2).toFixed(1)}px,0) rotate(${(p.r + dragRot).toFixed(2)}deg) scale(${p.k.toFixed(4)})`
-      p.el.style.transform = mirrors[i].style.transform = tr
-      p.bl.style.opacity = p.b.toFixed(3)
-      p.sh.style.opacity = (1 - p.b).toFixed(3)
-      p.el.style.opacity = (1 - 0.18 * p.b).toFixed(3)
-    })
-
-    const lkNow = mob ? Math.min((window.innerWidth * 0.84) / LW, 0.62) : LK
-    const lcxNow = mob ? window.innerWidth * 0.5 : LCX
-    const lcyNow = mob ? window.innerHeight * 0.51 : LCY
-    const [lx0, ly0] = par(0.32, 7)
-    const lx = lcxNow + lx0, ly = lcyNow + ly0
-    lensEl.style.transform = `translate3d(${(lx - (LW * lkNow) / 2).toFixed(1)}px,${(ly - (LH * lkNow) / 2).toFixed(1)}px,0) scale(${lkNow.toFixed(4)})`
-    lensEl.style.opacity = 1 - lensFade
-
-    const [sx, sy] = par(0.85, 5)
-    if (mob) {
-      stickerEl.style.transform = `translate3d(${(lx - LW * lkNow * 0.44 + sx * 0.15).toFixed(1)}px,${(ly + LH * lkNow * 0.31 + sy * 0.15).toFixed(1)}px,0) rotate(-4.5deg)`
-    } else {
-      stickerEl.style.transform = `translate3d(${(392 + sx).toFixed(1)}px,${(676 + sy).toFixed(1)}px,0) rotate(-3deg)`
-    }
-
-    const sr = stage.getBoundingClientRect()
-    LR.lens.cx = sr.left + lx * scale; LR.lens.cy = sr.top + ly * scale; LR.lens.w = 560 * lkNow * scale
-
-    zoom += (zt - zoom) * Math.min(1, dt * 10)
-    zoomBox.style.transform = `translate(${LW / 2}px,${LH / 2}px) scale(${(zoom / lkNow).toFixed(4)}) translate(${(-lx).toFixed(1)}px,${(-ly).toFixed(1)}px)`
-
-    realSec += dt * slow
-    if (active) bookSec += dt
-    t1.textContent = formatReal(realSec); t2.textContent = formatBook(bookSec)
-    rate.textContent = 'X' + slow.toFixed(2); c2.classList.toggle('off', !active)
+    t += dt
+    moveLens(dt, now)
   }
   requestAnimationFrame(frame)
 
@@ -715,7 +472,10 @@
     scanCap.textContent = scanDone ? 'сохранено' : LR.scan > 0 ? `${Math.round(LR.scan * 100)}%` : 'удерживай'
     if (LR.scan >= 1 && !scanDone) {
       scanDone = true; scanHold = false; scanCap.textContent = 'сохранено'
+      if (window.ENG) $('sr-art').innerHTML = window.ENG.bookplate(Math.floor(Math.random() * 1e6))
+      $('sr-date').textContent = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
       scanRes.classList.add('show'); scanRes.setAttribute('aria-hidden', 'false')
+      openGate(1)
       return
     }
     if (LR.scan > 0 || scanHold) scanRaf = requestAnimationFrame(() => scanTick(now))
@@ -732,6 +492,17 @@
       scanHold = false
     })
   })
+
+  // То же с клавиатуры: удерживать пробел или Enter
+  const isHoldKey = (e) => e.key === ' ' || e.key === 'Enter'
+  scanEl.addEventListener('keydown', (e) => {
+    if (!isHoldKey(e)) return
+    e.preventDefault()
+    if (scanDone || scanHold) return
+    scanHold = true; cancelAnimationFrame(scanRaf); scanTick(performance.now())
+  })
+  scanEl.addEventListener('keyup', (e) => { if (isHoldKey(e)) scanHold = false })
+  scanEl.addEventListener('blur', () => { scanHold = false })
 
   $('to-ch2').addEventListener('click', () => { resetScan(); navigateTo(2) })
 

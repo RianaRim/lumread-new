@@ -139,7 +139,7 @@ if (s4El && canvasHost) {
     }
     s4El.style.setProperty('--ch3-emo', state.emotion.color)
     s4El.style.setProperty('--ch3-emo-filter', state.emotion.filter)
-    noteBrText.textContent = `проведи стеклом над кистью · ${state.emotion.name}`
+    noteBrText.textContent = `проведи стеклом над кистью, там ${state.emotion.name.toLowerCase()}`
 
     if (cursorGlowLight) cursorGlowLight.color.set(state.emotion.color)
     if (tattooUniforms) tattooUniforms.uColor.value.set(state.emotion.color)
@@ -853,6 +853,8 @@ if (s4El && canvasHost) {
       if (restoreBtn) restoreBtn.hidden = true
       if (bufferTimerEl) bufferTimerEl.textContent = 'закреплён'
     }
+    // След оставлен или стёрт: глава закончена
+    if (mode !== 'buffer' && window.LR && window.LR.openGate) window.LR.openGate(3)
     syncLensOpenClass()
   }
 
@@ -1232,6 +1234,13 @@ if (s4El && canvasHost) {
 
     controls.update()
     renderer.render(scene, camera)
+  }
+
+  if (window.LR && window.LR.gateTask) {
+    window.LR.gateTask[3] = () =>
+      state.step === 2
+        ? { text: 'реши: оставить след или стереть', target: ritualEl }
+        : { text: state.step === 0 ? 'выбери символ для следа' : 'коснись кисти и закрепи след', target: nextStepBtn }
   }
 
   initThree()

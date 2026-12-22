@@ -14,37 +14,37 @@ const ZOOM_MIN = 1.0
 const ZOOM_MAX = 2.5
 
 const DEFAULT_NOTE_HTML =
-  'Замедляет время и увеличивает строки под стеклом.'
+  'Замедляет время и увеличивает строки под стеклом'
 
 const HOTSPOT_ZONES = [
   {
     id: '01',
     title: 'Два хода времени',
-    description: 'Внешнее время замедляется до X0.10, пока ты читаешь.',
-    localPoint: new THREE.Vector3(-0.78, 0.56, 0.064),
+    description: 'Пока ты читаешь, минута снаружи длится десять',
+    localPoint: new THREE.Vector3(-1.84, 0.62, 0.064),
     camOffset: new THREE.Vector3(-0.38, 0.52, 3.45),
     lookOffset: new THREE.Vector3(-0.35, 0.24, 0.0)
   },
   {
     id: '02',
-    title: 'Оптическая линза',
-    description: 'Увеличивает шрифт от 1× до 2.5× ползунком справа.',
-    localPoint: new THREE.Vector3(-0.22, -0.26, 0.064),
+    title: 'Линза',
+    description: 'Ползунок справа увеличивает строки до двух с половиной раз',
+    localPoint: new THREE.Vector3(-1.84, -0.42, 0.064),
     camOffset: new THREE.Vector3(-0.18, -0.14, 3.55),
     lookOffset: new THREE.Vector3(-0.12, -0.18, 0.0)
   },
   {
     id: '03',
-    title: 'Голографическая фаска',
-    description: 'Окрашивается в оттенок пережитой эмоции.',
+    title: 'Грань',
+    description: 'Потом она окрасится в цвет того, что ты почувствуешь',
     localPoint: new THREE.Vector3(1.94, 0.8, 0.02),
     camOffset: new THREE.Vector3(2.35, 0.46, 3.15),
     lookOffset: new THREE.Vector3(1.25, 0.1, 0.0)
   },
   {
     id: '04',
-    title: 'Сенсор отпечатка',
-    description: 'Зажми сенсор справа внизу, чтобы привязать закладку.',
+    title: 'Отпечаток',
+    description: 'Удержи палец справа внизу, и закладка узнает тебя',
     localPoint: new THREE.Vector3(1.58, -0.58, 0.064),
     camOffset: new THREE.Vector3(1.65, -0.45, 3.25),
     lookOffset: new THREE.Vector3(1.05, -0.35, 0.0)
@@ -68,7 +68,27 @@ function getResponsiveDefaultCamPos() {
   )
 }
 const DEFAULT_CAM_TARGET = new THREE.Vector3(0, 0, 0)
-const PAGE_ACTIVE_POS = new THREE.Vector3(-0.10, -0.18, -0.2)
+
+// Листок под закладкой: текст на нём короткий, одну строку подчёркивает маркер
+const SLIP_W = 2.3
+const SLIP_H = 2.78
+const SLIP_PX = { w: 1024, h: 1238, x: 104, top: 214, step: 98 }
+const SLIP_LINES = [
+  'Чай ещё тёплый. За окном',
+  'стоит тот же свет, и дождь',
+  'висит над крышей, не решаясь',
+  'упасть. Минута в книге',
+  'длиннее минуты снаружи:',
+  'ты уже в чужой осени,',
+  'а стрелка на кухонных часах',
+  'не сдвинулась с места.'
+]
+const SLIP_MARKED = 4
+const slipLineY = (n) => (0.5 - (SLIP_PX.top + n * SLIP_PX.step - 18) / SLIP_PX.h) * SLIP_H
+// Сначала подчёркнутая строка выглядывает из-под стекла, потом листок задвигают под линзу
+const SLIP_BELOW = new THREE.Vector3(-0.3, -1.3 - slipLineY(SLIP_MARKED), -0.42)
+const PAGE_ACTIVE_POS = new THREE.Vector3(-0.3, -0.24 - slipLineY(SLIP_MARKED), -0.42)
+const MARKER_COLOR = '#f6e64b'
 
 const state = {
   realTimeSec: 14 * 3600 + 59 * 60 + 12.61,
@@ -77,9 +97,11 @@ const state = {
   dilationBlend: 1.0,
   magnification: 1.55,
   isDraggingSlider: false,
-  pageCurrentPos: PAGE_ACTIVE_POS.clone(),
-  pageGoalPos: PAGE_ACTIVE_POS.clone(),
+  pageCurrentPos: SLIP_BELOW.clone(),
+  pageGoalPos: SLIP_BELOW.clone(),
   isDraggingPage: false,
+  isDraggingMarker: false,
+  introTime: -1,
   samples: 1.0,
   maxSamples: 128,
   activeZoneIndex: -1,
@@ -103,7 +125,8 @@ const lensUniforms = {
   uPageMap: { value: null },
   uPageInvMatrix: { value: new THREE.Matrix4() },
   uLensCenterWorld: { value: new THREE.Vector3(-0.12, -0.26, 0.0) },
-  uPageHasMap: { value: 0.0 }
+  uPageHasMap: { value: 0.0 },
+  uPageSize: { value: new THREE.Vector2(SLIP_W, SLIP_H) }
 }
 
 const edgeUniforms = {
@@ -199,6 +222,8 @@ function init() {
   createPlate()
   createSlider()
   createBookPage()
+  createMarker()
+  loadPainting()
   setupInteractions()
   setupHotspotPins()
   setupFineGrainBuffers()
@@ -430,125 +455,213 @@ function setMagnification(rawZoom) {
   }
 }
 
-function createBookPage() {
-  const pSize = 2048
-  const pCanvas = document.createElement('canvas')
-  pCanvas.width = pSize
-  pCanvas.height = pSize
-  const ctx = pCanvas.getContext('2d')
+// ===== Картина за закладкой. Она лежит внутри сцены, поэтому стекло её по-настоящему преломляет =====
+function loadPainting() {
+  const small = window.innerWidth <= 860
+  new THREE.TextureLoader().load(`./assets/paint/mist${small ? '-m' : ''}.webp`, (tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace
+    scene.background = tex
+    fitPainting()
+  })
+}
 
-  ctx.clearRect(0, 0, pSize, pSize)
-  ctx.save()
+// То же, что background-size: cover у слоя #sky, чтобы картина не дёрнулась при смене
+function fitPainting() {
+  const tex = scene && scene.background
+  if (!tex || !tex.image) return
+  const box = camera.aspect, img = tex.image.width / tex.image.height
+  const rx = Math.min(1, box / img), ry = Math.min(1, img / box)
+  tex.repeat.set(rx, ry)
+  tex.offset.set((1 - rx) / 2, (1 - ry) / 2)
+}
 
-  // Ровный книжный лист с еле заметным скруглением уголков
-  const leftX = 180
-  const rightX = 1868
-  const topBase = 96
-  const botBase = 1952
-  const pageW = rightX - leftX
-  const pageH = botBase - topBase
+// ===== Листок бумаги под закладкой =====
+let slipBase, slipCanvas, slipTex
+const slipStrokes = []
 
+function drawSlipPaper() {
+  const { w, h, x, top, step } = SLIP_PX
+  const ctx = slipBase.getContext('2d')
+  ctx.clearRect(0, 0, w, h)
+
+  // Верх обрезан, низ оторван от руки
+  let seed = 7
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
   ctx.beginPath()
-  ctx.roundRect(leftX, topBase, pageW, pageH, 6)
+  ctx.moveTo(14, 16)
+  ctx.lineTo(w - 16, 10)
+  ctx.lineTo(w - 12, h - 70)
+  for (let i = 0; i <= 64; i++) {
+    const t = i / 64
+    ctx.lineTo(w - 12 - (w - 26) * t, h - 58 + Math.sin(t * 9) * 16 + (rnd() - 0.5) * 17)
+  }
   ctx.closePath()
+  ctx.fillStyle = '#fbf9f2'
+  ctx.fill()
+  ctx.save()
   ctx.clip()
+  for (let i = 0; i < 2600; i++) {
+    ctx.fillStyle = i % 2 ? 'rgba(120, 124, 110, 0.035)' : 'rgba(255, 255, 255, 0.25)'
+    ctx.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 7, 1.4)
+  }
+  ctx.fillStyle = '#22292c'
+  ctx.font = '400 62px "Monch Antiqua", Georgia, serif'
+  SLIP_LINES.forEach((line, i) => ctx.fillText(line, x, top + i * step))
+  ctx.restore()
+}
 
-  // Светлая книжная бумага
-  const paperGrad = ctx.createLinearGradient(leftX, topBase, rightX, botBase)
-  paperGrad.addColorStop(0.0, '#f7f1e5')
-  paperGrad.addColorStop(0.55, '#f2e9d9')
-  paperGrad.addColorStop(1.0, '#eae0cc')
-  ctx.fillStyle = paperGrad
-  ctx.fillRect(leftX, topBase, pageW, pageH)
+function drawSlip() {
+  const ctx = slipCanvas.getContext('2d')
+  ctx.clearRect(0, 0, slipCanvas.width, slipCanvas.height)
+  ctx.drawImage(slipBase, 0, 0)
+  ctx.save()
+  ctx.globalCompositeOperation = 'multiply'
+  ctx.strokeStyle = MARKER_COLOR
+  ctx.lineWidth = 66
+  ctx.lineJoin = 'round'
+  slipStrokes.forEach((pts) => {
+    ctx.beginPath()
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
+    ctx.stroke()
+  })
+  ctx.restore()
+  slipTex.needsUpdate = true
+}
 
-  // Мягкая тень у левого края — ощущение корешка книги
-  const spineGrad = ctx.createLinearGradient(leftX, 0, leftX + 130, 0)
-  spineGrad.addColorStop(0.0, 'rgba(72, 56, 38, 0.22)')
-  spineGrad.addColorStop(0.45, 'rgba(72, 56, 38, 0.07)')
-  spineGrad.addColorStop(1.0, 'rgba(72, 56, 38, 0)')
-  ctx.fillStyle = spineGrad
-  ctx.fillRect(leftX, topBase, 130, pageH)
-
-  // Деликатная фактура волокон бумаги
-  for (let i = 0; i < 2800; i++) {
-    ctx.fillStyle =
-      i % 2 === 0 ? 'rgba(130, 110, 82, 0.03)' : 'rgba(255, 252, 245, 0.06)'
-    ctx.fillRect(
-      leftX + Math.random() * pageW,
-      topBase + Math.random() * pageH,
-      3 + (i % 4),
-      2
-    )
+function createBookPage() {
+  slipBase = document.createElement('canvas')
+  slipCanvas = document.createElement('canvas')
+  slipBase.width = slipCanvas.width = SLIP_PX.w
+  slipBase.height = slipCanvas.height = SLIP_PX.h
+  slipTex = new THREE.CanvasTexture(slipCanvas)
+  slipTex.colorSpace = THREE.SRGBColorSpace
+  slipTex.generateMipmaps = false
+  slipTex.minFilter = slipTex.magFilter = THREE.LinearFilter
+  slipTex.anisotropy = renderer.capabilities.getMaxAnisotropy()
+  drawSlipPaper()
+  drawSlip()
+  if (document.fonts) {
+    document.fonts.load('62px "Monch Antiqua"', SLIP_LINES[0]).then(() => { drawSlipPaper(); drawSlip() }).catch(() => {})
   }
 
-  // Тонкий аккуратный обрез страницы
-  ctx.strokeStyle = 'rgba(125, 104, 76, 0.28)'
-  ctx.lineWidth = 4
-  ctx.stroke()
-
-  // Колонтитул и линейка
-  ctx.fillStyle = '#473a2b'
-  ctx.font = '500 40px "Akzidenz-Grotesk Pro", sans-serif'
-  ctx.fillText('ГЛАВА IV · АРХИВ ТИШИНЫ', 300, 310)
-
-  ctx.fillStyle = 'rgba(92, 78, 60, 0.3)'
-  ctx.fillRect(300, 344, 1448, 3)
-
-  // Наборный книжный текст
-  const lines = [
-    'Когда взгляд задерживается на строках,',
-    'внешний мир теряет привычную спешку.',
-    'Каждая минута, прожитая внутри книги,',
-    'растягивает секунды снаружи в десять раз,',
-    'превращая чтение в тихий остров вне',
-    'суеты часов и календарных стрелок.',
-    '',
-    'Оптическая линза фиксирует ритм строк,',
-    'увеличивая мелкий типографский шрифт',
-    'и замедляя бег реального времени до 0.10x,',
-    'пока страница остаётся под стеклом.'
-  ]
-
-  ctx.fillStyle = '#14100b'
-  ctx.font = '500 62px Georgia, "Times New Roman", serif'
-  lines.forEach((line, idx) => ctx.fillText(line, 300, 476 + idx * 106))
-
-  // Номер страницы ровно по центру
-  ctx.save()
-  ctx.textAlign = 'center'
-  ctx.fillStyle = '#574836'
-  ctx.font = '500 42px Georgia, serif'
-  ctx.fillText('— 148 —', leftX + pageW / 2, 1816)
-  ctx.restore()
-
-  ctx.restore()
-
-  const pageTex = new THREE.CanvasTexture(pCanvas)
-  pageTex.colorSpace = THREE.SRGBColorSpace
-  pageTex.generateMipmaps = false
-  pageTex.minFilter = THREE.LinearFilter
-  pageTex.magFilter = THREE.LinearFilter
-  pageTex.anisotropy = renderer.capabilities.getMaxAnisotropy()
-  pageTex.needsUpdate = true
-
   pageFragmentMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.55, 2.55),
-    new THREE.MeshStandardMaterial({
-      map: pageTex,
-      alphaTest: 0.5,
-      transparent: false,
-      roughness: 0.88,
-      metalness: 0.02,
-      side: THREE.DoubleSide
-    })
+    new THREE.PlaneGeometry(SLIP_W, SLIP_H),
+    new THREE.MeshBasicMaterial({ map: slipTex, alphaTest: 0.5, side: THREE.DoubleSide, toneMapped: false })
   )
   pageFragmentMesh.position.copy(state.pageCurrentPos)
   pageFragmentMesh.rotation.z = -0.045
   pageFragmentMesh.renderOrder = 1
+
+  // Мягкая тень листка на картине
+  const c = document.createElement('canvas')
+  c.width = 128; c.height = 152
+  const sctx = c.getContext('2d')
+  sctx.fillStyle = '#fff'
+  sctx.fillRect(0, 0, 128, 152)
+  sctx.filter = 'blur(9px)'
+  sctx.fillStyle = '#a3b0a8'
+  sctx.fillRect(22, 24, 84, 104)
+  const shadowTex = new THREE.CanvasTexture(c)
+  shadowTex.colorSpace = THREE.SRGBColorSpace
+  const shadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(SLIP_W * 1.5, SLIP_H * 1.42),
+    // Умножение в непрозрачной очереди: тень ложится на картину раньше стекла
+    new THREE.MeshBasicMaterial({ map: shadowTex, blending: THREE.MultiplyBlending, depthWrite: false, toneMapped: false })
+  )
+  shadow.position.set(0.09, -0.12, -0.05)
+  pageFragmentMesh.add(shadow)
   scene.add(pageFragmentMesh)
 
-  lensUniforms.uPageMap.value = pageTex
+  lensUniforms.uPageMap.value = slipTex
   lensUniforms.uPageHasMap.value = 1.0
+}
+
+// ===== Маркер: настоящий предмет, его можно взять и провести по листку =====
+let markerGroup, markerHit, markerStroke = null
+const markerTip = new THREE.Vector3()
+const markerDir = new THREE.Vector3(1, 0, 0)
+const markerGoalTip = new THREE.Vector3()
+const markerGoalDir = new THREE.Vector3(1, 0, 0)
+const MARKER_WRITE_DIR = new THREE.Vector3(0.74, -0.42, 0.52).normalize()
+const UP = new THREE.Vector3(0, 1, 0)
+
+function createMarker() {
+  markerGroup = new THREE.Group()
+  const plastic = new THREE.MeshPhysicalMaterial({ color: 0xeccb00, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.25, toneMapped: false })
+  const white = new THREE.MeshPhysicalMaterial({ color: 0xf6f5ef, roughness: 0.4, clearcoat: 0.4 })
+  const felt = new THREE.MeshStandardMaterial({ color: 0xe0bd00, roughness: 0.95 })
+  const part = (geo, mat, y) => {
+    const m = new THREE.Mesh(geo, mat)
+    m.position.y = y
+    markerGroup.add(m)
+    return m
+  }
+  // Скошенный фетровый кончик, конус, корпус, белый хвостик
+  part(new THREE.CylinderGeometry(0.034, 0.02, 0.1, 4, 1), felt, 0.05).scale.z = 0.55
+  part(new THREE.CylinderGeometry(0.088, 0.042, 0.13, 32), white, 0.16)
+  part(new THREE.CylinderGeometry(0.1, 0.1, 0.86, 40), plastic, 0.655)
+  part(new THREE.CylinderGeometry(0.094, 0.1, 0.2, 40), white, 1.185)
+  part(new THREE.SphereGeometry(0.094, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), white, 1.285).scale.y = 0.35
+  markerHit = part(new THREE.CylinderGeometry(0.2, 0.2, 1.5, 8), new THREE.MeshBasicMaterial({ visible: false }), 0.66)
+  markerHit.material.visible = false
+  scene.add(markerGroup)
+  restMarker()
+  markerTip.copy(markerGoalTip)
+  markerDir.copy(markerGoalDir)
+}
+
+function restMarker() {
+  const tall = camera.aspect < 1.05
+  markerGoalTip.set(tall ? 0.1 : 1.05, tall ? -2.0 : -1.42, -0.1)
+  markerGoalDir.set(0.97, tall ? 0.1 : 0.16, 0.12).normalize()
+}
+
+const slipPoint = (world) => {
+  const p = pageFragmentMesh.worldToLocal(world.clone())
+  return [(p.x / SLIP_W + 0.5) * SLIP_PX.w, (0.5 - p.y / SLIP_H) * SLIP_PX.h]
+}
+const slipWorld = (x, y) =>
+  pageFragmentMesh.localToWorld(new THREE.Vector3((x / SLIP_PX.w - 0.5) * SLIP_W, (0.5 - y / SLIP_PX.h) * SLIP_H, 0.01))
+
+const smooth01 = (v) => { const u = THREE.MathUtils.clamp(v, 0, 1); return u * u * (3 - 2 * u) }
+
+// Один раз за чтение: маркер проводит по строке, и листок уходит под стекло
+function playIntro(dt) {
+  if (state.introTime < 0) {
+    if (!(window.LR.m >= 1 && window.LR.p > 0.97 && window.LR.q < 0.05)) return
+    state.introTime = 0
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) state.introTime = 99
+  }
+  if (state.introTime > 100) return
+  const y = SLIP_PX.top + SLIP_MARKED * SLIP_PX.step - 18
+  const x0 = SLIP_PX.x - 14, x1 = SLIP_PX.x + 742
+  const before = state.introTime
+  state.introTime += dt
+  const t = state.introTime
+  if (t < 1.9 || before < 1.9 || before === 99) {
+    const k = smooth01((t - 0.8) / 1.05)
+    const x = x0 + (x1 - x0) * k
+    markerGoalTip.copy(slipWorld(x, y + 8))
+    markerGoalDir.copy(MARKER_WRITE_DIR)
+    if (k > 0) {
+      slipStrokes[0] = [[x0, y], [x, y - 3 * k]]
+      drawSlip()
+    }
+  }
+  if (t >= 1.9) {
+    restMarker()
+    state.pageGoalPos.copy(PAGE_ACTIVE_POS)
+    state.introTime = 101
+  }
+}
+
+function updateMarker(dt) {
+  if (!markerGroup) return
+  const k = state.isDraggingMarker ? 1 - Math.exp(-26 * dt) : 1 - Math.exp(-8.5 * dt)
+  markerTip.lerp(markerGoalTip, k)
+  markerDir.lerp(markerGoalDir, k).normalize()
+  markerGroup.position.copy(markerTip)
+  markerGroup.quaternion.setFromUnitVectors(UP, markerDir)
 }
 
 function setupInteractions() {
@@ -565,6 +678,15 @@ function setupInteractions() {
     (e) => {
       updatePointer(e)
       raycaster.setFromCamera(pointerNDC, camera)
+
+      if (markerHit && state.introTime > 100 && raycaster.intersectObject(markerHit, false).length > 0) {
+        state.isDraggingMarker = true
+        state.pageGoalPos.copy(state.pageCurrentPos)
+        controls.enabled = false
+        e.stopPropagation()
+        try { dom.setPointerCapture(e.pointerId) } catch (_) {}
+        return
+      }
 
       if (sliderHitBoxMesh && sliderKnobMesh) {
         if (
@@ -630,6 +752,25 @@ function setupInteractions() {
     updatePointer(e)
     raycaster.setFromCamera(pointerNDC, camera)
 
+    if (state.isDraggingMarker) {
+      dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1), pageFragmentMesh.position)
+      if (!raycaster.ray.intersectPlane(dragPlane, dragIntersectPoint)) return
+      markerGoalTip.copy(dragIntersectPoint)
+      markerGoalDir.copy(MARKER_WRITE_DIR)
+      const [x, y] = slipPoint(dragIntersectPoint)
+      const onPaper = x > 14 && x < SLIP_PX.w - 14 && y > 16 && y < SLIP_PX.h - 60
+      if (!onPaper) { markerStroke = null; return }
+      if (!markerStroke) slipStrokes.push((markerStroke = [[x, y]]))
+      markerStroke.push([x, Math.abs(y - markerStroke[0][1]) < 34 ? markerStroke[0][1] : y])
+      drawSlip()
+      return
+    }
+
+    if (!e.buttons) {
+      const over = markerHit && raycaster.intersectObjects([markerHit, pageFragmentMesh], false).length > 0
+      dom.style.cursor = over ? 'grab' : ''
+    }
+
     if (state.isDraggingSlider) {
       if (raycaster.ray.intersectPlane(sliderPlane, dragIntersectPoint)) {
         const localPt = plateRootGroup.worldToLocal(dragIntersectPoint.clone())
@@ -655,6 +796,12 @@ function setupInteractions() {
   })
 
   const endDrag = () => {
+    if (state.isDraggingMarker) {
+      state.isDraggingMarker = false
+      markerStroke = null
+      controls.enabled = true
+      restMarker()
+    }
     if (state.isDraggingSlider || state.isDraggingPage) {
       state.isDraggingSlider = false
       state.isDraggingPage = false
@@ -746,6 +893,7 @@ function injectOpticalLensShader(material) {
     shader.uniforms.uPageInvMatrix = lensUniforms.uPageInvMatrix
     shader.uniforms.uLensCenterWorld = lensUniforms.uLensCenterWorld
     shader.uniforms.uPageHasMap = lensUniforms.uPageHasMap
+    shader.uniforms.uPageSize = lensUniforms.uPageSize
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -774,6 +922,7 @@ function injectOpticalLensShader(material) {
         uniform mat4 uPageInvMatrix;
         uniform vec3 uLensCenterWorld;
         uniform float uPageHasMap;
+        uniform vec2 uPageSize;
         varying vec3 vLocalPlatePos;
         varying vec3 vLensWorldPos;
         varying vec3 vWorldLensOffset;
@@ -784,9 +933,9 @@ function injectOpticalLensShader(material) {
         `
         #ifdef USE_TRANSMISSION
           float zoomNorm = clamp((uMagnification - 1.0) / 1.5, 0.0, 1.0);
-          vec2 lensBoxT = abs(vLocalPlatePos.xy - vec2(-0.12, -0.26)) - vec2(1.56, 0.52);
+          vec2 lensBoxT = abs(vLocalPlatePos.xy) - vec2(2.04, 0.915);
           float lensSdfT = length(max(lensBoxT, 0.0)) + min(max(lensBoxT.x, lensBoxT.y), 0.0);
-          float lensMaskT = 1.0 - smoothstep(-0.10, 0.08, lensSdfT);
+          float lensMaskT = 1.0 - smoothstep(-0.03, 0.03, lensSdfT);
           float activeLoupe = zoomNorm * lensMaskT;
 
           vec3 smoothViewNormal = normalize(mat3(viewMatrix) * normalize(vSmoothWorldNormal));
@@ -795,7 +944,7 @@ function injectOpticalLensShader(material) {
           roughnessFactor = mix(roughnessFactor, 0.0, lensMaskT);
 
           vec3 viewLensOffset = mat3(viewMatrix) * vWorldLensOffset;
-          normal = normalize(normal + viewLensOffset * (0.42 * activeLoupe));
+          normal = normalize(normal + viewLensOffset * (0.2 * activeLoupe));
         #endif
         #include <transmission_fragment>`
       )
@@ -803,9 +952,9 @@ function injectOpticalLensShader(material) {
         '#include <opaque_fragment>',
         `#include <opaque_fragment>
         if (uPageHasMap > 0.5) {
-          vec2 lensBox = abs(vLocalPlatePos.xy - vec2(-0.12, -0.26)) - vec2(1.56, 0.52);
+          vec2 lensBox = abs(vLocalPlatePos.xy) - vec2(2.04, 0.915);
           float lensSdf = length(max(lensBox, 0.0)) + min(max(lensBox.x, lensBox.y), 0.0);
-          float lensMask = 1.0 - smoothstep(-0.10, 0.08, lensSdf);
+          float lensMask = 1.0 - smoothstep(-0.02, 0.02, lensSdf);
 
           vec3 rayDirW = normalize(vLensWorldPos - cameraPosition);
           vec3 localRo = (uPageInvMatrix * vec4(vLensWorldPos, 1.0)).xyz;
@@ -821,14 +970,14 @@ function injectOpticalLensShader(material) {
               float tAxis = abs(localAxisRd.z) > 1e-4 ? (-localLensCenter.z / localAxisRd.z) : tHit;
               vec2 axisHitXY = localLensCenter.xy + localAxisRd.xy * tAxis;
 
-              float effMag = mix(1.0, uMagnification, lensMask);
+              float effMag = uMagnification;
               vec2 magHitXY = axisHitXY + (hitXY - axisHitXY) / effMag;
-              vec2 pageUV = magHitXY / 2.55 + 0.5;
+              vec2 pageUV = magHitXY / uPageSize + 0.5;
 
               if (pageUV.x >= 0.002 && pageUV.x <= 0.998 && pageUV.y >= 0.002 && pageUV.y <= 0.998) {
                 vec4 pageTexel = texture2D(uPageMap, pageUV);
                 if (pageTexel.a > 0.5) {
-                  vec3 litPage = pageTexel.rgb * vec3(0.95, 0.94, 0.92);
+                  vec3 litPage = max(mix(vec3(dot(pageTexel.rgb, vec3(0.3, 0.6, 0.1))), pageTexel.rgb, 1.35), 0.0) * 1.9;
                   vec3 viewV = normalize(cameraPosition - vLensWorldPos);
                   vec3 worldN = normalize(vSmoothWorldNormal);
                   if (!gl_FrontFacing) worldN = -worldN;
@@ -949,12 +1098,11 @@ function updateInternalDisplayCanvas(
   displayCtx.roundRect(10 * s, 10 * s, w - 20 * s, h - 20 * s, 112 * s)
   displayCtx.clip()
 
-  const gradEndY = h * 0.315
+  const gradEndY = h * 0.35
   const bandGrad = displayCtx.createLinearGradient(0, 0, 0, gradEndY)
-  bandGrad.addColorStop(0.0, 'rgba(247, 238, 222, 0.88)')
-  bandGrad.addColorStop(0.5, 'rgba(246, 236, 218, 0.82)')
-  bandGrad.addColorStop(0.8, 'rgba(244, 233, 212, 0.48)')
-  bandGrad.addColorStop(1.0, 'rgba(240, 226, 200, 0.00)')
+  bandGrad.addColorStop(0.0, 'rgba(250, 250, 244, 0.97)')
+  bandGrad.addColorStop(0.78, 'rgba(250, 250, 244, 0.95)')
+  bandGrad.addColorStop(1.0, 'rgba(250, 250, 244, 0)')
   displayCtx.fillStyle = bandGrad
   displayCtx.fillRect(0, 0, w, gradEndY)
 
@@ -983,21 +1131,22 @@ function updateInternalDisplayCanvas(
 
   displayCtx.save()
   displayCtx.textAlign = 'center'
-  displayCtx.fillStyle = '#20170c'
+  displayCtx.fontKerning = 'none' // иначе точки между цифрами слипаются
+  displayCtx.fillStyle = '#1d2a33'
 
-  displayCtx.font = `500 ${Math.round(38 * s)}px "Akzidenz-Grotesk Pro", sans-serif`
+  displayCtx.font = `400 ${Math.round(50 * s)}px "Monch Antiqua", Georgia, serif`
   displayCtx.fillText(
-    `Реальное время X${realMultiplier.toFixed(2)}`,
+    `мир ×${realMultiplier.toFixed(2)}`,
     w * 0.315,
     h * 0.13
   )
   displayCtx.fillText(
-    `Время в книге X${bookMultiplier.toFixed(2)}`,
+    `книга ×${bookMultiplier.toFixed(2)}`,
     w * 0.725,
     h * 0.13
   )
 
-  displayCtx.font = `700 ${Math.round(104 * s)}px "Monch Antiqua Bold", Georgia, serif`
+  displayCtx.font = `400 ${Math.round(112 * s)}px "Monch Antiqua", Georgia, serif`
   displayCtx.fillText(formatHoursTimer(state.realTimeSec), w * 0.315, h * 0.27)
   displayCtx.fillText(
     formatMinutesTimer(state.bookTimeSec),
@@ -1033,11 +1182,11 @@ function drawFingerprintIcon(ctx, cx, cy, size, s, glow) {
   ctx.translate(cx, cy)
   ctx.rotate(-0.14)
   const alpha = 0.44 + glow * 0.4
-  ctx.strokeStyle = `rgba(246, 224, 176, ${alpha.toFixed(3)})`
+  ctx.strokeStyle = `rgba(38, 44, 40, ${alpha.toFixed(3)})`
   ctx.lineCap = 'round'
   ctx.lineWidth = 4 * s
   if (glow > 0.05) {
-    ctx.shadowColor = 'rgba(248, 222, 162, 0.6)'
+    ctx.shadowColor = 'rgba(255, 246, 190, 0.9)'
     ctx.shadowBlur = 12 * s * glow
   }
   for (let i = 1; i <= 7; i++) {
@@ -1111,8 +1260,8 @@ function setupHotspotPins() {
     const btn = document.createElement('button')
     btn.className = 'hotspot-pin'
     btn.type = 'button'
-    btn.textContent = zone.id
-    btn.title = `${zone.id} · ${zone.title}`
+    btn.title = zone.title
+    btn.setAttribute('aria-label', zone.title)
     btn.addEventListener('click', (e) => {
       e.stopPropagation()
       focusZone(idx)
@@ -1294,8 +1443,10 @@ function updateFrame(dt, elapsed) {
       .invert()
 
     const dx = Math.abs(pageFragmentMesh.position.x - plateRootGroup.position.x)
-    const dy = pageFragmentMesh.position.y - plateRootGroup.position.y
-    state.simulatingReading = dx < 2.15 && dy > -1.25 && dy < 0.36
+    const dy = Math.abs(pageFragmentMesh.position.y - plateRootGroup.position.y)
+    state.simulatingReading = dx < 2.6 && dy < 1.9
+    playIntro(dt)
+    updateMarker(dt)
   }
 
   plateRootGroup.updateMatrixWorld()
@@ -1341,7 +1492,9 @@ function updateFrame(dt, elapsed) {
   const LR = window.LR
   const cw = container.clientWidth || window.innerWidth
   const ch = container.clientHeight || window.innerHeight
-  let cxv = cw / 2
+  // На широком экране вещь стоит правее середины, слева остаётся место заголовку
+  const midX = cw <= 860 ? 0.5 : 0.56
+  let cxv = cw * midX
   let cyv = cw <= 860 ? ch * 0.42 : ch * 0.43
 
   if (LR && LR.m < 1) {
@@ -1362,9 +1515,9 @@ function updateFrame(dt, elapsed) {
       e
     )
     rollNow = THREE.MathUtils.degToRad(LR.lens.tilt) * (1 - e)
-    cxv = THREE.MathUtils.lerp(LR.lens.cx, cw / 2, e)
+    cxv = THREE.MathUtils.lerp(LR.lens.cx, cw * midX, e)
     cyv = THREE.MathUtils.lerp(LR.lens.cy, ch * 0.43, e)
-  } else if (!state.isDraggingPage && !state.isDraggingSlider) {
+  } else if (!state.isDraggingPage && !state.isDraggingSlider && !state.isDraggingMarker) {
     controls.enabled = true
   }
 
@@ -1391,6 +1544,8 @@ function onWindowResize() {
     camera.updateProjectionMatrix()
     renderer.setSize(w, h)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    fitPainting()
+    if (markerGroup && state.introTime > 100) restMarker()
   }
   if (grainCanvas) {
     grainCanvas.width = w
