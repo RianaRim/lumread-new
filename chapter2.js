@@ -131,10 +131,11 @@
     seated: false,
     bookKey: 'poetry',
     spreadIdx: 0,
+    mobileSide: 0, // 0 = левая страница разворота, 1 = правая (только на мобильном)
     flipping: false,
     readingMode: false,
     pointerInsideBook: false,
-    loupeZoom: 1.5,
+    loupeZoom: window.innerWidth <= 860 ? 2.0 : 1.5,
     realSec: 12 * 3600 + 45 * 60,
     bookSec: 0,
     finished: {},
@@ -167,6 +168,29 @@
     return BOOKS[state.bookKey]
   }
 
+  const isMobView = () => window.innerWidth <= 860
+
+  // Определяем, является ли текущий файл двухстраничным разворотом (обложки не режем)
+  function isSplitSpread(idx = state.spreadIdx) {
+    if (!isMobView()) return false
+    const book = currentBook()
+    if (idx === 0) return false
+    if (book.backCover && idx === book.spreads.length - 1) return false
+    const nw = spreadImg.naturalWidth || 1420
+    const nh = spreadImg.naturalHeight || 1000
+    return nw / nh >= 1.05
+  }
+
+  function applyMobilePan() {
+    if (isSplitSpread()) {
+      bookEl.classList.add('is-mobile-page')
+      bookEl.style.transform = state.mobileSide === 0 ? 'translateX(25%)' : 'translateX(-25%)'
+    } else {
+      bookEl.classList.remove('is-mobile-page')
+      bookEl.style.transform = ''
+    }
+  }
+
   function fitBookBox() {
     const stage = bookEl.parentElement
     if (!stage) return
@@ -178,23 +202,44 @@
     const nh = spreadImg.naturalHeight || 1000
     const ratio = nw / nh
 
-    const maxW = Math.min(sw, 1180)
-    const maxH = Math.min(sh - 12, 780)
-
-    let w = maxW
-    let h = w / ratio
-    if (h > maxH) {
-      h = maxH
-      w = h * ratio
+    let w, h
+    if (isSplitSpread()) {
+      // На телефоне показываем одну страницу разворота во всю ширину и высоту — текст в 2× крупнее
+      const halfRatio = ratio / 2
+      let pageW = sw
+      let pageH = pageW / halfRatio
+      if (pageH > sh) {
+        pageH = sh
+        pageW = pageH * halfRatio
+      }
+      w = pageW * 2
+      h = pageH
+    } else {
+      const maxW = Math.min(sw, 1180)
+      const maxH = Math.min(sh - (isMobView() ? 4 : 12), 780)
+      w = maxW
+      h = w / ratio
+      if (h > maxH) {
+        h = maxH
+        w = h * ratio
+      }
     }
 
     bookEl.style.width = `${Math.floor(w)}px`
     bookEl.style.height = `${Math.floor(h)}px`
+    applyMobilePan()
     redrawInk()
+    if (state.readingMode && loupeEl && loupeEl.classList.contains('is-active')) {
+      centerLoupeOnVisiblePage()
+    }
   }
 
-  spreadImg.addEventListener('load', fitBookBox)
-  window.addEventListener('resize', fitBookBox)
+  const syncBookLayout = () => {
+    fitBookBox()
+    updatePagerUI()
+  }
+  spreadImg.addEventListener('load', syncBookLayout)
+  window.addEventListener('resize', syncBookLayout)
 
   // ===== Свет: страницы загораются, когда их листают =====
   const roomEl = $('room-lit')
@@ -203,10 +248,7 @@
 
   // --page повторяет силуэт разворота, чтобы тень и маркер ложились только на бумагу
   function showPage(url) {
-    bookEl.style.setProperty(
-      '--page',
-      `url("${new URL(url, document.baseURI).href}")`
-    )
+    bookEl.style.setProperty('--page', `url("${new URL(url, document.baseURI).href}")`)
     const total = currentBook().spreads.length - 1
     s3El.style.setProperty('--read', (state.spreadIdx / total).toFixed(3))
     redrawInk()
@@ -217,10 +259,7 @@
     void s3El.offsetWidth
     s3El.classList.add('is-flash')
   }
-  if (roomEl)
-    roomEl.addEventListener('animationend', () =>
-      s3El.classList.remove('is-flash')
-    )
+  if (roomEl) roomEl.addEventListener('animationend', () => s3El.classList.remove('is-flash'))
 
   if (lampBtn) {
     lampBtn.addEventListener('click', () => {
@@ -245,21 +284,13 @@
   const strokes = {}
   let pen = null
   let stroke = null
-  const pageStrokes = () =>
-    (strokes[`${state.bookKey}-${state.spreadIdx}`] ||= [])
+  const pageStrokes = () => (strokes[`${state.bookKey}-${state.spreadIdx}`] ||= [])
 
   function redrawInk() {
-    ;[
-      [inkCanvas, 1],
-      [loupeInk, 2]
-    ].forEach(([c, k]) => {
+    ;[[inkCanvas, 1], [loupeInk, 2]].forEach(([c, k]) => {
       if (!c) return
-      const w = Math.round((bookEl.clientWidth || 1) * k),
-        h = Math.round((bookEl.clientHeight || 1) * k)
-      if (c.width !== w || c.height !== h) {
-        c.width = w
-        c.height = h
-      }
+      const w = Math.round((bookEl.clientWidth || 1) * k), h = Math.round((bookEl.clientHeight || 1) * k)
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h }
       const ctx = c.getContext('2d')
       ctx.clearRect(0, 0, w, h)
       ctx.lineCap = 'butt'
@@ -268,9 +299,7 @@
         ctx.strokeStyle = st.color
         ctx.lineWidth = h * 0.03
         ctx.beginPath()
-        st.points.forEach(([x, y], i) =>
-          i ? ctx.lineTo(x * w, y * h) : ctx.moveTo(x * w, y * h)
-        )
+        st.points.forEach(([x, y], i) => (i ? ctx.lineTo(x * w, y * h) : ctx.moveTo(x * w, y * h)))
         ctx.stroke()
       })
     })
@@ -279,16 +308,12 @@
   function setPen(color) {
     pen = color
     bookEl.classList.toggle('is-marking', Boolean(pen))
-    penBtns.forEach((b) =>
-      b.setAttribute('aria-pressed', String(b.dataset.pen === pen))
-    )
+    penBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pen === pen)))
     if (pen && state.readingMode) setReadingMode(false)
   }
   penBtns.forEach((b) => {
     b.style.setProperty('--pen', b.dataset.pen)
-    b.addEventListener('click', () => {
-      if (state.seated) setPen(pen === b.dataset.pen ? null : b.dataset.pen)
-    })
+    b.addEventListener('click', () => { if (state.seated) setPen(pen === b.dataset.pen ? null : b.dataset.pen) })
   })
 
   const pagePoint = (e) => {
@@ -299,26 +324,21 @@
     if (!pen || !state.seated) return
     e.preventDefault()
     e.stopImmediatePropagation()
-    try {
-      bookEl.setPointerCapture(e.pointerId)
-    } catch (_) {}
+    try { bookEl.setPointerCapture(e.pointerId) } catch (_) {}
     stroke = { color: pen, points: [pagePoint(e)] }
     pageStrokes().push(stroke)
   })
   bookEl.addEventListener('pointermove', (e) => {
     if (!stroke) return
-    const [x, y] = pagePoint(e),
-      y0 = stroke.points[0][1]
+    const [x, y] = pagePoint(e), y0 = stroke.points[0][1]
     // Рука дрожит, а строка ровная: небольшие отклонения маркер прощает
     stroke.points.push([x, Math.abs(y - y0) < 0.035 ? y0 : y])
     redrawInk()
   })
-  ;['pointerup', 'pointercancel'].forEach((ev) =>
-    bookEl.addEventListener(ev, () => {
-      if (stroke && stroke.points.length < 3) pageStrokes().pop()
-      stroke = null
-    })
-  )
+  ;['pointerup', 'pointercancel'].forEach((ev) => bookEl.addEventListener(ev, () => {
+    if (stroke && stroke.points.length < 3) pageStrokes().pop()
+    stroke = null
+  }))
 
   function preloadAround(idx) {
     const spreads = currentBook().spreads
@@ -333,34 +353,64 @@
   function updatePagerUI() {
     const total = currentBook().spreads.length
     const num = state.spreadIdx + 1
-    if (counterEl) counterEl.textContent = `${num} из ${total}`
-    if (prevBtn) prevBtn.disabled = state.spreadIdx === 0
-    if (zonePrev) zonePrev.disabled = state.spreadIdx === 0
-    const isLast = state.spreadIdx === total - 1
+    const split = isSplitSpread()
+    if (counterEl) {
+      counterEl.textContent = split
+        ? `${num} из ${total} · ${state.mobileSide === 0 ? 'лев.' : 'прав.'}`
+        : `${num} из ${total}`
+    }
+    const atStart = state.spreadIdx === 0 && (!split || state.mobileSide === 0)
+    if (prevBtn) prevBtn.disabled = atStart
+    if (zonePrev) zonePrev.disabled = atStart
+    const isLast = state.spreadIdx === total - 1 && (!split || state.mobileSide === 1)
     if (emoTrigger) {
       if (isLast) state.finished[state.bookKey] = true
-      emoTrigger.classList.toggle(
-        'is-ready',
-        Boolean(state.finished[state.bookKey])
-      )
+      emoTrigger.classList.toggle('is-ready', Boolean(state.finished[state.bookKey]))
       emoTrigger.classList.toggle('is-active', isLast)
     }
   }
 
-  function setSpreadInstant(idx) {
+  function setSpreadInstant(idx, side = 0) {
     const book = currentBook()
     state.spreadIdx = Math.max(0, Math.min(book.spreads.length - 1, idx))
+    state.mobileSide = side
     const url = book.spreads[state.spreadIdx]
     spreadImg.src = url
     if (loupeImg) loupeImg.src = url
     showPage(url)
     if (flipLayer) flipLayer.innerHTML = ''
     state.flipping = false
+    fitBookBox()
     updatePagerUI()
     preloadAround(state.spreadIdx)
   }
 
-  function flipTo(nextIdx) {
+  function stepPage(delta) {
+    if (state.flipping || !state.seated) return
+    if (isSplitSpread()) {
+      if (delta > 0 && state.mobileSide === 0) {
+        state.mobileSide = 1
+        applyMobilePan()
+        flashLamp()
+        updatePagerUI()
+        if (state.readingMode) centerLoupeOnVisiblePage()
+        if (window.SFX) window.SFX.play('turn', 0.45)
+        return
+      }
+      if (delta < 0 && state.mobileSide === 1) {
+        state.mobileSide = 0
+        applyMobilePan()
+        flashLamp()
+        updatePagerUI()
+        if (state.readingMode) centerLoupeOnVisiblePage()
+        if (window.SFX) window.SFX.play('turn', 0.45)
+        return
+      }
+    }
+    flipTo(state.spreadIdx + delta, delta > 0 ? 0 : 1)
+  }
+
+  function flipTo(nextIdx, landSide = 0) {
     if (state.flipping || !state.seated) return
     const book = currentBook()
 
@@ -376,9 +426,11 @@
 
     state.flipping = true
     state.spreadIdx = nextIdx
+    state.mobileSide = landSide
     spreadImg.src = newUrl
     if (loupeImg) loupeImg.src = newUrl
     showPage(newUrl)
+    fitBookBox()
     flashLamp()
     updatePagerUI()
     preloadAround(nextIdx)
@@ -432,6 +484,38 @@
   }
 
   // ===== Закладка-лупа и режим чтения =====
+  function positionLoupeLocal(rx, ry) {
+    if (!loupeEl || !loupeImg) return
+    const bw = bookEl.clientWidth || 1
+    const bh = bookEl.clientHeight || 1
+    const minX = isSplitSpread() && state.mobileSide === 1 ? bw * 0.5 : 0
+    const maxX = isSplitSpread() && state.mobileSide === 0 ? bw * 0.5 : bw
+    const cx = Math.max(minX, Math.min(maxX, rx))
+    const cy = Math.max(0, Math.min(bh, ry))
+
+    loupeEl.style.left = `${cx.toFixed(1)}px`
+    loupeEl.style.top = `${cy.toFixed(1)}px`
+
+    const lw = loupeEl.offsetWidth || 220
+    const lh = loupeEl.offsetHeight || 108
+    const z = state.loupeZoom
+
+    loupeImg.style.width = `${(bw * z).toFixed(1)}px`
+    loupeImg.style.height = `${(bh * z).toFixed(1)}px`
+    const tx = lw / 2 - cx * z
+    const ty = lh / 2 - cy * z
+    loupeImg.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`
+    if (loupeInk) ['width', 'height', 'transform'].forEach((k) => (loupeInk.style[k] = loupeImg.style[k]))
+    if (loupeZoomEl) loupeZoomEl.textContent = `${z.toFixed(1)}×`
+  }
+
+  function centerLoupeOnVisiblePage() {
+    const bw = bookEl.clientWidth || 1
+    const bh = bookEl.clientHeight || 1
+    const cx = isSplitSpread() ? (state.mobileSide === 0 ? bw * 0.25 : bw * 0.75) : bw * 0.5
+    positionLoupeLocal(cx, bh * 0.48)
+  }
+
   function setReadingMode(on) {
     if (on) setPen(null)
     bookEl.classList.toggle('is-loupe-touch', on)
@@ -447,8 +531,9 @@
     if (loupeEl) {
       if (!on) {
         loupeEl.classList.remove('is-active')
-      } else if (state.pointerInsideBook) {
+      } else if (state.pointerInsideBook || isMobView()) {
         loupeEl.classList.add('is-active')
+        if (isMobView()) centerLoupeOnVisiblePage()
       }
     }
     if (window.SFX) window.SFX.play('click', 0.45)
@@ -457,36 +542,32 @@
   function positionLoupe(clientX, clientY, isTouchPtr = false) {
     if (!loupeEl || !loupeImg) return
     const rect = bookEl.getBoundingClientRect()
-    const offsetY = isTouchPtr ? -26 : 0
-    const rx = Math.max(0, Math.min(rect.width, clientX - rect.left))
-    const ry = Math.max(0, Math.min(rect.height, clientY - rect.top + offsetY))
-
-    loupeEl.style.left = `${rx.toFixed(1)}px`
-    loupeEl.style.top = `${ry.toFixed(1)}px`
-
-    const lw = loupeEl.offsetWidth || 240
-    const lh = loupeEl.offsetHeight || 116
-    const z = state.loupeZoom
-
-    loupeImg.style.width = `${(rect.width * z).toFixed(1)}px`
-    loupeImg.style.height = `${(rect.height * z).toFixed(1)}px`
-    const tx = lw / 2 - rx * z
-    const ty = lh / 2 - ry * z
-    loupeImg.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`
-    if (loupeInk)
-      ['width', 'height', 'transform'].forEach(
-        (k) => (loupeInk.style[k] = loupeImg.style[k])
-      )
-    if (loupeZoomEl) loupeZoomEl.textContent = `${z.toFixed(1)}×`
+    const offsetY = isTouchPtr ? -24 : 0
+    positionLoupeLocal(clientX - rect.left, clientY - rect.top + offsetY)
   }
 
   let bookSwipeStart = null
+  let loupeTouchId = null
+  let lastLoupeTap = 0
 
   bookEl.addEventListener('pointerdown', (e) => {
     if (!state.seated) return
     if (state.readingMode) {
       state.pointerInsideBook = true
       if (loupeEl) loupeEl.classList.add('is-active')
+      if (e.pointerType === 'touch') {
+        e.preventDefault()
+        loupeTouchId = e.pointerId
+        try { bookEl.setPointerCapture(e.pointerId) } catch (_) {}
+        const now = performance.now()
+        if (now - lastLoupeTap < 320) {
+          // Двойной тап на телефоне переключает увеличение: 1.6× → 2.0× → 2.6×
+          state.loupeZoom = state.loupeZoom < 1.9 ? 2.0 : state.loupeZoom < 2.4 ? 2.6 : 1.6
+          lastLoupeTap = 0
+        } else {
+          lastLoupeTap = now
+        }
+      }
       positionLoupe(e.clientX, e.clientY, e.pointerType === 'touch')
       return
     }
@@ -494,15 +575,17 @@
   })
 
   bookEl.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'touch') return
     state.pointerInsideBook = true
     if (state.readingMode && state.seated && loupeEl) {
       loupeEl.classList.add('is-active')
-      positionLoupe(e.clientX, e.clientY, e.pointerType === 'touch')
+      positionLoupe(e.clientX, e.clientY, false)
     }
   })
 
   bookEl.addEventListener('pointermove', (e) => {
     if (!state.readingMode || !state.seated || !loupeEl) return
+    if (e.pointerType === 'touch' && loupeTouchId !== e.pointerId) return
     state.pointerInsideBook = true
     if (!loupeEl.classList.contains('is-active')) {
       loupeEl.classList.add('is-active')
@@ -512,19 +595,26 @@
 
   bookEl.addEventListener('pointerup', (e) => {
     if (state.readingMode && e.pointerType === 'touch') {
-      if (loupeEl) loupeEl.classList.remove('is-active')
+      if (loupeTouchId === e.pointerId) loupeTouchId = null
+      // На телефоне оставляем закладку лежать на выбранной строке, чтобы спокойно читать
       return
     }
     if (!bookSwipeStart || state.readingMode) return
     const dx = e.clientX - bookSwipeStart.x
     const dy = e.clientY - bookSwipeStart.y
     bookSwipeStart = null
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.35) {
-      flipTo(dx < 0 ? state.spreadIdx + 1 : state.spreadIdx - 1)
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      stepPage(dx < 0 ? 1 : -1)
     }
   })
 
-  bookEl.addEventListener('pointerleave', () => {
+  bookEl.addEventListener('pointercancel', (e) => {
+    if (loupeTouchId === e.pointerId) loupeTouchId = null
+    bookSwipeStart = null
+  })
+
+  bookEl.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'touch') return
     state.pointerInsideBook = false
     if (loupeEl) loupeEl.classList.remove('is-active')
   })
@@ -567,8 +657,7 @@
     if (emoModal) {
       emoModal.style.setProperty('--emo-color', emo.color)
       // Два одинаковых имени анимации чередуются, чтобы вспышка повторялась при каждом выборе
-      if (emoModal.classList.contains('is-lit'))
-        emoModal.classList.toggle('is-relit')
+      if (emoModal.classList.contains('is-lit')) emoModal.classList.toggle('is-relit')
       emoModal.classList.add('is-lit')
     }
     if (toCh3Btn) toCh3Btn.disabled = false
@@ -601,8 +690,7 @@
     emoModal.classList.remove('is-lit', 'is-relit')
     emoModal.style.removeProperty('--emo-color')
     if (emoSvg) emoSvg.style.removeProperty('--emo-filter')
-    if (emoDesc)
-      emoDesc.textContent = 'зажги тот, что остался с тобой после чтения'
+    if (emoDesc) emoDesc.textContent = 'зажги тот, что остался с тобой после чтения'
     if (toCh3Btn) toCh3Btn.disabled = true
   }
 
@@ -611,8 +699,7 @@
     const last = book.spreads.length - (book.backCover ? 2 : 1)
     const dwell = state.dwell[book.id]
     let best = last
-    for (let i = last; i >= 1; i--)
-      if ((dwell[i] || 0) > (dwell[best] || 0)) best = i
+    for (let i = last; i >= 1; i--) if ((dwell[i] || 0) > (dwell[best] || 0)) best = i
     return best
   }
 
@@ -626,10 +713,7 @@
     emoPages.forEach((img) => {
       if (img) img.src = page
     })
-    emoModal.style.setProperty(
-      '--page',
-      `url("${new URL(page, document.baseURI).href}")`
-    )
+    emoModal.style.setProperty('--page', `url("${new URL(page, document.baseURI).href}")`)
     if (window.LR && window.LR.hideGateNote) window.LR.hideGateNote()
 
     emoOptions.innerHTML = ''
@@ -692,19 +776,19 @@
   })
 
   if (prevBtn)
-    prevBtn.addEventListener('click', () => flipTo(state.spreadIdx - 1))
+    prevBtn.addEventListener('click', () => stepPage(-1))
   if (nextBtn)
-    nextBtn.addEventListener('click', () => flipTo(state.spreadIdx + 1))
+    nextBtn.addEventListener('click', () => stepPage(1))
   if (zonePrev)
-    zonePrev.addEventListener('click', () => flipTo(state.spreadIdx - 1))
+    zonePrev.addEventListener('click', () => stepPage(-1))
   if (zoneNext)
-    zoneNext.addEventListener('click', () => flipTo(state.spreadIdx + 1))
+    zoneNext.addEventListener('click', () => stepPage(1))
 
   window.addEventListener('keydown', (e) => {
     if (!state.active || !state.seated) return
     if (emoModal && emoModal.classList.contains('show')) return
-    if (e.key === 'ArrowRight') flipTo(state.spreadIdx + 1)
-    else if (e.key === 'ArrowLeft') flipTo(state.spreadIdx - 1)
+    if (e.key === 'ArrowRight') stepPage(1)
+    else if (e.key === 'ArrowLeft') stepPage(-1)
   })
 
   // ===== Цикл таймеров Главы 2 =====
@@ -730,24 +814,16 @@
 
   // Чего не хватает, чтобы листать дальше (текст записки и то, что должно отозваться)
   const spreadsWord = (n) => {
-    const d = n % 10,
-      h = n % 100
+    const d = n % 10, h = n % 100
     if (d === 1 && h !== 11) return 'разворот'
     return d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'разворота' : 'разворотов'
   }
   if (window.LR && window.LR.gateTask) {
     window.LR.gateTask[2] = () => {
       if (!state.seated) return { text: 'сначала присядь', target: sitOkBtn }
-      if (state.finished[state.bookKey])
-        return {
-          text: 'история дочитана, теперь считай эмоцию',
-          target: emoTrigger
-        }
+      if (state.finished[state.bookKey]) return { text: 'история дочитана, теперь считай эмоцию', target: emoTrigger }
       const left = currentBook().spreads.length - 1 - state.spreadIdx
-      return {
-        text: `дочитай историю: ещё ${left} ${spreadsWord(left)}`,
-        target: nextBtn
-      }
+      return { text: `дочитай историю: ещё ${left} ${spreadsWord(left)}`, target: nextBtn }
     }
   }
 

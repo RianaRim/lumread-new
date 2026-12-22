@@ -181,6 +181,7 @@
   window.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY }, { passive: true })
   window.addEventListener('touchmove', (e) => {
     if (pageHeld()) { if (e.cancelable && !canScrollInside(e.target)) e.preventDefault(); return }
+    if (e.target && e.target.closest && e.target.closest('.ch2-book.is-loupe-touch, .ch2-book.is-marking')) return
     if (touchY - e.touches[0].clientY > 44) pushForward()
   }, { passive: false })
 
